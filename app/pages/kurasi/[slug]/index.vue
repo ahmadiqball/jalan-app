@@ -140,7 +140,7 @@ const facts = computed(() => {
       </div>
 
       <!-- tabs -->
-      <div class="border-b border-sand-line sticky top-[68px] bg-paper z-20">
+      <div class="border-b border-sand-line sticky top-[var(--topbar-h)] bg-paper z-20">
         <div class="max-w-[1000px] mx-auto px-[20px] md:px-[32px] flex gap-[2px] overflow-x-auto" role="tablist" aria-label="Bagian destinasi">
           <button
             v-for="([k, label], i) in TABS"

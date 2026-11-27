@@ -73,38 +73,52 @@ async function saveDest() {
   }
 }
 
-const newPlaceId = ref<string | null>(null)
 const typeOptions = PLACE_TYPES.map((t) => ({ value: t.id, label: t.label }))
-const placeModalOpen = ref(false)
-const draft = reactive({ name: '', type: 'aktivitas', area: '' })
-function openAddPlace() {
-  draft.name = ''
-  draft.type = 'aktivitas'
-  draft.area = ''
-  placeModalOpen.value = true
+
+// A new place is a draft card at the top of the list, right under the button. It is
+// stored only when saved, so a half-filled place never reaches the public page.
+const draft = ref<Place | null>(null)
+const busyId = ref<string | null>(null)
+
+// bulk import: new places go on top (like a new draft); places that were updated are
+// remounted, because a card keeps its own copy of the data it was opened with
+const importOpen = ref(false)
+const revs = reactive<Record<string, number>>({})
+function onImported(saved: Place[]) {
+  const known = new Set(places.value.map((p) => p.id))
+  const byId = new Map(saved.map((p) => [p.id, p]))
+  saved.forEach((p) => { if (known.has(p.id)) revs[p.id] = (revs[p.id] || 0) + 1 })
+  places.value = [...saved.filter((p) => !known.has(p.id)), ...places.value.map((p) => byId.get(p.id) ?? p)]
 }
-async function createPlace() {
-  const name = draft.name.trim()
-  if (!name) return
-  const pid = 'pl-' + rid()
-  const p: Place = { id: pid, destinationId: id, name, type: draft.type, area: draft.area.trim() || undefined }
+function openAddPlace() {
+  if (draft.value) return // one draft at a time; it is already open and focused
+  draft.value = { id: 'pl-' + rid(), destinationId: id, name: '', type: 'aktivitas' }
+}
+async function onCreatePlace(p: Place, andAdd = false) {
+  busyId.value = p.id
   try {
-    const saved = await savePlace(p)
-    places.value = [...places.value, saved]
-    newPlaceId.value = pid
-    placeModalOpen.value = false
-    flash('Tempat ditambahkan — lengkapi detailnya di bawah')
+    const saved = await savePlace({ ...p, destinationId: id })
+    // newest first, so the saved place stays where the draft was instead of jumping down the list
+    places.value = [saved, ...places.value]
+    draft.value = null
+    flash(`${saved.name} disimpan`)
+    if (andAdd) openAddPlace()
   } catch {
     flash('Gagal menambah tempat')
+  } finally {
+    busyId.value = null
   }
 }
 async function onSavePlace(p: Place) {
+  busyId.value = p.id
   try {
     const saved = await savePlace({ ...p, destinationId: id })
     places.value = places.value.map((x) => (x.id === saved.id ? saved : x))
     flash('Tempat disimpan')
   } catch {
     flash('Gagal menyimpan tempat')
+  } finally {
+    busyId.value = null
   }
 }
 async function onRemovePlace(p: Place) {
@@ -176,37 +190,40 @@ async function onRemovePlace(p: Place) {
       <!-- places -->
       <div class="flex items-center justify-between gap-3">
         <div class="font-display text-[20px] font-600">Tempat <span class="text-muted font-500">({{ places.length }})</span></div>
-        <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[13.5px]" @click="openAddPlace">+ Tambah tempat</CoreButton>
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+          <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="importOpen = true">
+            <i class="i-lucide-upload text-[16px]" aria-hidden="true" /> Impor
+          </CoreButton>
+          <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px]" :disabled="!!draft" @click="openAddPlace">
+            <i class="i-lucide-plus text-[16px]" aria-hidden="true" /> Tambah tempat
+          </CoreButton>
+        </div>
       </div>
-      <div v-if="places.length" class="flex flex-col gap-2">
+      <div v-if="places.length || draft" class="flex flex-col gap-2">
+        <AdminGuidePlace
+          v-if="draft"
+          :key="draft.id"
+          :place="draft"
+          is-new
+          :busy="busyId === draft.id"
+          @save="onCreatePlace($event)"
+          @save-add="onCreatePlace($event, true)"
+          @cancel="draft = null"
+        />
         <AdminGuidePlace
           v-for="p in places"
-          :key="p.id"
+          :key="p.id + ':' + (revs[p.id] || 0)"
           :place="p"
-          :start-open="p.id === newPlaceId"
+          :busy="busyId === p.id"
           @save="onSavePlace"
           @remove="onRemovePlace(p)"
         />
       </div>
-      <button v-else class="border border-dashed border-sand-line3 rounded-card min-h-[120px] flex flex-col items-center justify-center gap-2 text-muted hover:border-teal-600 hover:text-teal-700" @click="openAddPlace">
-        <i class="i-lucide-plus text-[22px]" /> <span class="text-[13px] font-600">Tambah tempat pertama</span>
+      <button v-else type="button" class="border border-dashed border-sand-line3 rounded-card min-h-[120px] flex flex-col items-center justify-center gap-2 text-muted transition-colors hover:border-teal-600 hover:text-teal-700" @click="openAddPlace">
+        <i class="i-lucide-plus text-[22px]" aria-hidden="true" /> <span class="text-[13px] font-600">Tambah tempat pertama</span>
       </button>
 
-      <!-- add place (popup) -->
-      <CoreDialog v-model:open="placeModalOpen" side="center" :width="440" title="Tambah tempat">
-        <div class="flex flex-col gap-3">
-          <CoreInput v-model="draft.name" label="Nama tempat" placeholder="mis. Pantai Kelingking" @keydown.enter="createPlace" />
-          <label class="flex flex-col gap-[7px]"><span class="text-[12.5px] font-600 text-ink-2">Jenis</span><CoreSelect v-model="draft.type" :options="typeOptions" /></label>
-          <CoreInput v-model="draft.area" label="Area (opsional)" placeholder="mis. Ubud" @keydown.enter="createPlace" />
-          <p class="text-[12px] text-muted">Harga, foto, dan deskripsi lengkap bisa diisi setelah tempat dibuat.</p>
-        </div>
-        <template #footer>
-          <div class="flex justify-end gap-3">
-            <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[13.5px]" @click="placeModalOpen = false">Batal</CoreButton>
-            <CoreButton variant="primary" class="!px-[18px] !py-[10px] !text-[13.5px]" :disabled="!draft.name.trim()" @click="createPlace">Tambah tempat</CoreButton>
-          </div>
-        </template>
-      </CoreDialog>
+      <AdminPlaceImport v-model:open="importOpen" :destination-id="id" :places="places" :published="!!dest.published" @imported="onImported" />
     </template>
   </div>
 </template>

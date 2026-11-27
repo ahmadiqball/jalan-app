@@ -243,10 +243,27 @@ async function del() {
       <!-- Rute Kelana: curator's reason + tip. Editable on a route (admin), read-only on a trip made from one -->
       <div v-if="trip.status === 'template'" class="bg-teal-100/60 rounded-card p-[14px_16px] flex flex-col gap-3">
         <div class="text-[12px] text-teal-700 font-600 flex items-center gap-[6px]"><i class="i-lucide-book-open text-[14px]" aria-hidden="true" /> Tampil di halaman cerita rute</div>
+        <p v-if="found.act.guidePlaceId" class="text-[12px] text-ink-2 flex items-start gap-[6px]">
+          <i class="i-lucide-library text-[14px] mt-[1px] shrink-0" aria-hidden="true" />
+          <span>Diambil dari Kurasi Kelana. Perubahan di sini hanya untuk rute ini, Kurasi tidak ikut berubah.</span>
+        </p>
         <AdminImageField :model-value="found.act.photo || ''" label="Foto tempat (opsional)" box-class="h-[150px]" @update:model-value="set('photo', $event)" />
         <div v-if="found.act.photo" class="grid gap-2 sm:grid-cols-2 -mt-1">
-          <input :value="found.act.photoCredit || ''" class="field !py-[8px] !text-[12.5px] bg-white" placeholder="Kredit foto, mis. Nama, CC BY-SA 4.0" @input="set('photoCredit', ($event.target as HTMLInputElement).value)">
-          <input :value="found.act.photoSource || ''" class="field !py-[8px] !text-[12.5px] bg-white money" placeholder="Link sumber foto (opsional)" @input="set('photoSource', ($event.target as HTMLInputElement).value)">
+          <input
+            :value="found.act.photoCredit || ''"
+            class="field !py-[8px] !text-[12.5px] bg-white"
+            :class="!found.act.photoCredit?.trim() && '!border-warn-fg'"
+            placeholder="Kredit foto, mis. Nama, CC BY-SA 4.0"
+            aria-label="Kredit foto"
+            :aria-invalid="!found.act.photoCredit?.trim() || undefined"
+            aria-describedby="act-credit-hint"
+            @input="set('photoCredit', ($event.target as HTMLInputElement).value)"
+          >
+          <input :value="found.act.photoSource || ''" class="field !py-[8px] !text-[12.5px] bg-white money" placeholder="Link sumber foto (opsional)" aria-label="Link sumber foto" @input="set('photoSource', ($event.target as HTMLInputElement).value)">
+          <p v-if="!found.act.photoCredit?.trim()" id="act-credit-hint" class="sm:col-span-2 text-[12px] font-600 text-warn-fg flex items-start gap-1">
+            <i class="i-lucide-image-off text-[13px] mt-[1px] shrink-0" aria-hidden="true" />
+            <span>Kredit foto belum diisi. Tanpa kredit, foto tetap tampil di halaman rute tapi tanpa atribusi.</span>
+          </p>
         </div>
         <label class="flex flex-col gap-[6px]">
           <span class="eyebrow">Ada apa di sana</span>

@@ -134,9 +134,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="min-h-screen overflow-x-clip">
+  <div class="min-h-[100svh] overflow-x-clip">
     <!-- header -->
-    <header class="sticky top-0 z-[60] bg-paper/95 backdrop-blur border-b border-sand-line">
+    <header class="sticky top-0 z-[60] pt-[var(--safe-t)] bg-paper/95 backdrop-blur border-b border-sand-line">
       <div class="max-w-[1200px] mx-auto px-4 md:px-6 h-16 flex gap-3 md:gap-5 items-center">
         <CoreLogo :size="28" :text-size="19" variant="ink" :weight="800" class="shrink-0" />
         <nav :aria-label="$t('landing.nav.menu')" class="flex-1 hidden md:flex gap-6 items-center justify-center text-[14px] font-500">

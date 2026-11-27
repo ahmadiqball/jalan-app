@@ -12,7 +12,7 @@ function reloadApp(to?: string) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-paper flex flex-col items-center justify-center gap-6 px-6 text-center">
+  <div class="min-h-[100svh] bg-paper flex flex-col items-center justify-center gap-6 px-6 text-center">
     <CoreLogo :size="38" :text-size="26" />
     <div class="font-display text-[40px] font-600">{{ is404 ? 'Halaman tidak ada' : 'Ada yang salah' }}</div>
     <p class="text-[15px] text-ink-2 max-w-[420px]">

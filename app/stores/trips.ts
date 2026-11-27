@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import type { Activity, Budget, ManualExpense, Member, PackItem, Trip } from '~/types/domain'
 import { CATEGORIES } from '~/types/domain'
 import { buildDays } from '~/utils/derive'
-import { addDays, shortDate, longDate } from '~/utils/format'
+import { addDays, shortDate, longDate, rangeLabel } from '~/utils/format'
 import { clientPersist } from '~/utils/persist'
 
 /**
@@ -62,22 +62,39 @@ export const useTripsStore = defineStore(
     function setDayStory(tripId: string, dayIdx: number, story: string) {
       patchTrip(tripId, (t) => { const d = t.days[dayIdx]; if (d) d.story = story; return t })
     }
+    /** Re-derive every day's date label from the start date (or "Hari N"
+     *  without one) and the trip's date range, so they match the day count. */
+    function relabelDays(t: Trip) {
+      t.days.forEach((d, i) => {
+        if (t.startIso) {
+          const iso = addDays(t.startIso, i)
+          d.date = shortDate(iso)
+          d.long = longDate(iso)
+        } else if (!d.date || /^Hari \d+$/.test(d.date)) {
+          d.date = 'Hari ' + (i + 1)
+          d.long = 'Hari ' + (i + 1)
+        }
+      })
+      if (t.startIso) t.dates = rangeLabel(t.startIso, t.days.length)
+    }
+    /** Append a blank day after the last one; returns its index. */
+    function addDay(tripId: string): number {
+      let idx = 0
+      patchTrip(tripId, (t) => {
+        t.days.push({ date: '', long: '', title: '', outfit: '', acts: [] })
+        relabelDays(t)
+        idx = t.days.length - 1
+        return t
+      })
+      return idx
+    }
     /** Remove a day (and its activities), keeping at least one. Re-derives the
      *  remaining days' date labels so they stay in order. */
     function removeDay(tripId: string, dayIdx: number) {
       patchTrip(tripId, (t) => {
         if (t.days.length <= 1) return t
         t.days.splice(dayIdx, 1)
-        t.days.forEach((d, i) => {
-          if (t.startIso) {
-            const iso = addDays(t.startIso, i)
-            d.date = shortDate(iso)
-            d.long = longDate(iso)
-          } else if (!d.date || /^Hari \d+$/.test(d.date)) {
-            d.date = 'Hari ' + (i + 1)
-            d.long = 'Hari ' + (i + 1)
-          }
-        })
+        relabelDays(t)
         return t
       })
     }
@@ -90,8 +107,9 @@ export const useTripsStore = defineStore(
     function ensureCats(b: Budget) {
       if (Object.keys(b.alloc).length === 0) for (const c of CATEGORIES) b.alloc[c] = 0
     }
+    /** Switch the active budget version; a live trip keeps the one it left with. */
     function setActiveBudget(tripId: string, budgetId: string) {
-      patchTrip(tripId, (t) => { t.activeBudget = budgetId; return t })
+      patchTrip(tripId, (t) => { if (t.status !== 'live') t.activeBudget = budgetId; return t })
     }
     function setAlloc(tripId: string, cat: string, amount: number) {
       patchTrip(tripId, (t) => {
@@ -100,13 +118,23 @@ export const useTripsStore = defineStore(
         return t
       })
     }
-    function addCategory(tripId: string, name: string, amount: number, icon?: string) {
+    /** Add a category to the active version. Refuses an empty name or one the
+     *  version already has (case-insensitive), so an existing allocation is never
+     *  overwritten by accident. */
+    function addCategory(tripId: string, name: string, amount: number, icon?: string): 'ok' | 'empty' | 'exists' {
+      const clean = name.trim()
+      if (!clean) return 'empty'
+      const trip = trips.value.find((x) => x.id === tripId)
+      const cur = trip && (trip.budgets.find((x) => x.id === trip.activeBudget) || trip.budgets[0])
+      const taken = Object.keys(cur?.alloc || {}).length ? Object.keys(cur!.alloc) : [...CATEGORIES]
+      if (taken.some((c) => c.toLowerCase() === clean.toLowerCase())) return 'exists'
       patchTrip(tripId, (t) => {
         const b = t.budgets.find((x) => x.id === t.activeBudget) || t.budgets[0]
-        if (b) { ensureCats(b); b.alloc[name] = amount }
-        if (icon) { (t.catIcons ||= {})[name] = icon }
+        if (b) { ensureCats(b); b.alloc[clean] = amount }
+        if (icon) { (t.catIcons ||= {})[clean] = icon }
         return t
       })
+      return 'ok'
     }
     function setCatIcon(tripId: string, name: string, icon: string) {
       patchTrip(tripId, (t) => { (t.catIcons ||= {})[name] = icon; return t })
@@ -115,7 +143,8 @@ export const useTripsStore = defineStore(
       patchTrip(tripId, (t) => {
         const b = t.budgets.find((x) => x.id === t.activeBudget) || t.budgets[0]
         if (b) delete b.alloc[name]
-        if (t.catIcons) delete t.catIcons[name]
+        // the icon is shared by every version, so it goes only with the last one using it
+        if (t.catIcons && !t.budgets.some((x) => name in (x.alloc || {}))) delete t.catIcons[name]
         return t
       })
     }
@@ -123,7 +152,12 @@ export const useTripsStore = defineStore(
       const id = 'b' + nextId()
       patchTrip(tripId, (t) => {
         const cur = t.budgets.find((x) => x.id === t.activeBudget) || t.budgets[0]
-        t.budgets.push({ id, name: (cur?.name || 'Versi') + ' (salinan)', note: cur?.note || '', alloc: { ...(cur?.alloc || {}) } })
+        // "Rencana awal (salinan)", then "(salinan 2)"…, never "(salinan) (salinan)"
+        const base = (cur?.name || 'Versi').replace(/ \(salinan(?: \d+)?\)$/, '')
+        const names = new Set(t.budgets.map((x) => x.name))
+        let name = base + ' (salinan)'
+        for (let n = 2; names.has(name); n++) name = base + ' (salinan ' + n + ')'
+        t.budgets.push({ id, name, note: cur?.note || '', alloc: { ...(cur?.alloc || {}) } })
         t.activeBudget = id
         return t
       })
@@ -369,7 +403,7 @@ export const useTripsStore = defineStore(
 
     return {
       trips, seq, byId, liveTrip, userTrips, templateTrips, patchTrip, nextId,
-      setActivityField, addActivity, deleteActivity, setDayTitle, setDayStory, removeDay,
+      setActivityField, addActivity, deleteActivity, setDayTitle, setDayStory, addDay, removeDay,
       setActiveBudget, setAlloc, addCategory, deleteCategory, setCatIcon, addBudgetVersion,
       addManual, deleteManual, updateManual,
       togglePackItem, addPackItem,

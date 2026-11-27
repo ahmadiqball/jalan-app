@@ -35,7 +35,7 @@ async function google() {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-wrap">
+  <div class="min-h-[100svh] flex flex-wrap">
     <!-- left panel -->
     <div class="flex-1 basis-[480px] min-h-[420px] relative overflow-hidden bg-teal-100 flex flex-col justify-between p-[44px_48px] gap-8">
       <div class="absolute rounded-full bg-sand-100" style="left:54px;top:56px;width:104px;height:104px" />

@@ -43,6 +43,9 @@ export interface Activity {
   /** Google place_id when the place was picked from autocomplete; enables
    *  accurate map pins/links. Absent for free-text or unset locations. */
   placeId?: string
+  /** id of the Kurasi Kelana place this stop was taken from (a copy, not a live
+   *  link: the fields are copied once, this only remembers the source) */
+  guidePlaceId?: string
   cost: number
   note: string
   /** Rute Kelana: "Ada apa di sana", what the place is like; copied like `why` */

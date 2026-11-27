@@ -2,12 +2,13 @@
 import type { Trip } from '~/types/domain'
 import { rp } from '~/utils/format'
 import { tripCover } from '~/utils/categories'
+import { tripTiming } from '~/utils/derive'
 import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal, DropdownMenuContent, DropdownMenuItem } from 'reka-ui'
 
 /**
  * A trip on the home page: the photo fills a landscape card; name, dates and
- * budget sit on a dark gradient at the bottom, status at the bottom right, and
- * a "…" menu at the top right.
+ * budget sit on a dark gradient at the bottom, and when it starts (like a
+ * ticket) at the bottom right. Owners get a "…" menu at the top right.
  *
  * The whole card is one link (the title link stretches over it, so there is a
  * single accessible link and no button nested inside an anchor); the menu
@@ -29,6 +30,18 @@ const dateLine = computed(() =>
 const budget = computed(() => (props.trip.plan > 0 ? rp(props.trip.plan) : t('app.card.noBudget')))
 const live = computed(() => props.trip.status === 'live')
 
+// the list is already titled "Rencana", so the corner says when, not what
+const when = computed(() => {
+  if (live.value) return t('status.live')
+  if (props.trip.status === 'draft') return t('status.draft')
+  const { daysUntil, ended } = tripTiming(props.trip)
+  if (daysUntil == null) return ''
+  if (ended) return t('app.card.ended')
+  if (daysUntil <= 0) return t('app.card.startsToday')
+  if (daysUntil === 1) return t('app.card.startsTomorrow')
+  return t('app.card.startsIn', { n: daysUntil }, daysUntil)
+})
+
 async function del() {
   const ok = await confirm({
     title: t('confirm.delTripTitle'),
@@ -44,7 +57,7 @@ async function del() {
 
 <template>
   <article
-    class="trip-card group relative isolate flex flex-col justify-end aspect-[3/2] overflow-hidden rounded-[22px] bg-ink text-white shadow-[0_14px_30px_-22px_rgba(16,38,43,.5)] transition-shadow duration-500 hover:shadow-[0_24px_48px_-16px_rgba(16,38,43,.45)]"
+    class="trip-card group relative isolate flex flex-col justify-end aspect-[3/2] overflow-hidden rounded-[20px] bg-ink text-white shadow-[0_12px_28px_-20px_rgba(16,38,43,.5)] transition-shadow duration-300 hover:shadow-[0_20px_44px_-16px_rgba(16,38,43,.45)]"
   >
     <!-- the photo fills the card; the category illustration stands in when there is none -->
     <img
@@ -52,7 +65,7 @@ async function del() {
       :src="cover"
       alt=""
       loading="lazy"
-      class="absolute inset-0 z-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05] motion-reduce:group-hover:scale-100"
+      class="absolute inset-0 z-0 w-full h-full object-cover"
     >
     <CoreCover v-else :mat="trip.mat" :photo-size="0" class="!absolute inset-0 z-0" />
     <!-- dark at the bottom so the white text reads on any photo -->
@@ -64,30 +77,31 @@ async function del() {
       aria-hidden="true"
     />
 
-    <div class="z-[2] flex flex-col p-[16px] md:p-[18px]">
+    <div class="z-[2] flex flex-col p-4 md:p-5">
       <h3 class="font-display text-[22px] font-600 leading-[1.12] tracking-[-.01em] line-clamp-2 [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">
         <NuxtLink
           :to="to"
-          class="trip-card-link text-white hover:text-white outline-none after:absolute after:inset-0 after:z-[3] after:rounded-[22px]"
+          class="trip-card-link text-white hover:text-white outline-none after:absolute after:inset-0 after:z-[3] after:rounded-[20px]"
         >{{ trip.name }}</NuxtLink>
       </h3>
-      <p class="text-[13px] text-white/90 mt-[4px] money [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">{{ dateLine }}</p>
+      <p class="text-[13px] text-white/90 mt-1 money [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">{{ dateLine }}</p>
 
-      <div class="flex items-end justify-between gap-3 mt-[12px]">
+      <div class="flex items-end justify-between gap-3 mt-3">
         <div class="min-w-0 [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">
           <div class="text-[12px] text-white/85">{{ $t('app.card.plan') }}</div>
-          <div class="money text-[18px] font-700 leading-tight truncate">{{ budget }}</div>
+          <div class="money text-[18px] font-600 leading-tight truncate">{{ budget }}</div>
         </div>
-        <!-- status as text, with a pill for the trip that is on right now -->
+        <!-- when it starts; a pill only for the trip that is on right now -->
         <span
-          class="shrink-0 text-[12.5px] font-600"
-          :class="live ? 'bg-white text-teal-700 rounded-pill px-[10px] py-[4px] font-700' : 'text-white/85'"
-        >{{ $t('status.' + trip.status) }}</span>
+          v-if="when"
+          class="shrink-0 text-[13px] font-600 tabular-nums"
+          :class="live ? 'bg-white text-teal-700 rounded-pill px-3 py-1' : 'text-white/90 [text-shadow:0_1px_10px_rgba(16,38,43,.65)]'"
+        >{{ when }}</span>
       </div>
     </div>
 
-    <!-- "…" menu, above the stretched link -->
-    <DropdownMenuRoot>
+    <!-- "…" menu for owners, above the stretched link; opening the trip is the card itself -->
+    <DropdownMenuRoot v-if="isOwner(trip)">
       <DropdownMenuTrigger
         class="absolute top-1 right-1 z-[4] w-11 h-11 flex items-center justify-center outline-none group/menu"
         :aria-label="`${$t('app.card.menu')}: ${trip.name}`"
@@ -97,19 +111,12 @@ async function del() {
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
-        <DropdownMenuContent align="end" :side-offset="4" class="z-[80] min-w-[180px] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px]">
+        <DropdownMenuContent align="end" :side-offset="4" class="z-[80] min-w-[180px] bg-white border border-sand-line2 rounded-card shadow-drop p-1">
           <DropdownMenuItem
-            class="flex items-center gap-2 px-[10px] py-[9px] min-h-[40px] rounded-[9px] text-[13.5px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
-            @select="navigateTo(to)"
-          >
-            <i class="i-lucide-arrow-up-right text-[15px] text-teal-600" aria-hidden="true" /> {{ $t('app.hero.openTrip') }}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            v-if="isOwner(trip)"
-            class="flex items-center gap-2 px-[10px] py-[9px] min-h-[40px] rounded-[9px] text-[13.5px] text-warn-fg cursor-pointer outline-none data-[highlighted]:bg-warn-bg"
+            class="flex items-center gap-2 px-3 py-2 min-h-10 rounded-[8px] text-[14px] text-warn-fg cursor-pointer outline-none data-[highlighted]:bg-warn-bg"
             @select="del"
           >
-            <i class="i-lucide-trash-2 text-[15px]" aria-hidden="true" /> {{ $t('confirm.delTripCta') }}
+            <i class="i-lucide-trash-2 text-[16px]" aria-hidden="true" /> {{ $t('confirm.delTripCta') }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenuPortal>
@@ -120,6 +127,6 @@ async function del() {
 <style scoped>
 /* keyboard focus: a ring around the whole card (white gap, then teal) so it reads on the pale page */
 .trip-card:has(.trip-card-link:focus-visible) {
-  box-shadow: 0 0 0 2px #fff, 0 0 0 5px #0e6e76, 0 24px 48px -16px rgba(16, 38, 43, 0.45);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 5px #0e6e76, 0 20px 44px -16px rgba(16, 38, 43, 0.45);
 }
 </style>

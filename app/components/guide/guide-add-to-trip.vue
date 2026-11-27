@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { placeTypeToCat, placeTypeLabel, placeTypeIcon, parsePriceText } from '~/utils/guide'
+import { placeTypeToCat, placeTypeLabel, placeTypeIcon, parsePriceText, placeToActivity } from '~/utils/guide'
 import { tone } from '~/utils/categories'
 
 const { place, close } = useAddToTrip()
@@ -21,7 +21,7 @@ const cost = ref(0)
 
 const selectedTrip = computed(() => trips.byId(selectedTripId.value))
 // warn (don't block) when this place is already on the chosen day
-const alreadyOnDay = computed(() => !!place.value && !!selectedTrip.value?.days[selectedDay.value]?.acts.some((a) => a.title === place.value!.name))
+const alreadyOnDay = computed(() => !!place.value && !!selectedTrip.value?.days[selectedDay.value]?.acts.some((a) => a.guidePlaceId === place.value!.id || a.title === place.value!.name))
 const tripOptions = computed(() => editableTrips.value.map((t) => ({ value: t.id, label: t.name })))
 
 // reset the form each time the modal opens
@@ -38,13 +38,10 @@ watch(selectedTripId, () => { selectedDay.value = 0 })
 function confirm() {
   const p = place.value
   if (!p || !selectedTripId.value) return
+  // same mapping as the route editor, so the map pin (place_id) comes along too
   trips.addActivity(selectedTripId.value, selectedDay.value, {
-    time: time.value,
-    title: p.name,
-    cat: placeTypeToCat(p.type),
-    place: p.area ? `${p.name}, ${p.area}` : p.name,
+    ...placeToActivity(p, { time: time.value }),
     cost: cost.value || 0,
-    dur: 60,
     note: note.value.trim(),
   })
   const dayLabel = selectedTrip.value?.days[selectedDay.value]?.date || 'trip'

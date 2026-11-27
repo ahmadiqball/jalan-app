@@ -85,7 +85,7 @@ async function createSimilar() {
 </script>
 
 <template>
-  <div class="flex-1 w-full pb-[96px] md:pb-0">
+  <div class="flex-1 w-full pb-[calc(96px+var(--safe-b))] md:pb-0">
     <!-- not found (wait for the draft lookup before saying so) -->
     <div v-if="!tp && lookedForDraft" class="max-w-[700px] mx-auto p-16 text-center text-muted">
       Rute tidak ditemukan. <NuxtLink :to="localePath('/rute')" class="text-teal-600 font-600">Lihat semua rute</NuxtLink>
@@ -103,7 +103,7 @@ async function createSimilar() {
       </div>
 
       <!-- hero: the route's own photograph, full bleed -->
-      <header class="relative overflow-hidden bg-ink min-h-[540px] h-[78vh] max-h-[720px] flex items-end">
+      <header class="relative overflow-hidden bg-ink min-h-[540px] h-[78svh] max-h-[720px] flex items-end">
         <img v-if="tp.cover" :src="tp.cover" :alt="tp.name" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high">
         <CoreCover v-else :mat="tp.mat" :photo-size="0" class="!absolute inset-0" />
         <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(16,38,43,0) 30%,rgba(16,38,43,.55) 62%,rgba(16,38,43,.86) 100%)" aria-hidden="true" />
@@ -157,7 +157,7 @@ async function createSimilar() {
               class="grid gap-4 md:grid-cols-[220px_1fr] md:gap-10 py-8"
               :class="di > 0 ? 'border-t border-sand-line' : 'pt-0'"
             >
-              <div class="md:sticky md:top-[96px] self-start">
+              <div class="md:sticky md:top-[calc(var(--topbar-h)+28px)] self-start">
                 <div class="eyebrow">Hari {{ di + 1 }}</div>
                 <h3 class="font-display text-[21px] md:text-[23px] font-600 leading-[1.2] mt-1">{{ dayTitle(d.title, di) }}</h3>
                 <div v-if="d.acts.length" class="text-[13px] text-muted mt-1">{{ d.acts.length }} aktivitas</div>

@@ -37,6 +37,15 @@ function setPlaceId(v: string | undefined) { trips.updateTrip(id.value, { placeI
 function setMat(v: string) { trips.updateTrip(id.value, { mat: v }) }
 function setCover(v: string) { trips.updateTrip(id.value, { cover: v }) }
 
+// what still needs the curator before the route goes live (also flagged on each stop)
+const routeIssues = computed(() => {
+  const acts = trip.value?.days.flatMap((d) => d.acts) || []
+  return {
+    why: acts.filter((a) => a.guidePlaceId && !a.why?.trim()).length,
+    credit: acts.filter((a) => a.photo && !a.photoCredit?.trim()).length,
+  }
+})
+
 // legacy rows have no flag and are live
 const isPublished = computed(() => trip.value?.published !== false)
 
@@ -125,6 +134,14 @@ async function unpublish() {
           </div>
           <p class="text-[12.5px] text-muted -mt-2 md:text-right" role="status">
             {{ isPublished ? 'Rute ini terlihat oleh pengguna. Perubahan yang disimpan langsung tayang.' : 'Draf hanya terlihat di admin. Tayangkan kalau rute sudah siap.' }}
+          </p>
+          <p v-if="routeIssues.why || routeIssues.credit" class="text-[13px] font-600 text-warn-fg -mt-3 md:text-right flex items-center gap-1 md:justify-end" role="note">
+            <i class="i-lucide-alert-circle text-[14px] shrink-0" aria-hidden="true" />
+            <span>
+              Belum lengkap:
+              <template v-if="routeIssues.why">{{ routeIssues.why }} tempat tanpa "Kenapa ke sini"</template><template v-if="routeIssues.why && routeIssues.credit">, </template>
+              <template v-if="routeIssues.credit">{{ routeIssues.credit }} foto tanpa kredit</template>
+            </span>
           </p>
 
           <div class="card p-[18px_20px] flex flex-col gap-4">

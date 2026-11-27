@@ -2,6 +2,7 @@
 import type { Trip } from '~/types/domain'
 import { shuffle } from '~/utils/format'
 import { budgetCatOf } from '~/utils/categories'
+import { matKey } from '~/utils/motifs'
 
 const props = defineProps<{ trip: Trip }>()
 const trips = useTripsStore()
@@ -58,7 +59,7 @@ function addRec(r: (typeof recs.value)[number]) {
       <div class="flex-1 min-w-[180px]">
         <div class="text-[14px] font-700">{{ packing.done }} dari {{ packing.total }} dicentang</div>
         <div class="text-[12.5px] text-ink-2">
-          {{ packing.reqLeft > 0 ? packing.reqLeft + ' barang wajib belum dicentang' : 'Semua barang wajib sudah siap' }}
+          {{ packing.reqLeft > 0 ? packing.reqLeft + ' barang wajib belum dicentang' : 'Semua barang wajib sudah dicentang' }}
         </div>
       </div>
       <div class="w-[160px]"><CoreBar :pct="packing.total ? (packing.done / packing.total) * 100 : 0" :color="'#2F6B54'" /></div>
@@ -109,7 +110,7 @@ function addRec(r: (typeof recs.value)[number]) {
         <i class="i-lucide-sparkles text-teal-600 text-[16px]" />
         <div class="font-display text-[16px] font-600">Rekomendasi dari Kelana</div>
       </div>
-      <div class="text-[12.5px] text-muted mt-[2px]">Saran barang untuk trip {{ trip.mat }} — ketuk untuk menambah.</div>
+      <div class="text-[12.5px] text-muted mt-[2px]">Saran untuk trip {{ $t('cat.' + matKey(trip.mat)).toLowerCase() }}. Ketuk untuk menambah.</div>
       <div class="flex flex-wrap gap-2 mt-3">
         <button
           v-for="r in recs"

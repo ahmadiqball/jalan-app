@@ -1,6 +1,17 @@
 import { defineConfig, presetWind3, presetIcons, presetTypography } from 'unocss'
 
+// Touch screens fake :hover on tap and leave it stuck until the next tap
+// elsewhere. Every hover style (utilities, group-hover, shortcuts, md:hover)
+// only applies where the primary pointer can really hover. Touch gets press
+// feedback through active: instead.
+const HOVER_GATE = '@media (hover: hover) and (pointer: fine)'
+
 export default defineConfig({
+  postprocess: [
+    (util) => {
+      if (util.selector?.includes(':hover')) util.parent = util.parent ? `${util.parent} $$ ${HOVER_GATE}` : HOVER_GATE
+    },
+  ],
   presets: [
     presetWind3(),
     presetIcons({
@@ -81,17 +92,18 @@ export default defineConfig({
     'field': 'w-full border border-sand-line2 bg-white rounded-field px-[14px] py-[12px] text-[14px] text-ink placeholder-muted outline-none',
 
     // buttons
-    'btn': 'inline-flex items-center justify-center gap-2 rounded-pill font-700 cursor-pointer transition-colors select-none',
+    // press feedback on pointer-down (active:), so taps feel instant on touch
+    'btn': 'inline-flex items-center justify-center gap-2 rounded-pill font-700 cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[.97]',
     'btn-primary': 'btn bg-primary text-white px-[22px] py-[13px] text-[14.5px] shadow-[0_8px_18px_-10px_rgba(16,38,43,.28)] hover:bg-primary-hover',
     'btn-teal': 'btn bg-teal-600 text-white px-[22px] py-[13px] text-[14.5px] hover:bg-teal-700',
     'btn-ghost': 'btn bg-white border border-sand-line2 text-ink-2 px-[20px] py-[12px] text-[14px] hover:border-sand-line3',
 
     // chips / pills
-    'chip': 'inline-flex items-center gap-2 rounded-pill px-[15px] py-[9px] text-[13px] font-600 cursor-pointer transition-colors',
+    'chip': 'inline-flex items-center gap-2 rounded-pill px-[15px] py-[9px] text-[13px] font-600 cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[.97]',
     'chip-active': 'chip bg-teal-100 text-teal-700',
     'chip-idle': 'chip bg-transparent text-ink-2 border border-sand-line hover:bg-sand-100',
-    'status-live': 'inline-flex items-center rounded-pill bg-teal-100 text-teal-700 px-[11px] py-[5px] text-[12px] font-700',
-    'status-plan': 'inline-flex items-center rounded-pill bg-sand-100 text-ink-2 px-[11px] py-[5px] text-[12px] font-700',
-    'status-draft': 'inline-flex items-center rounded-pill bg-sand-100 text-muted px-[11px] py-[5px] text-[12px] font-700',
+    'status-live': 'inline-flex items-center rounded-pill bg-teal-100 text-teal-700 px-[10px] py-1 text-[12px] font-600',
+    'status-plan': 'inline-flex items-center rounded-pill bg-sand-100 text-ink-2 px-[10px] py-1 text-[12px] font-600',
+    'status-draft': 'inline-flex items-center rounded-pill bg-sand-100 text-muted px-[10px] py-1 text-[12px] font-600',
   },
 })

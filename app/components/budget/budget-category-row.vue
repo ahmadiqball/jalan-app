@@ -6,10 +6,14 @@ const props = defineProps<{ row: CategoryRow; tripId: string; locked: boolean; t
 const trips = useTripsStore()
 const ui = useUiStore()
 const { flash } = useToast()
+const { t } = useI18n()
 
-const open = computed(() => ui.openCat === props.row.name)
+// only a category with expenses opens, and a route template has none
+const expandable = computed(() => !props.template && props.row.lines.length > 0)
+const open = computed(() => expandable.value && ui.openCat === props.row.name)
+const linesId = computed(() => catSlug(props.row.name) + '-lines')
 function toggle() {
-  if (props.template) return // a template has no expense lines to expand
+  if (!expandable.value) return
   ui.openCat = open.value ? null : props.row.name
 }
 function onAlloc(v: number) {
@@ -18,64 +22,88 @@ function onAlloc(v: number) {
 function pickIcon(icon: string) {
   trips.setCatIcon(props.tripId, props.row.name, icon)
 }
-function remove(e: Event) {
-  e.stopPropagation()
+function remove() {
   trips.deleteCategory(props.tripId, props.row.name)
-  flash('Kategori ' + props.row.name + ' dihapus')
+  flash(t('app.budget.catDeleted', { cat: props.row.label }))
 }
 </script>
 
 <template>
-  <div :id="catSlug(row.name)" class="border-b border-sand-100 scroll-mt-[160px]">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 py-[11px]" :class="template ? '' : 'cursor-pointer'" @click="toggle">
-      <span class="w-[9px] h-[9px] rounded-full shrink-0" :style="{ background: row.segColor }" />
-      <BudgetIconPicker :icon="row.icon" :bg="row.iconBg" :fg="row.iconFg" :disabled="locked" @select="pickIcon" />
-      <div class="flex-1 min-w-0">
-        <div class="text-[14px] font-600 break-words sm:truncate">{{ row.label }}</div>
-      </div>
+  <div :id="catSlug(row.name)" class="border-b border-sand-line last:border-b-0 scroll-mt-[160px]">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
+      <span class="w-2 h-2 rounded-full shrink-0" :style="{ background: row.segColor }" aria-hidden="true" />
+      <BudgetIconPicker :icon="row.icon" :label="$t('app.budget.changeIcon', { cat: row.label })" :disabled="locked" @select="pickIcon" />
 
-      <div v-if="!template" class="money text-[13.5px] text-right shrink-0 sm:w-[120px]" :style="{ color: row.spentFg }">{{ row.spentRp }}</div>
+      <!-- name + spent: a button when there are expenses to show -->
+      <component
+        :is="expandable ? 'button' : 'div'"
+        :type="expandable ? 'button' : undefined"
+        class="flex-1 min-w-0 min-h-11 flex items-center gap-3 text-left rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+        :class="expandable ? 'cursor-pointer group/row' : ''"
+        :aria-expanded="expandable ? open : undefined"
+        :aria-controls="expandable ? linesId : undefined"
+        @click="toggle"
+      >
+        <span class="flex-1 min-w-0 flex items-center gap-1">
+          <span class="text-[14px] font-600 break-words sm:truncate">{{ row.label }}</span>
+          <i
+            v-if="expandable"
+            class="i-lucide-chevron-down text-[16px] text-muted shrink-0 transition-transform duration-200 motion-reduce:transition-none group-hover/row:text-ink-2"
+            :class="open ? 'rotate-180' : ''"
+            aria-hidden="true"
+          />
+        </span>
+        <span v-if="!template" class="money text-[14px] text-right shrink-0 sm:w-[120px]" :style="{ color: row.spentFg }">
+          <span class="sm:hidden text-[12px] text-muted mr-1">{{ $t('app.budget.spent') }}</span>{{ row.spentRp }}
+        </span>
+      </component>
 
-      <!-- controls: own line on mobile, inline on desktop -->
-      <div class="flex items-center justify-end gap-3 basis-full sm:basis-auto">
-        <div class="w-[130px] text-right shrink-0" @click.stop>
-          <span v-if="locked" class="money text-[13.5px] text-ink-2">{{ row.allocRp }}</span>
+      <!-- controls: own line on mobile (allocation + delete, the bar full width
+           under them so narrow phones never overflow), inline on desktop -->
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-end gap-x-3 gap-y-2 basis-full sm:basis-auto">
+        <div class="flex-1 sm:flex-none sm:w-[132px] min-w-0 flex items-center justify-end gap-2">
+          <span class="sm:hidden text-[12px] text-muted">{{ $t('app.budget.alloc') }}</span>
+          <span v-if="locked" class="money text-[14px] text-ink-2">{{ row.allocRp }}</span>
           <CoreMoneyInput
             v-else
             :model-value="row.alloc"
-            input-class="w-[120px] text-right money text-[13.5px] bg-white border border-sand-line2 rounded-[10px] px-[10px] py-[7px] outline-none focus:border-teal-600"
+            :aria-label="$t('app.budget.allocFor', { cat: row.label })"
+            input-class="w-[120px] text-right money text-[14px] bg-white border border-sand-line2 rounded-[8px] px-3 py-2 outline-none focus:border-teal-600"
             @update:model-value="onAlloc"
           />
         </div>
 
-        <div v-if="!template" class="w-[96px] shrink-0">
+        <div v-if="!template" class="order-last basis-full sm:order-none sm:basis-auto sm:w-[96px] shrink-0">
           <CoreBar :pct="row.pct" :color="row.barColor" :height="8" />
-          <div v-if="row.over" class="flex items-center gap-1 mt-[3px] text-[10.5px] font-600 text-warn-fg">
-            <i class="i-lucide-alert-triangle text-[11px]" /> lewat {{ row.exceedShort }}
+          <div v-if="row.over" class="flex items-center gap-1 mt-1 text-[12px] font-600 text-warn-fg money">
+            <i class="i-lucide-alert-triangle text-[12px]" aria-hidden="true" /> {{ $t('app.budget.over', { amount: row.exceedShort }) }}
           </div>
         </div>
 
-        <div class="w-[30px] shrink-0 flex justify-end">
+        <div class="w-9 shrink-0 flex justify-end">
           <button
             v-if="row.canDelete"
-            class="w-[30px] h-[30px] rounded-full bg-paper border border-sand-line flex items-center justify-center text-muted hover:text-warn-fg hover:border-warn-fg"
-            title="Hapus kategori"
+            type="button"
+            class="w-11 h-11 -m-1 flex items-center justify-center group/del outline-none"
+            :aria-label="$t('app.budget.deleteCat', { cat: row.label })"
             @click="remove"
           >
-            <i class="i-lucide-trash-2 text-[14px]" />
+            <span class="w-9 h-9 rounded-full border border-sand-line flex items-center justify-center text-muted transition-colors group-hover/del:text-warn-fg group-hover/del:border-warn-fg group-focus-visible/del:ring-2 group-focus-visible/del:ring-teal-600">
+              <i class="i-lucide-trash-2 text-[16px]" aria-hidden="true" />
+            </span>
           </button>
         </div>
       </div>
     </div>
 
-    <div v-if="open && row.lines.length" class="pb-3">
-      <div v-for="(l, i) in row.lines" :key="i" class="flex items-center justify-between gap-3 pl-[44px] sm:pl-[64px] py-[6px]">
+    <ul v-if="open" :id="linesId" class="pb-3">
+      <li v-for="(l, i) in row.lines" :key="i" class="flex items-center justify-between gap-3 pl-[52px] sm:pl-[60px] py-1">
         <span class="flex items-center gap-2 min-w-0 flex-1 text-[13px] text-ink-2">
-          <i :class="l.derived ? 'i-lucide-corner-down-right' : 'i-lucide-square'" class="text-[13px] text-muted shrink-0" />
-          <span class="truncate">{{ l.title }}</span>
+          <i :class="l.derived ? 'i-lucide-map-pin' : 'i-lucide-receipt'" class="text-[14px] text-muted shrink-0" :title="l.derived ? $t('app.budget.fromActivity') : $t('app.budget.manual')" aria-hidden="true" />
+          <span class="truncate">{{ l.title }}<span class="sr-only"> · {{ l.derived ? $t('app.budget.fromActivity') : $t('app.budget.manual') }}</span></span>
         </span>
         <span class="money text-[13px] shrink-0">{{ l.amountRp }}</span>
-      </div>
-    </div>
+      </li>
+    </ul>
   </div>
 </template>

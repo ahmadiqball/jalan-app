@@ -1,12 +1,86 @@
 /* Global base — loaded after @unocss/reset and tokens.css */
 :root {
   color-scheme: light;
+  /* safe areas (notch, Dynamic Island, home indicator). Non-zero only with
+     viewport-fit=cover, which nuxt.config sets. */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  /* sticky offsets below the top bar track its real height */
+  --topbar-h: calc(68px + var(--safe-t));
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
+}
+
+html {
+  /* the gray/blue tap flash is the loudest "this is a website" tell; every
+     control has its own :active state instead */
+  -webkit-tap-highlight-color: transparent;
+  /* no font inflation when the phone turns to landscape */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  /* landscape on notched phones: keep content out from under the notch */
+  padding-left: var(--safe-l);
+  padding-right: var(--safe-r);
+}
+
+/* Installed app: no pull-to-refresh / page bounce stealing scroll. In a browser
+   tab the user still gets pull-to-refresh, which they expect there. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* iOS zooms into any field under 16px and never zooms back out. Touch only,
+   so desktop keeps the compact 14px fields. !important beats per-field text
+   sizes; zoom itself stays enabled for accessibility. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* taps fire immediately (no double-tap-zoom wait) */
+a,
+button,
+label,
+summary,
+[role='button'],
+[role='tab'],
+[role='menuitem'],
+[role='option'] {
+  touch-action: manipulation;
+}
+
+/* controls: a long-press must not select the label or pop the link callout.
+   Content text stays selectable. */
+button,
+[role='button'],
+[role='tab'],
+[role='menuitem'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* inner scrollers (sheets, menus, lists) don't drag the page when they hit the end */
+[data-scroll-contain],
+[role='dialog'] .overflow-y-auto,
+[role='listbox'],
+[role='menu'] {
+  overscroll-behavior: contain;
 }
 
 body {
@@ -39,8 +113,10 @@ a {
   color: var(--teal-600);
   text-decoration: none;
 }
-a:hover {
-  color: var(--teal-700);
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    color: var(--teal-700);
+  }
 }
 
 /* Long-form copy niceties */
@@ -101,6 +177,46 @@ p,
   }
 }
 
+/* Exits mirror entrances: a sheet that rose from the bottom goes back down,
+   a drawer that came from the right leaves to the right. Reka keeps the
+   content mounted until its closing animation ends. */
+@keyframes sheetUpOut {
+  to {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes sheetOut {
+  to {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+[data-state='closed'].anim-sheet-up,
+[data-state='closed'] > .anim-sheet-up {
+  animation: sheetUpOut 0.18s ease-in both;
+}
+@media (min-width: 768px) {
+  [data-state='closed'].md\:anim-sheet {
+    animation: sheetOut 0.18s ease-in both;
+  }
+}
+@media (min-width: 640px) {
+  [data-state='closed'] > .sm\:anim-rise {
+    animation: fadeOut 0.15s ease-in both;
+  }
+}
+/* the wrapper animates too, so unmount waits for the panel inside it */
+[data-dialog-wrap][data-state='closed'],
+[data-dialog-scrim][data-state='closed'] {
+  animation: fadeOut 0.18s ease-in both;
+}
+
 /* Respect reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -128,4 +244,22 @@ p,
 }
 .anim-toast {
   animation: toastIn 0.2s ease both;
+}
+
+/* App top bar: a light translucent layer, content scrolls under it.
+   Solid white when the user asks for less transparency or blur is missing. */
+.topbar-material {
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar-material { background: #fff; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar-material {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

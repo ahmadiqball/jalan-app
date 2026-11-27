@@ -26,7 +26,7 @@ function removeSet(id: string) {
     <div class="bg-teal-100 rounded-card p-[16px_18px] flex items-start gap-3">
       <i class="i-lucide-info text-teal-700 text-[18px] mt-[1px] shrink-0" />
       <div class="text-[13.5px] text-teal-700">
-        Outfit bisa dipasang untuk satu hari penuh atau untuk satu aktivitas. Outfit yang sudah diisi ikut muncul di kartu aktivitas hari itu.
+        Pasang outfit untuk satu hari penuh atau untuk satu aktivitas. Yang sudah diisi ikut muncul di kartu aktivitas hari itu.
       </div>
     </div>
 

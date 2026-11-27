@@ -30,7 +30,7 @@ function addToPacking() {
   const items = OF_SLOTS.map(([k]) => (props.set[k] || '').trim()).filter(Boolean)
   if (!items.length) return flash('Isi outfit dulu sebelum ditambah ke barang')
   items.forEach((label) => trips.addPackItem(props.trip.id, 'Pakaian', { label, req: false, done: false }))
-  flash(items.length + ' barang ditambah ke Barang')
+  flash(items.length + ' barang masuk ke daftar Barang')
 }
 </script>
 
@@ -49,12 +49,12 @@ function addToPacking() {
     </div>
 
     <div>
-      <div class="eyebrow !text-[10.5px] mb-1">Untuk</div>
+      <div class="text-[12px] text-muted mb-1">Untuk</div>
       <OutfitScopePicker v-model="scope" :trip="trip" />
     </div>
 
     <div>
-      <div class="eyebrow !text-[10.5px] mb-1">Buat siapa</div>
+      <div class="text-[12px] text-muted mb-1">Dipakai siapa</div>
       <CoreSelect v-model="person" :options="personOptions" />
     </div>
 

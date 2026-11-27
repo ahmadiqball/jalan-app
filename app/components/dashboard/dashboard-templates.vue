@@ -49,7 +49,7 @@ watch(picks, () => nextTick(update))
     <div class="flex justify-between items-end gap-4">
       <div>
         <h2 id="home-routes-title" class="font-display text-[20px] font-600">{{ $t('app.templates.startTitle') }}</h2>
-        <p class="text-[13.5px] text-muted mt-[2px]">{{ $t('app.templates.startSub') }}</p>
+        <p class="text-[14px] text-muted mt-1">{{ $t('app.templates.startSub') }}</p>
       </div>
       <NuxtLink :to="localePath('/rute')" class="min-h-11 inline-flex items-center gap-1 text-[14px] font-600 text-teal-700 hover:text-teal-600 shrink-0 transition-colors">{{ $t('app.templates.seeAll') }} <i class="i-lucide-arrow-right text-[15px]" aria-hidden="true" /></NuxtLink>
     </div>
@@ -57,7 +57,7 @@ watch(picks, () => nextTick(update))
     <!-- -m/p of 6px leaves room for the focus outline without clipping -->
     <div
       ref="track"
-      class="route-track relative flex gap-[18px] overflow-x-auto snap-x snap-mandatory p-[6px] -m-[6px]"
+      class="route-track relative flex gap-5 overflow-x-auto snap-x snap-mandatory p-[6px] -m-[6px]"
       role="region"
       :aria-label="t('app.templates.carousel')"
       @scroll.passive="update"
@@ -80,14 +80,14 @@ watch(picks, () => nextTick(update))
           v-for="(tp, i) in picks"
           :key="tp.id"
           type="button"
-          class="w-[22px] h-11 flex items-center justify-center group/dot"
+          class="w-6 h-11 flex items-center justify-center group/dot"
           :aria-label="t('app.templates.slide', { n: i + 1, total: picks.length })"
           :aria-current="i === active ? 'true' : undefined"
           @click="go(i)"
         >
           <span
-            class="block h-[7px] rounded-full transition-all duration-300 motion-reduce:transition-none"
-            :class="i === active ? 'w-[18px] bg-ink' : 'w-[7px] bg-sand-line3 group-hover/dot:bg-muted'"
+            class="block h-2 rounded-full transition-colors duration-200 motion-reduce:transition-none"
+            :class="i === active ? 'w-5 bg-ink' : 'w-2 bg-sand-line3 group-hover/dot:bg-muted'"
           />
         </button>
       </div>

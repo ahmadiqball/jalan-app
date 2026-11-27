@@ -60,7 +60,7 @@ function onSave() {
       <!-- gallery carousel (max 5) -->
       <div
         v-if="gallery.length"
-        class="relative rounded-card overflow-hidden h-[240px] md:h-[380px] bg-sand-100"
+        class="relative rounded-card overflow-hidden h-[240px] md:h-[380px] bg-sand-100 touch-pan-y"
         role="region"
         aria-roledescription="carousel"
         :aria-label="`Foto ${place.name}`"
@@ -145,7 +145,7 @@ function onSave() {
         </div>
 
         <!-- map -->
-        <div class="card p-[16px_18px] h-fit md:sticky md:top-[84px]">
+        <div class="card p-[16px_18px] h-fit md:sticky md:top-[calc(var(--topbar-h)+16px)]">
           <div class="font-display text-[15px] font-600 mb-1">Lokasi</div>
           <div class="text-[13px] text-ink-2 line-clamp-2 break-words" :title="place.area || place.destination.name">{{ place.area || place.destination.name }}</div>
           <a :href="mapHref" target="_blank" rel="noopener" class="mt-3 block"><CoreButton variant="ghost" block class="!py-[11px] !text-[13.5px]"><i class="i-lucide-map text-[15px]" /> Lihat di Maps</CoreButton></a>

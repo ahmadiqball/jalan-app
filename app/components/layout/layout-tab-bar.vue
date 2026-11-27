@@ -55,7 +55,7 @@ function go(key: string) {
         <DropdownMenuContent
           align="start"
           :side-offset="6"
-          class="z-[80] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px] max-h-[62vh] overflow-y-auto"
+          class="z-[80] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px] max-h-[62dvh] overflow-y-auto"
           :style="{ width: 'var(--reka-dropdown-menu-trigger-width)' }"
         >
           <DropdownMenuItem

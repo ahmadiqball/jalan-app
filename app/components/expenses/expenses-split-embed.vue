@@ -10,7 +10,7 @@ const emit = defineEmits<{ 'update:open': [boolean] }>()
     <DialogPortal>
       <DialogOverlay class="fixed inset-0 bg-[rgba(16,38,43,.34)] z-[60]" />
       <DialogContent
-        class="anim-sheet fixed right-0 top-0 h-full w-[480px] max-w-[96vw] bg-paper shadow-drawer flex flex-col z-[70] outline-none"
+        class="anim-sheet fixed right-0 top-0 h-full w-[480px] max-w-[96vw] pt-[var(--safe-t)] pb-[var(--safe-b)] bg-paper shadow-drawer flex flex-col z-[70] outline-none"
       >
         <div class="flex items-center justify-between p-[14px_18px] border-b border-sand-line shrink-0">
           <DialogTitle class="flex items-center gap-2 font-display text-[17px] font-600">

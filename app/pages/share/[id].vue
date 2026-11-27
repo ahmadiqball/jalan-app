@@ -39,7 +39,7 @@ function copyLink() {
 
 <template>
   <ClientOnly>
-    <div v-if="trip" class="min-h-screen">
+    <div v-if="trip" class="min-h-[100svh]">
       <!-- cover band -->
       <div
         class="h-[236px] relative flex items-end"
@@ -87,7 +87,7 @@ function copyLink() {
         <div class="text-center text-[12.5px] text-muted pt-4">Dibuat dengan Kelana</div>
       </div>
     </div>
-    <div v-else class="min-h-screen flex items-center justify-center text-muted">Trip tidak ditemukan.</div>
-    <template #fallback><div class="min-h-screen flex items-center justify-center text-muted">Memuat…</div></template>
+    <div v-else class="min-h-[100svh] flex items-center justify-center text-muted">Trip tidak ditemukan.</div>
+    <template #fallback><div class="min-h-[100svh] flex items-center justify-center text-muted">Memuat…</div></template>
   </ClientOnly>
 </template>

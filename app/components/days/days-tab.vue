@@ -17,17 +17,18 @@ const tripPlanOver = computed(() => tripPlanned.value > budget.value.plan)
 const tripPlanPct = computed(() => (budget.value.plan ? (tripPlanned.value / budget.value.plan) * 100 : 0))
 const sumView = ref<'trip' | 'today'>('trip')
 
-/* keep the day rail + header pinned below the app's sticky top bar (68px) and
- * the sticky trip header, whose height varies with content — measure it. */
-const TOPBAR = 68
-const stickyTop = ref(TOPBAR + 168)
+/* keep the day rail + header pinned below the app's sticky top bar and the
+ * sticky trip header. Both heights vary (the top bar grows by the safe-area
+ * inset on notched phones; the trip header with content) — measure them. */
+const stickyTop = ref(68 + 168)
 let ro: ResizeObserver | null = null
 function measureSticky() {
+  const topbar = (document.querySelector('[data-topbar]') as HTMLElement | null)?.offsetHeight ?? 68
   // mobile: the trip header is static (scrolls away), so day controls pin right
   // under the app bar. desktop: the trip header is sticky, so pin below it.
-  if (!window.matchMedia('(min-width: 768px)').matches) { stickyTop.value = TOPBAR; return }
+  if (!window.matchMedia('(min-width: 768px)').matches) { stickyTop.value = topbar; return }
   const el = document.querySelector('[data-trip-header]') as HTMLElement | null
-  stickyTop.value = TOPBAR + (el?.offsetHeight ?? 168)
+  stickyTop.value = topbar + (el?.offsetHeight ?? 168)
 }
 onMounted(() => {
   measureSticky()
@@ -106,15 +107,13 @@ function selectDay(i: number) {
   ui.dayIdx = i
 }
 function addDay() {
-  trips.patchTrip(props.trip.id, (t) => {
-    t.days.push({ date: 'Hari ' + (t.days.length + 1), long: 'Hari ' + (t.days.length + 1), title: '', outfit: '', acts: [] })
-    return t
-  })
-  ui.dayIdx = props.trip.days.length - 1
+  ui.dayIdx = trips.addDay(props.trip.id)
 }
 function setTitle(v: string) {
   trips.setDayTitle(props.trip.id, dayIdx.value, v)
 }
+// Rute Kelana: most stops come from Kurasi Kelana, so that is the main way to add
+const kurasiOpen = ref(false)
 /** create a blank activity and open the slide-over to edit it */
 function addAndOpen(time = '') {
   const id = trips.addActivity(props.trip.id, dayIdx.value, {
@@ -153,7 +152,7 @@ async function removeCurrentDay() {
           <div class="font-display text-[24px] font-600">{{ day?.long }}</div>
           <input
             :value="dayName"
-            placeholder="+ Beri nama hari (opsional)"
+            placeholder="Beri nama hari (opsional)"
             class="mt-[3px] text-[14px] font-600 text-ink-2 bg-transparent border-b border-transparent hover:border-sand-line focus:border-teal-600 outline-none w-full max-w-[300px] placeholder:font-500 placeholder:text-muted"
             @input="setTitle(($event.target as HTMLInputElement).value)"
           >
@@ -166,7 +165,7 @@ async function removeCurrentDay() {
           <div
             v-if="dayPlanned > 0 || daySpent > 0"
             class="flex items-baseline gap-[6px] rounded-pill bg-white border border-sand-line px-[11px] py-[7px] min-w-0"
-            title="Uang hari ini"
+            title="Biaya hari ini"
           >
             <i class="i-lucide-wallet text-[13px] shrink-0 self-center" :class="dayOver ? 'text-warn-fg' : 'text-teal-700'" />
             <span class="money text-[13.5px] font-700" :class="dayOver ? 'text-warn-fg' : 'text-ink'">{{ rp(daySpent) }}</span>
@@ -181,7 +180,15 @@ async function removeCurrentDay() {
           >
             <i class="i-lucide-trash-2 text-[16px]" />
           </button>
-          <CoreButton variant="primary" class="!px-[13px] sm:!px-[18px] !py-[10px] !text-[14px] shrink-0" @click="addAndOpen(nextStart)">
+          <template v-if="template">
+            <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px] shrink-0" @click="addAndOpen(nextStart)">
+              <i class="i-lucide-pencil-line" aria-hidden="true" /> Manual
+            </CoreButton>
+            <CoreButton variant="primary" class="!min-h-11 !px-4 sm:!px-5 !py-2 !text-[14px] shrink-0" @click="kurasiOpen = true">
+              <i class="i-lucide-library" aria-hidden="true" /> Dari Kurasi
+            </CoreButton>
+          </template>
+          <CoreButton v-else variant="primary" class="!px-[13px] sm:!px-[18px] !py-[10px] !text-[14px] shrink-0" @click="addAndOpen(nextStart)">
             <i class="i-lucide-plus" /> <span class="hidden sm:inline">Tambah aktivitas</span>
           </CoreButton>
         </div>
@@ -208,6 +215,7 @@ async function removeCurrentDay() {
               :trip-id="trip.id"
               :people="trip.people"
               :selected="ui.activityId === it.act.id"
+              :template="template"
             />
             <!-- connector -->
             <div v-else-if="it.type === 'link'" class="ml-[26px] h-[10px] w-0 border-l-2 border-sand-line" />
@@ -220,13 +228,14 @@ async function removeCurrentDay() {
               <span class="w-[32px] border-l-2 border-dashed border-sand-line3 h-[34px]" />
               <span class="flex items-center gap-2 rounded-field border border-dashed border-sand-line3 px-[13px] py-[9px] text-[12.5px] text-muted group-hover:border-teal-600 group-hover:text-teal-700 transition-colors">
                 <span class="money">{{ it.from }}–{{ it.to }}</span> waktu kosong
-                <span class="font-600 text-teal-600 group-hover:text-teal-700">+ Isi</span>
+                <span class="font-600 text-teal-600 group-hover:text-teal-700">Isi</span>
               </span>
             </button>
           </template>
         </div>
       </template>
-      <DaysEmpty v-else @add="addAndOpen(nextStart)" />
+      <DaysEmpty v-else :kurasi="template" @add="addAndOpen(nextStart)" @kurasi="kurasiOpen = true" />
+      <DaysKurasiPicker v-if="template" v-model:open="kurasiOpen" :trip="trip" :day-idx="dayIdx" :start-time="nextStart" />
     </div>
 
     <div v-if="!template" class="w-full md:w-[300px] md:shrink-0 flex flex-col gap-4">
@@ -234,7 +243,7 @@ async function removeCurrentDay() {
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="font-display text-[16px] font-600">Ringkasan anggaran</div>
           <div class="flex items-center gap-[2px] bg-sand-100 rounded-pill p-[3px] text-[12px] font-700 shrink-0">
-            <button class="rounded-pill px-[11px] py-[5px] transition-colors" :class="sumView === 'today' ? 'bg-white text-ink shadow-[0_1px_3px_rgba(16,38,43,.14)]' : 'text-muted'" @click="sumView = 'today'">Hari ini</button>
+            <button class="rounded-pill px-[11px] py-[5px] transition-colors" :class="sumView === 'today' ? 'bg-white text-ink shadow-[0_1px_3px_rgba(16,38,43,.14)]' : 'text-muted'" @click="sumView = 'today'">Harian</button>
             <button class="rounded-pill px-[11px] py-[5px] transition-colors" :class="sumView === 'trip' ? 'bg-teal-600 text-white' : 'text-muted'" @click="sumView = 'trip'">Total trip</button>
           </div>
         </div>
@@ -242,17 +251,17 @@ async function removeCurrentDay() {
         <!-- TOTAL TRIP -->
         <template v-if="sumView === 'trip'">
           <div class="grid grid-cols-3 gap-2">
-            <div><div class="text-[11px] text-muted">Terpakai</div><div class="money text-[14.5px] font-700" :class="tripPlanOver ? 'text-warn-fg' : ''">{{ shortRp(tripPlanned) }}</div></div>
+            <div><div class="text-[11px] text-muted">Direncanakan</div><div class="money text-[14.5px] font-700" :class="tripPlanOver ? 'text-warn-fg' : ''">{{ shortRp(tripPlanned) }}</div></div>
             <div><div class="text-[11px] text-muted">Anggaran</div><div class="money text-[14.5px] font-700">{{ shortRp(budget.plan) }}</div></div>
             <div><div class="text-[11px] text-muted">{{ tripPlanOver ? 'Lewat' : 'Sisa' }}</div><div class="money text-[14.5px] font-700" :class="tripPlanOver ? 'text-warn-fg' : 'text-teal-700'">{{ shortRp(Math.abs(budget.plan - tripPlanned)) }}</div></div>
           </div>
           <div v-if="budget.plan">
             <CoreBar :pct="tripPlanPct" :over="tripPlanOver" />
-            <div class="text-[11.5px] text-muted mt-1 text-right money">{{ Math.round(tripPlanPct) }}% terpakai</div>
+            <div class="text-[11.5px] text-muted mt-1 text-right money">{{ Math.round(tripPlanPct) }}% dari anggaran</div>
           </div>
 
           <div v-if="catPlans.length" class="flex flex-col gap-[10px] pt-1">
-            <div class="eyebrow">Rencana per kategori</div>
+            <div class="text-[13px] text-muted">Rencana per kategori</div>
             <div v-for="c in catPlans" :key="c.name" class="flex items-start gap-2">
               <span class="w-[22px] h-[22px] rounded-[7px] flex items-center justify-center shrink-0" :style="{ background: tone(c.name)[0], color: tone(c.name)[1] }"><i :class="catIcon(trip.catIcons, c.name)" class="text-[12px]" /></span>
               <div class="flex-1 min-w-0">
@@ -275,7 +284,7 @@ async function removeCurrentDay() {
               <button class="text-[12px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 shrink-0" @click="sumView = 'today'">Lihat detail harian <i class="i-lucide-arrow-right text-[13px]" /></button>
             </div>
             <div class="flex items-baseline justify-between mt-2">
-              <span class="text-[12.5px] text-muted">Terpakai hari ini</span>
+              <span class="text-[12.5px] text-muted">Biaya hari ini</span>
               <span class="money text-[13.5px] font-600">{{ rp(dayPlanned) }}</span>
             </div>
           </div>
@@ -284,7 +293,7 @@ async function removeCurrentDay() {
         <!-- HARI INI -->
         <template v-else>
           <div class="flex items-baseline justify-between">
-            <span class="text-[13px] text-muted">Terpakai hari ini</span>
+            <span class="text-[13px] text-muted">Biaya hari ini</span>
             <span class="money text-[20px] font-600">{{ rp(dayPlanned) }}</span>
           </div>
           <div v-if="dayCatRows.length" class="border-t border-sand-100 pt-2 flex flex-col">
@@ -294,7 +303,7 @@ async function removeCurrentDay() {
               <span class="money text-[12.5px] font-600">{{ rp(c.planned) }}</span>
             </div>
           </div>
-          <div v-else class="text-[12.5px] text-muted">Belum ada biaya di hari ini.</div>
+          <div v-else class="text-[12.5px] text-muted">Belum ada biaya di hari ini</div>
         </template>
       </div>
 

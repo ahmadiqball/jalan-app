@@ -2,8 +2,14 @@
 import type { Place } from '~/types/guide'
 import { PLACE_TYPES, placeTypeLabel, placeTypeIcon } from '~/utils/guide'
 
-const props = defineProps<{ place: Place; startOpen?: boolean }>()
-const emit = defineEmits<{ save: [Place]; remove: [] }>()
+/**
+ * One place in the destination editor. A new place (`isNew`) is a draft card:
+ * it opens with the cursor in Nama and is only stored when you save it, so a
+ * half-filled place never reaches the public page. `busy` is true while the
+ * page is saving this place.
+ */
+const props = defineProps<{ place: Place; isNew?: boolean; busy?: boolean }>()
+const emit = defineEmits<{ save: [Place]; saveAdd: [Place]; remove: []; cancel: [] }>()
 
 const csv = (a?: string[]) => (a || []).join(', ')
 const lines = (a?: string[]) => (a || []).join('\n')
@@ -18,8 +24,21 @@ const gallery = ref<string[]>([...(props.place.gallery || [])].slice(0, 5))
 const galleryUrl = ref('')
 const gtk = ref<string[]>([...(props.place.goodToKnow || [])])
 const tipsStr = ref(lines(props.place.tips))
-const open = ref(!!props.startOpen)
-const saving = ref(false)
+const open = ref(!!props.isNew)
+const root = ref<HTMLElement | null>(null)
+const nameInput = ref<HTMLInputElement | null>(null)
+const nameError = ref(false)
+watch(() => p.name, (v) => { if (String(v || '').trim()) nameError.value = false })
+
+// a new card scrolls into view and puts the cursor in Nama
+onMounted(() => {
+  if (!props.isNew) return
+  nextTick(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    root.value?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' })
+    nameInput.value?.focus({ preventScroll: true })
+  })
+})
 
 const { uploading, upload } = useImageUpload()
 const galleryInput = ref<HTMLInputElement | null>(null)
@@ -36,32 +55,38 @@ function addGalleryUrl() {
 
 const typeOptions = PLACE_TYPES.map((t) => ({ value: t.id, label: t.label }))
 
-async function save() {
-  saving.value = true
-  try {
-    emit('save', {
-      ...(p as Place),
-      lat: num(p.lat),
-      lng: num(p.lng),
-      tags: fromCsv(tagsStr.value),
-      gallery: gallery.value.map((x) => x.trim()).filter(Boolean).slice(0, 5),
-      goodToKnow: gtk.value.map((x) => x.trim()).filter(Boolean),
-      tips: fromLines(tipsStr.value),
-    })
-  } finally {
-    saving.value = false
+function payload(): Place {
+  return {
+    ...(p as Place),
+    name: String(p.name || '').trim(),
+    lat: num(p.lat),
+    lng: num(p.lng),
+    tags: fromCsv(tagsStr.value),
+    gallery: gallery.value.map((x) => x.trim()).filter(Boolean).slice(0, 5),
+    goodToKnow: gtk.value.map((x) => x.trim()).filter(Boolean),
+    tips: fromLines(tipsStr.value),
   }
+}
+function save(andAdd = false) {
+  if (!String(p.name || '').trim()) {
+    nameError.value = true
+    open.value = true
+    nextTick(() => nameInput.value?.focus())
+    return
+  }
+  if (andAdd) emit('saveAdd', payload())
+  else emit('save', payload())
 }
 </script>
 
 <template>
-  <div class="border border-sand-line2 rounded-[14px] overflow-hidden">
+  <div ref="root" class="border rounded-[14px] overflow-hidden" :class="isNew ? 'border-teal-600 bg-white' : 'border-sand-line2'">
     <!-- header -->
-    <button class="w-full flex items-center gap-3 p-[12px_14px] text-left hover:bg-sand-100 transition-colors" @click="open = !open">
+    <button type="button" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-sand-100 transition-colors" :aria-expanded="open" @click="open = !open">
       <span class="w-[30px] h-[30px] rounded-[9px] bg-paper flex items-center justify-center shrink-0"><i :class="placeTypeIcon(p.type)" class="text-[15px] text-teal-700" /></span>
       <span class="flex-1 min-w-0">
         <span class="block text-[14px] font-600 truncate">{{ p.name || 'Tempat baru' }}</span>
-        <span class="block text-[12px] text-muted">{{ placeTypeLabel(p.type) }}<span v-if="p.area"> · {{ p.area }}</span></span>
+        <span class="block text-[12px] text-muted">{{ placeTypeLabel(p.type) }}<span v-if="p.area"> · {{ p.area }}</span><span v-if="isNew"> · Belum disimpan</span></span>
       </span>
       <i class="i-lucide-chevron-down text-[17px] text-muted transition-transform" :class="open && 'rotate-180'" />
     </button>
@@ -69,7 +94,7 @@ async function save() {
     <!-- body -->
     <div v-if="open" class="p-[14px] pt-0 flex flex-col gap-3 border-t border-sand-line2">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
-        <label class="flex flex-col gap-1 col-span-2"><span class="text-[11px] text-muted font-600">Nama</span><input v-model="p.name" class="field !py-[8px] !font-600" placeholder="Nama tempat"></label>
+        <label class="flex flex-col gap-1 col-span-2"><span class="text-[11px] text-muted font-600">Nama</span><input ref="nameInput" v-model="p.name" class="field !py-[8px] !font-600" :class="nameError && '!border-warn-fg'" placeholder="Nama tempat" :aria-invalid="nameError || undefined" :aria-describedby="nameError ? 'place-name-error-' + p.id : undefined" @keydown.enter.prevent="save()"><span v-if="nameError" :id="'place-name-error-' + p.id" class="text-[12px] text-warn-fg" role="alert">Isi nama tempat dulu</span></label>
         <label class="flex flex-col gap-1"><span class="text-[11px] text-muted font-600">Jenis</span><CoreSelect :model-value="p.type" :options="typeOptions" @update:model-value="p.type = $event" /></label>
         <label class="flex flex-col gap-1"><span class="text-[11px] text-muted font-600">Area</span><input v-model="p.area" class="field !py-[8px]" placeholder="mis. Ubud"></label>
       </div>
@@ -120,9 +145,13 @@ async function save() {
       </div>
       <label class="flex items-center gap-2 text-[13px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!p.featured" @update:model-value="p.featured = $event" /> Tampilkan sebagai unggulan</label>
 
-      <div class="flex items-center justify-between gap-3 pt-1">
-        <button class="text-warn-fg text-[13px] font-600 flex items-center gap-2 hover:underline" @click="emit('remove')"><i class="i-lucide-trash-2 text-[14px]" /> Hapus tempat</button>
-        <CoreButton variant="primary" class="!px-[18px] !py-[9px] !text-[13px]" :disabled="saving" @click="save">{{ saving ? 'Menyimpan…' : 'Simpan tempat' }}</CoreButton>
+      <div class="flex items-center justify-between gap-3 pt-1 flex-wrap">
+        <button v-if="isNew" type="button" class="min-h-11 text-muted text-[13px] font-600 hover:text-ink-2" @click="emit('cancel')">Batal</button>
+        <button v-else type="button" class="min-h-11 text-warn-fg text-[13px] font-600 flex items-center gap-2 hover:underline" @click="emit('remove')"><i class="i-lucide-trash-2 text-[14px]" aria-hidden="true" /> Hapus tempat</button>
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+          <CoreButton v-if="isNew" variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[13px]" :disabled="busy" @click="save(true)">Simpan &amp; tambah lagi</CoreButton>
+          <CoreButton variant="primary" class="!min-h-11 !px-5 !py-2 !text-[13px]" :disabled="busy" @click="save()">{{ busy ? 'Menyimpan…' : 'Simpan tempat' }}</CoreButton>
+        </div>
       </div>
     </div>
   </div>
