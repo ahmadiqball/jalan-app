@@ -26,6 +26,12 @@ function stripMeta(r: ServerTrip): Trip {
  * which version it was edited from, and the server answers 409 with the newer
  * trip when someone else saved first. The snapshot (last synced copy) is the
  * common base for a three-way merge, so both people's edits survive.
+ *
+ * Offline: the app opens with the trips this device already has (they persist
+ * in localStorage) instead of failing the account load, and edits queue until
+ * the connection is back. The snapshot and versions persist per account too,
+ * so edits made offline, even across a reload, still merge with what changed
+ * on the server meanwhile.
  */
 export default defineNuxtPlugin(() => {
   const client = useSupabaseClient()
@@ -46,6 +52,30 @@ export default defineNuxtPlugin(() => {
   let loaded = false
 
   const json = (t: Trip) => JSON.stringify(t)
+  const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false
+
+  /* ---- the sync base survives reloads, per account ---- */
+  const baseKey = () => 'kelana-sync-base:' + (session.email || '').toLowerCase()
+  let baseRestored = false
+  function saveBase() {
+    if (!session.email) return
+    try { localStorage.setItem(baseKey(), JSON.stringify({ snap: [...snapshot], ver: [...versions] })) } catch { /* full or blocked: merge falls back to ours */ }
+  }
+  function restoreBase() {
+    if (baseRestored || !session.email) return
+    baseRestored = true
+    try {
+      const raw = localStorage.getItem(baseKey())
+      if (!raw) return
+      const b = JSON.parse(raw) as { snap?: [string, string][]; ver?: [string, number][] }
+      for (const [id, j] of b.snap || []) if (!snapshot.has(id)) snapshot.set(id, j)
+      for (const [id, v] of b.ver || []) if (!versions.has(id)) versions.set(id, v)
+    } catch { /* unreadable: start without a base */ }
+  }
+  function forgetBase() {
+    try { if (session.email) localStorage.removeItem(baseKey()) } catch { /* ignore */ }
+    baseRestored = false
+  }
 
   // pull/refresh and flush both rewrite snapshots; never let them interleave
   let chain: Promise<unknown> = Promise.resolve()
@@ -66,32 +96,36 @@ export default defineNuxtPlugin(() => {
     return base ? merge3<Trip>(JSON.parse(base), structuredClone(toRaw(local)), remote) : local
   }
 
-  /** First load: the server copy replaces whatever this device had. */
-  const pull = () => serial(async () => {
+  /** First load. With a sync base from an earlier session (edits that never
+   *  reached the server, e.g. made offline), merge like refresh does; without
+   *  one (or with `replace`), the server copy replaces what this device had. */
+  const pull = (replace = false) => serial(async () => {
     try {
       const rows = await apiFetch<ServerTrip[]>('/api/trips')
-      applyingRemote = true
-      trips.replaceAll(rows)
-      await nextTick()
-      snapshot.clear()
-      versions.clear()
-      // snapshot only real user trips — templates are not synced as trips
-      for (const r of rows) remember(r)
+      if (snapshot.size && !replace) {
+        await applyRemote(rows)
+      } else {
+        applyingRemote = true
+        try {
+          trips.replaceAll(rows)
+          await nextTick()
+          snapshot.clear()
+          versions.clear()
+          // snapshot only real user trips — templates are not synced as trips
+          for (const r of rows) remember(r)
+        } finally { applyingRemote = false }
+      }
+      saveBase()
       loaded = true
+      schedule()
       return true
     } catch {
       return false
-    } finally {
-      applyingRemote = false
     }
   })
 
-  /** Later loads: take other members' changes, keeping edits not pushed yet. */
-  const refresh = () => serial(async () => {
-    if (!session.authed || !loaded) return
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return
-    let rows: ServerTrip[]
-    try { rows = await apiFetch<ServerTrip[]>('/api/trips') } catch { return }
+  /** Take the server's trips, keeping edits not pushed yet (merged by the base). */
+  async function applyRemote(rows: ServerTrip[]) {
     const remoteIds = new Set(rows.map((r) => r.id))
     const next: Trip[] = rows.map((r) => {
       const local = trips.byId(r.id)
@@ -110,13 +144,23 @@ export default defineNuxtPlugin(() => {
     } finally {
       applyingRemote = false
     }
+  }
+
+  /** Later loads: take other members' changes, keeping edits not pushed yet. */
+  const refresh = () => serial(async () => {
+    if (!session.authed || !loaded || isOffline()) return
+    if (!synced) return void loadAccount() // opened offline: do the first real load now
+    let rows: ServerTrip[]
+    try { rows = await apiFetch<ServerTrip[]>('/api/trips') } catch { return }
+    await applyRemote(rows)
+    saveBase()
     schedule() // merged trips now differ from the snapshot and get pushed
   })
 
   const flush = () => serial(flushNow)
   async function flushNow() {
     if (!session.authed || (!pushQueue.size && !delQueue.size)) return
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+    if (isOffline() || !synced) return
 
     for (const id of [...pushQueue]) {
       // a conflict merges and retries; a few rounds settle even a busy trip
@@ -149,7 +193,7 @@ export default defineNuxtPlugin(() => {
             pushQueue.delete(id)
             flash(err.data?.message || 'Perubahan melebihi batas paket')
             refreshMe()
-            void pull() // queued: runs after this flush
+            void pull(true) // queued: runs after this flush; drops the rejected edit
           }
           break // other errors: keep queued for the next flush
         }
@@ -163,6 +207,7 @@ export default defineNuxtPlugin(() => {
         delQueue.delete(id)
       } catch { /* keep queued */ }
     }
+    saveBase()
   }
 
   function schedule() {
@@ -200,11 +245,26 @@ export default defineNuxtPlugin(() => {
     }
   }
 
-  /** First load after sign-in. The app can't be used safely without this data. */
+  /** First load after sign-in. Online, the app can't be used safely without
+   *  this data, so a failure is an error page. Offline, it opens with what this
+   *  device has and loads for real once the connection is back. */
+  let synced = false // a pull has succeeded this session
   async function loadAccount() {
+    restoreBase()
+    if (isOffline()) {
+      loaded = true // edits queue up and merge on reconnect
+      accountReady.value = true
+      return
+    }
     const data = Promise.all([pull(), refreshMe()]).then((r) => r.every(Boolean))
     const limit = new Promise<boolean>((r) => setTimeout(() => r(false), ACCOUNT_LOAD_LIMIT_MS))
-    if (await Promise.race([data, limit])) accountReady.value = true
+    if (await Promise.race([data, limit])) {
+      synced = true
+      accountReady.value = true
+      flush()
+    }
+    // the connection dropped while loading: same as opening offline
+    else if (isOffline()) { loaded = true; accountReady.value = true }
     // a later sign-in event (e.g. returning to the tab) must not break a working page
     else if (!accountReady.value) showError(createError({ statusCode: 500, statusMessage: 'Akun gagal dimuat', fatal: true }))
   }
@@ -240,17 +300,19 @@ export default defineNuxtPlugin(() => {
       accountReady.value = false
       isAdmin.value = false
       subscription.apply({ subscription: NO_PLAN, lockedTripIds: [] })
+      if (eventName === 'SIGNED_OUT') forgetBase()
       applyingRemote = true
       trips.replaceAll([])
       snapshot.clear()
       versions.clear()
       loaded = false
+      synced = false
       applyingRemote = false
     }
   })
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('online', () => { flush(); refresh() })
+    window.addEventListener('online', () => { if (synced) flush(); refresh() })
     window.addEventListener('focus', refresh)
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh() })
     setInterval(() => { if (document.visibilityState === 'visible') refresh() }, REFRESH_EVERY_MS)
