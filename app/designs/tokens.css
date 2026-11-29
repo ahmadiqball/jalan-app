@@ -25,6 +25,10 @@
   --brand-orange: #f0713a;
   --brand-green: #2f6b54;
   --brand-amber: #d98f3b;
+  /* translation map: a text with no English yet */
+  --missing-bg: #fbe0dc;
+  --missing-bg-hover: #f7cfc8;
+  --missing-line: #e3a59c;
   --peach-bg: #f6e2ce;
   --peach-fg: #9c4718;
   --scrim: rgba(16, 38, 43, 0.34);
