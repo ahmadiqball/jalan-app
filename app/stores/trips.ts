@@ -25,9 +25,16 @@ export const useTripsStore = defineStore(
     const userTrips = computed(() => trips.value.filter((t) => t.status !== 'template'))
     const templateTrips = computed(() => trips.value.filter((t) => t.status === 'template'))
 
+    /** A new id for a trip or anything inside one. Random, not a counter: the
+     *  old per-browser counter started at 100 on every device, so a new user's
+     *  first trip came out as "t101" and collided with someone else's trip
+     *  (the save was refused, or overwrote a trip they could edit), and two
+     *  members adding expenses at once got the same "m…" id. */
     function nextId(prefix = ''): string {
-      seq.value += 1
-      return prefix + seq.value
+      seq.value += 1 // kept for persisted state; no longer part of the id
+      const bytes = new Uint8Array(8)
+      crypto.getRandomValues(bytes)
+      return prefix + Array.from(bytes, (b) => (b % 36).toString(36)).join('') + seq.value.toString(36).slice(-2)
     }
 
     /** immutable single-trip mutation */
