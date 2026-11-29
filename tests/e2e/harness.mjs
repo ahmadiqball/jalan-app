@@ -115,7 +115,9 @@ export async function runCase(meta, opts, fn) {
       return file
     },
     check(ok, what) { checks.push({ ok: !!ok, what }); if (!ok) console.log(`   ✗ ${what}`) },
-    async go(url) { await page.goto(BASE + url, { waitUntil: 'networkidle' }); await page.waitForTimeout(500) },
+    // a fresh service worker downloads its precache in the background, so the
+    // network may not go quiet for a while: wait for load, then idle if it comes
+    async go(url) { await page.goto(BASE + url, { waitUntil: 'load' }); await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(500) },
     pause: (ms = 600) => page.waitForTimeout(ms),
   }
   let crash = null
