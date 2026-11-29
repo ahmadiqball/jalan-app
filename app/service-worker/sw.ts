@@ -60,6 +60,20 @@ registerRoute(
   }),
 )
 
+// UI text (/_i18n/<build hash>/<locale>/messages.json). Without it an offline
+// page shows raw keys like "tabs.days". The hash changes every build, so a
+// cached copy never goes stale; old builds' files age out.
+registerRoute(
+  ({ request, url }) => request.method === 'GET' && url.origin === self.location.origin && url.pathname.startsWith('/_i18n/'),
+  new CacheFirst({
+    cacheName: 'kelana-i18n',
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [200] }),
+      new ExpirationPlugin({ maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 30 }),
+    ],
+  }),
+)
+
 // Images: local covers + remote photos (Supabase storage, etc.)
 registerRoute(
   ({ request }) => request.destination === 'image',
