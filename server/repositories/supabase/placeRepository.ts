@@ -1,6 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Place, PlaceRepository } from '../types'
 
+
+/** The `en` column comes with migration 0010. Before it runs, a row without
+ *  English still saves; a row with English fails loudly instead of silently
+ *  dropping the copy. */
+const hasEn = (en: unknown) => !!en && typeof en === 'object' && Object.keys(en as object).length > 0
+function enColumnMissing(error: { code?: string; message?: string }): boolean {
+  return error.code === 'PGRST204' || error.code === '42703' || /\ben\b.*column|column.*\ben\b/i.test(error.message || '')
+}
+const EN_MIGRATION_HINT = 'Kolom English belum ada di database. Jalankan migrasi supabase/migrations/0010_guides_en.sql, lalu simpan lagi.'
+
 const TABLE = 'places'
 
 function mapRow(r: Record<string, unknown>): Place {
@@ -25,6 +35,7 @@ function mapRow(r: Record<string, unknown>): Place {
     badge: (r.badge as string) ?? undefined,
     featured: !!r.featured,
     sort: (r.sort as number) ?? 0,
+    en: (r.en as Record<string, unknown>) ?? undefined,
   }
 }
 function toRow(p: Place): Record<string, unknown> {
@@ -50,6 +61,7 @@ function toRow(p: Place): Record<string, unknown> {
     featured: !!p.featured,
     sort: p.sort ?? 0,
     updated_at: new Date().toISOString(),
+    ...(p.en !== undefined ? { en: hasEn(p.en) ? p.en : null } : {}),
   }
 }
 
@@ -73,7 +85,14 @@ export class SupabasePlaceRepository implements PlaceRepository {
     return data ? mapRow(data) : null
   }
   async upsert(place: Place): Promise<Place> {
-    const { data, error } = await this.sb.from(TABLE).upsert(toRow(place)).select('*').single()
+    const row = toRow(place)
+    let { data, error } = await this.sb.from(TABLE).upsert(row).select('*').single()
+    if (error && 'en' in row && enColumnMissing(error)) {
+      // before migration 0010: English can't be stored, so say so; without English just save the rest
+      if (hasEn(place.en)) throw createError({ statusCode: 409, statusMessage: EN_MIGRATION_HINT })
+      const { en: _en, ...rest } = row
+      ;({ data, error } = await this.sb.from(TABLE).upsert(rest).select('*').single())
+    }
     if (error) throw error
     return mapRow(data)
   }

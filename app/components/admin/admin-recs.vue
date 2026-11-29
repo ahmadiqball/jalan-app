@@ -27,12 +27,13 @@ const CATS = [...CATEGORIES] as string[]
 const MAT_KEYS = Object.keys(MATS)
 
 // filters
-const filterGroup = ref('')
-const filterCat = ref('')
+// 'all', not '': the select can't hold an empty value (reka-ui throws on it)
+const filterGroup = ref('all')
+const filterCat = ref('all')
 const filtered = computed(() =>
   recs.value.filter((r) => {
-    if (filterGroup.value && !r.groups?.includes(filterGroup.value)) return false
-    if (filterCat.value && !(r.cats || []).includes(filterCat.value)) return false
+    if (filterGroup.value !== 'all' && !r.groups?.includes(filterGroup.value)) return false
+    if (filterCat.value !== 'all' && !(r.cats || []).includes(filterCat.value)) return false
     return true
   }),
 )
@@ -82,11 +83,11 @@ function removeRow(r: PackRecItem) {
     <div class="flex items-end gap-3 flex-wrap">
       <label class="flex flex-col gap-[6px]">
         <span class="text-[12px] font-600 text-ink-2">Kategori aktivitas</span>
-        <CoreSelect v-model="filterCat" :options="[{ value: '', label: 'Semua' }, ...CATS.map((c) => ({ value: c, label: c }))]" />
+        <CoreSelect v-model="filterCat" :options="[{ value: 'all', label: 'Semua' }, ...CATS.map((c) => ({ value: c, label: c }))]" />
       </label>
       <label class="flex flex-col gap-[6px]">
         <span class="text-[12px] font-600 text-ink-2">Grup barang</span>
-        <CoreSelect v-model="filterGroup" :options="[{ value: '', label: 'Semua' }, ...GROUPS.map((g) => ({ value: g, label: g }))]" />
+        <CoreSelect v-model="filterGroup" :options="[{ value: 'all', label: 'Semua' }, ...GROUPS.map((g) => ({ value: g, label: g }))]" />
       </label>
       <div class="ml-auto flex flex-wrap gap-2">
         <CoreButton variant="ghost" @click="importOpen = true"><i class="i-lucide-sheet text-[15px]" aria-hidden="true" /> Impor dari spreadsheet</CoreButton>

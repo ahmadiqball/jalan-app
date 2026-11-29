@@ -2,7 +2,7 @@
 import type { BillingPeriod } from '#shared/utils/plans'
 
 definePageMeta({ layout: 'blank', public: true })
-const { t } = useI18n()
+const { t, locale } = useI18n()
 useHead({ title: () => t('landing.metaTitle') })
 const session = useSessionStore()
 const localePath = useLocalePath()
@@ -19,12 +19,10 @@ const anchors = [
   { href: '#cerita', label: 'landing.nav.stories' },
   { href: '#harga', label: 'landing.nav.pricing' },
 ]
-const places = [
-  { name: 'Sumba Timur', photo: '/img/photo-sumba.jpg', w: 1200, h: 798, tag: 'sumba', days: 4, people: 3, price: 'Rp 3,1jt' },
-  { name: 'Ubud & Tegallalang', photo: '/img/photo-ubud.jpg', w: 1200, h: 900, tag: 'ubud', days: 3, people: 2, price: 'Rp 1,85jt' },
-  { name: 'Bromo Sunrise', photo: '/img/photo-bromo.jpg', w: 1000, h: 521, tag: 'bromo', days: 5, people: 4, price: 'Rp 4,6jt' },
-  { name: 'Bali Selatan', photo: '/img/photo-kota.jpg', w: 1200, h: 800, tag: 'bali', days: 4, people: 2, price: 'Rp 2,7jt' },
-]
+// route carousel: published Rute Kelana routes, so admins control what shows here
+const { templates } = useTemplatesList()
+const routes = computed(() => templates.value.slice(0, 8))
+const { rp } = useMoney()
 const rail = [
   { label: 'tabs.days', href: '#hari', desc: 'landing.rail.days', icon: 'i-lucide-calendar-days' },
   { label: 'tabs.budget', href: '#anggaran', desc: 'landing.rail.budget', icon: 'i-lucide-wallet' },
@@ -87,7 +85,9 @@ function cardOffsets() {
   return Array.from(track.children).map(c => (c as HTMLElement).offsetLeft - track.offsetLeft)
 }
 function go(i: number) {
-  slide.value = ((i % places.length) + places.length) % places.length
+  const n = routes.value.length
+  if (!n) return
+  slide.value = ((i % n) + n) % n
   const left = cardOffsets()[slide.value]
   if (railEl.value && left !== undefined) railEl.value.scrollTo({ left, behavior: reduceMotion.value ? 'auto' : 'smooth' })
 }
@@ -222,6 +222,7 @@ onBeforeUnmount(() => {
 
         <!-- destination carousel -->
         <section
+          v-if="routes.length"
           class="relative z-[2] max-w-[1200px] mx-auto px-6 pt-2"
           aria-roledescription="carousel"
           aria-labelledby="carousel-heading"
@@ -230,10 +231,13 @@ onBeforeUnmount(() => {
           @focusin="focused = true"
           @focusout="onFocusOut"
         >
-          <div class="flex gap-3 items-center justify-between flex-wrap pb-3">
-            <div class="flex gap-3 items-baseline">
-              <h2 id="carousel-heading" class="text-[14px] font-600 text-teal-700">{{ $t('landing.carousel.heading') }}</h2>
-              <p class="text-[13px] text-ink-2 tabular-nums" :aria-live="autoplaying ? 'off' : 'polite'">{{ $t('landing.carousel.position', { n: slide + 1, total: places.length }) }}</p>
+          <div class="flex gap-3 items-end justify-between flex-wrap pb-4">
+            <div class="min-w-0">
+              <h2 id="carousel-heading" class="font-display text-[clamp(22px,2.4vw,28px)] font-600 tracking-[-.02em] leading-[1.15] max-w-[560px] [text-wrap:balance]">{{ $t('landing.carousel.heading') }}</h2>
+              <div class="flex gap-4 items-baseline mt-2">
+                <p class="text-[13px] text-ink-2 tabular-nums" :aria-live="autoplaying ? 'off' : 'polite'">{{ $t('landing.carousel.position', { n: slide + 1, total: routes.length }) }}</p>
+                <NuxtLink :to="localePath('/rute')" class="text-[14px] font-600 text-teal-700 hover:text-ink inline-flex items-center gap-1 transition-colors">{{ $t('landing.carousel.seeAll') }} <i class="i-lucide-arrow-right text-[15px]" aria-hidden="true" /></NuxtLink>
+              </div>
             </div>
             <div class="flex gap-1 items-center">
               <button type="button" class="w-11 h-11 rounded-full bg-white border border-sand-line flex items-center justify-center text-ink hover:border-sand-line3 transition-colors" :aria-label="playing ? $t('landing.carousel.pause') : $t('landing.carousel.play')" @click="playing = !playing">
@@ -255,30 +259,36 @@ onBeforeUnmount(() => {
           >
             <div class="flex gap-4 w-max">
               <div
-                v-for="(pl, i) in places"
-                :key="pl.name"
+                v-for="(r, i) in routes"
+                :key="r.id"
                 role="group"
                 aria-roledescription="slide"
-                :aria-label="$t('landing.carousel.position', { n: i + 1, total: places.length })"
-                class="flex-[0_0_300px] h-[232px] rounded-[20px] overflow-hidden relative bg-sand-100 snap-start"
+                :aria-label="$t('landing.carousel.position', { n: i + 1, total: routes.length })"
+                class="flex-[0_0_300px] h-[232px] snap-start"
               >
-                <img :src="pl.photo" alt="" :width="pl.w" :height="pl.h" :loading="i === 0 ? 'eager' : 'lazy'" class="absolute inset-0 w-full h-full object-cover object-[center_58%]">
-                <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(16,38,43,0) 40%,rgba(16,38,43,.85) 100%)" />
-                <div class="absolute left-4 top-4 bg-paper/95 text-ink-2 rounded-pill px-3 py-1 text-[12px] font-600">{{ $t('landing.places.' + pl.tag) }}</div>
-                <div class="absolute left-4 right-4 bottom-4 text-white">
-                  <h3 class="font-display text-[18px] font-600">{{ pl.name }}</h3>
-                  <div class="flex gap-3 items-center justify-between mt-1 text-[13px] tabular-nums">
-                    <span class="text-teal-deep">{{ pl.days }} {{ $t('landing.units.days') }} · {{ pl.people }} {{ $t('landing.units.people') }}</span>
-                    <span class="font-600">{{ pl.price }}</span>
+                <NuxtLink
+                  :to="localePath(`/rute/${routeSlug(r)}`)"
+                  class="group block h-full rounded-[20px] overflow-hidden relative bg-sand-100 text-white hover:text-white focus-visible:outline-3 focus-visible:outline-teal-600 focus-visible:outline-offset-2"
+                >
+                  <img v-if="r.cover" :src="r.cover" alt="" :loading="i === 0 ? 'eager' : 'lazy'" class="absolute inset-0 w-full h-full object-cover object-[center_58%] transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100">
+                  <CoreCover v-else :mat="r.mat" :photo-size="0" class="!absolute inset-0" />
+                  <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(16,38,43,0) 40%,rgba(16,38,43,.85) 100%)" />
+                  <div v-if="r.place" class="absolute left-4 top-4 max-w-[calc(100%-32px)] truncate bg-paper/95 text-ink-2 rounded-pill px-3 py-1 text-[12px] font-600">{{ r.place }}</div>
+                  <div class="absolute left-4 right-4 bottom-4">
+                    <h3 class="font-display text-[18px] font-600">{{ r.name }}</h3>
+                    <div class="flex gap-x-3 gap-y-0.5 flex-wrap items-center justify-between mt-1 text-[13px] tabular-nums">
+                      <span class="text-teal-deep">{{ routeLength(r, locale) }}</span>
+                      <span class="font-600">{{ $t('app.templates.perPerson', { price: rp(routePerPerson(r)) }) }}</span>
+                    </div>
                   </div>
-                </div>
+                </NuxtLink>
               </div>
             </div>
           </div>
           <div class="flex justify-center mt-1">
             <button
-              v-for="(p, i) in places"
-              :key="p.name"
+              v-for="(p, i) in routes"
+              :key="p.id"
               type="button"
               class="h-11 px-1.5 flex items-center"
               :aria-label="$t('landing.carousel.goTo', { n: i + 1, name: p.name })"

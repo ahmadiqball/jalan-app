@@ -2,7 +2,7 @@
 import type { PackRecItem } from '~/types/content'
 import { CATEGORIES } from '~/types/domain'
 import { MATS } from '~/utils/motifs'
-import { mergeSheet, readSheet, packTemplateCsv, toCsv } from '~/utils/pack-sheet'
+import { mergeSheet, packTemplateCsv, readSheet, toCsv } from '~/utils/pack-sheet'
 
 /**
  * Bring the Barang catalog in from a spreadsheet: paste the cells straight from

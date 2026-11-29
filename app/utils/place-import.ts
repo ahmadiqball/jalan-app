@@ -1,9 +1,15 @@
-import type { Place } from '~/types/guide'
+import type { Place, PlaceEn } from '~/types/guide'
+import { PLACE_FIELDS, enProgress, placeUnits } from '~/utils/guide-i18n'
 
 /**
  * Bulk import of places for one destination, from pasted Excel / Google Sheets
  * cells or a CSV file. Photos are never imported (`gallery` is left alone), and
  * an empty cell never overwrites what a place already has.
+ *
+ * English copy comes in `<kolom>_en` columns next to the Indonesian ones
+ * (nama_en, deskripsi_singkat_en, tentang_en, ...). Written by the team, never
+ * machine translated; an empty English cell keeps the English already there.
+ * Price, tags, hours and badge have no _en column: their English is automatic.
  *
  * Pure functions only, so the parsing can be checked without the app running.
  */
@@ -23,6 +29,8 @@ export interface ImportRow {
   area: string
   /** the full place to save; absent when the row has errors */
   place?: Place
+  /** English copy after this import: texts ready / texts that need it */
+  en?: { done: number; total: number }
 }
 
 export interface ImportPlan {
@@ -44,8 +52,10 @@ export interface ImportCtx {
 
 /** columns of the template, in order */
 export const TEMPLATE_HEADER = [
-  'nama', 'jenis', 'area', 'harga', 'tag', 'deskripsi_singkat', 'tentang', 'tips',
-  'good_to_know', 'place_id', 'lat', 'lng', 'jam_buka', 'badge', 'url',
+  'nama', 'nama_en', 'jenis', 'area', 'harga', 'tag',
+  'deskripsi_singkat', 'deskripsi_singkat_en', 'tentang', 'tentang_en', 'tips', 'tips_en',
+  'good_to_know', 'good_to_know_en', 'place_id', 'lat', 'lng', 'jam_buka',
+  'badge', 'url',
 ] as const
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '')
@@ -66,6 +76,12 @@ const ALIASES: Record<string, string[]> = {
   openHours: ['jambuka', 'jamoperasional', 'openhours'],
   badge: ['badge', 'lencana'],
   url: ['url', 'situs', 'website', 'link'],
+  // English copy, one column beside each Indonesian one
+  nameEn: ['namaen', 'nameen', 'namaenglish'],
+  shortDescEn: ['deskripsisingkaten', 'singkaten', 'shortdescen'],
+  longDescEn: ['tentangen', 'deskripsipanjangen', 'longdescen'],
+  tipsEn: ['tipsen'],
+  goodToKnowEn: ['goodtoknowen', 'perluditahuen', 'perludiketahuien'],
 }
 
 // words people use for a type that is not one of the four labels
@@ -218,6 +234,19 @@ export function buildImport(text: string, ctx: ImportCtx): ImportPlan {
     const place: Place = existing
       ? { ...existing, ...fields, destinationId: ctx.destinationId, type: type || existing.type }
       : { id: ctx.newId(), destinationId: ctx.destinationId, name, type: type || 'aktivitas', ...fields }
+    // English cells: each is written against the Indonesian it now sits next to;
+    // an empty cell keeps the English the place already had
+    const en: PlaceEn = { ...(existing?.en || {}) }
+    for (const spec of PLACE_FIELDS) {
+      const raw = cell(r, spec.field + 'En')
+      if (!raw) continue
+      const text = spec.kind === 'text' ? raw : splitList(raw, spec.kind === 'csv').join(spec.kind === 'csv' ? ', ' : '\n')
+      const idValue = place[spec.field]
+      const src = Array.isArray(idValue) ? idValue.join(spec.kind === 'csv' ? ', ' : '\n') : String(idValue ?? '')
+      en[spec.field] = { text, src }
+    }
+    if (Object.keys(en).length) place.en = en
+    const progress = enProgress(placeUnits(place))
     return {
       line,
       status: existing ? 'update' : 'new',
@@ -226,6 +255,7 @@ export function buildImport(text: string, ctx: ImportCtx): ImportPlan {
       type: place.type,
       area: place.area || '',
       place,
+      en: { done: progress.done, total: progress.total },
     }
   })
 
@@ -237,8 +267,8 @@ export function placeTemplateCsv(): string {
   const q = (v: string) => (/[;"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
   const rows: string[][] = [
     [...TEMPLATE_HEADER],
-    ['Contoh Pantai Berpasir Putih', 'aktivitas', 'Nama kecamatan', 'Gratis', 'Pantai; Sunset', 'Satu kalimat untuk kartu', 'Paragraf Tentang yang lebih panjang', 'Datang sore; Bawa air minum', 'Tidak ada fasilitas makan; Parkir terbatas', '', '', '', 'Setiap hari 06-18', '', 'https://contoh.com'],
-    ['Contoh Warung Makan Laut', 'makan', 'Nama kecamatan', 'Rp 40-80rb/orang', 'Seafood', 'Ikan bakar dekat pelabuhan', '', '', 'Tunai saja', '', '', '', '', '', ''],
+    ['Contoh Pantai Berpasir Putih', 'White Sand Beach (contoh)', 'aktivitas', 'Nama kecamatan', 'Gratis', 'Pantai; Sunset', 'Satu kalimat untuk kartu', 'One line for the card', 'Paragraf Tentang yang lebih panjang', 'A longer About paragraph', 'Datang sore; Bawa air minum', 'Come in the afternoon; Bring water', 'Tidak ada fasilitas makan; Parkir terbatas', 'No food stalls; Limited parking', '', '', '', 'Setiap hari 06.00-18.00', '', 'https://contoh.com'],
+    ['Contoh Warung Makan Laut', '', 'makan', 'Nama kecamatan', 'Rp 40-80rb/orang', 'Seafood', 'Ikan bakar dekat pelabuhan', 'Grilled fish by the harbour', '', '', '', '', 'Tunai saja', 'Cash only', '', '', '', '', '', ''],
   ]
   return '﻿' + rows.map((r) => r.map(q).join(';')).join('\r\n')
 }

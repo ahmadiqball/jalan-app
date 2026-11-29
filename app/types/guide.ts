@@ -1,4 +1,34 @@
 /** Client-side shapes for the Guides module (mirror the server domain). */
+import type { Tx } from '~/types/domain'
+
+/** English copy of a destination, written by the team (see utils/guide-i18n). */
+export interface DestinationEn {
+  name?: Tx
+  region?: Tx
+  summary?: Tx
+  bestTime?: Tx
+  idealDuration?: Tx
+  /** comma-separated, like the Indonesian field */
+  goodFor?: Tx
+  tripTypes?: Tx
+  /** one per line */
+  tips?: Tx
+}
+
+/** English copy of a place. The name is optional: most names are proper nouns. */
+export interface PlaceEn {
+  name?: Tx
+  priceText?: Tx
+  /** comma-separated */
+  tags?: Tx
+  shortDesc?: Tx
+  longDesc?: Tx
+  /** one per line */
+  tips?: Tx
+  goodToKnow?: Tx
+  openHours?: Tx
+  badge?: Tx
+}
 export interface Destination {
   id: string
   slug: string
@@ -18,6 +48,8 @@ export interface Destination {
   published?: boolean
   isPublic?: boolean
   sort?: number
+  /** English copy (migration 0010) */
+  en?: DestinationEn
 }
 
 export interface Place {
@@ -41,6 +73,11 @@ export interface Place {
   badge?: string
   featured?: boolean
   sort?: number
+  /** English copy (migration 0010) */
+  en?: PlaceEn
+  /** set on the English page when the name is translated: the Indonesian name,
+   *  kept for Google Maps search ("Pantai Pink" finds it, "Pink Beach" may not) */
+  localName?: string
 }
 
 /** destination with its places (GET /api/guides/:slug) */

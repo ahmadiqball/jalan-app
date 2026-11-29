@@ -86,7 +86,9 @@ function save(andAdd = false) {
       <span class="w-[30px] h-[30px] rounded-[9px] bg-paper flex items-center justify-center shrink-0"><i :class="placeTypeIcon(p.type)" class="text-[15px] text-teal-700" /></span>
       <span class="flex-1 min-w-0">
         <span class="block text-[14px] font-600 truncate">{{ p.name || 'Tempat baru' }}</span>
-        <span class="block text-[12px] text-muted">{{ placeTypeLabel(p.type) }}<span v-if="p.area"> · {{ p.area }}</span><span v-if="isNew"> · Belum disimpan</span></span>
+        <span class="flex flex-wrap items-center gap-x-1 text-[12px] text-muted">{{ placeTypeLabel(p.type) }}<span v-if="p.area"> · {{ p.area }}</span><span v-if="isNew"> · Belum disimpan</span>
+          <span v-if="!isNew && !gallery.length" class="ml-1 inline-flex items-center gap-1 rounded-pill bg-warn-bg text-ink font-600 px-2 py-[1px]"><i class="i-lucide-image-off text-[12px]" aria-hidden="true" /> Tanpa foto</span>
+        </span>
       </span>
       <i class="i-lucide-chevron-down text-[17px] text-muted transition-transform" :class="open && 'rotate-180'" />
     </button>

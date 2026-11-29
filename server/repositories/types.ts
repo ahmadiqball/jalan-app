@@ -102,6 +102,8 @@ export interface Destination {
   /** free for everyone; otherwise needs a plan that includes guides */
   isPublic?: boolean
   sort?: number
+  /** English copy, stored as-is (jsonb, migration 0010) */
+  en?: Record<string, unknown>
 }
 export interface Place {
   id: string
@@ -127,6 +129,8 @@ export interface Place {
   badge?: string
   featured?: boolean
   sort?: number
+  /** English copy, stored as-is (jsonb, migration 0010) */
+  en?: Record<string, unknown>
 }
 
 export interface DestinationRepository {

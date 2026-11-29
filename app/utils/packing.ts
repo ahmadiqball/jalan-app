@@ -56,7 +56,7 @@ export interface PackProgress {
   buy: number
 }
 
-export function packingProgress(trip: Pick<Trip, 'packing'>, me: string): PackProgress {
+export function personalPackProgress(trip: Pick<Trip, 'packing'>, me: string): PackProgress {
   const all = (trip.packing || []).flatMap((g) => g.items)
   const mine = all.filter((i) => !i.shared || i.bringer === me || !i.bringer)
   const shared = all.filter((i) => i.shared)
