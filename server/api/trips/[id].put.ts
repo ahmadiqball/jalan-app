@@ -39,7 +39,20 @@ export default defineEventHandler(async (event) => {
       locked: locked.includes(id),
     })
     if (violation) throw planError(violation)
-    row = await repo.replace(id, trip as TripData)
+    // `_v` is the version this edit started from. A newer save (another member,
+    // another device) means this one is stale: send back the current trip so the
+    // client can merge instead of overwriting it.
+    const base = typeof _v === 'number' ? _v : undefined
+    row = await repo.replace(id, trip as TripData, base ?? existing.version)
+    if (!row) {
+      const current = await repo.get(id)
+      if (!current) throw createError({ statusCode: 404, statusMessage: 'Trip tidak ditemukan' })
+      throw createError({
+        statusCode: 409,
+        statusMessage: 'Trip sudah diubah di tempat lain',
+        data: { ...current.data, _v: current.version, _shareId: current.shareId, _role: roleFor(current, actor) },
+      })
+    }
   }
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Trip tidak ditemukan' })
   return { ...row.data, _v: row.version, _shareId: row.shareId, _role: roleFor(row, actor) }

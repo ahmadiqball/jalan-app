@@ -71,19 +71,25 @@ export class SupabaseTripRepository implements TripRepository {
     return mapRow(data)
   }
 
-  async replace(id: string, trip: TripData): Promise<TripRow | null> {
-    // read current version for the bump; owner_id & share_id are left untouched
-    const { data: cur, error: readErr } = await this.sb
-      .from(TABLE)
-      .select('version')
-      .eq('id', id)
-      .maybeSingle()
-    if (readErr) throw readErr
-    if (!cur) return null
+  async replace(id: string, trip: TripData, expectedVersion?: number): Promise<TripRow | null> {
+    let version = expectedVersion
+    if (version == null) {
+      // no expectation: bump whatever is there; owner_id & share_id are left untouched
+      const { data: cur, error: readErr } = await this.sb
+        .from(TABLE)
+        .select('version')
+        .eq('id', id)
+        .maybeSingle()
+      if (readErr) throw readErr
+      if (!cur) return null
+      version = (cur.version as number) ?? 0
+    }
+    // the version filter makes the write atomic: a concurrent save changes the row first and this matches nothing
     const { data, error } = await this.sb
       .from(TABLE)
-      .update({ data: trip, version: ((cur.version as number) ?? 0) + 1, updated_at: new Date().toISOString() })
+      .update({ data: trip, version: version + 1, updated_at: new Date().toISOString() })
       .eq('id', id)
+      .eq('version', version)
       .select()
       .maybeSingle()
     if (error) throw error

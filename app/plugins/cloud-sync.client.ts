@@ -1,15 +1,31 @@
 import type { Trip } from '~/types/domain'
 import { NO_PLAN } from '#shared/utils/plans'
+import { merge3 } from '#shared/utils/merge'
 import type { MeResponse } from '~/composables/use-subscription'
 
 const ACCOUNT_LOAD_LIMIT_MS = 10000
+/** how often an open, visible tab picks up other members' changes */
+const REFRESH_EVERY_MS = 60_000
+
+type ServerTrip = Trip & { _v?: number; _shareId?: string }
+/** what the store keeps of a server trip (same fields replaceAll strips) */
+function stripMeta(r: ServerTrip): Trip {
+  const { _v, _shareId, ...rest } = r
+  return rest as Trip
+}
 
 /**
  * Cloud sync (client-only):
  *  - restores the Supabase session and pulls the user's trips on sign-in
  *  - mirrors local trip changes to the server (debounced diff: PUT changed,
  *    DELETE removed), with an offline queue flushed on reconnect
+ *  - picks up other members' changes when the tab is focused and every minute
  * A snapshot + `applyingRemote` guard prevents pull→watch→push loops.
+ *
+ * Several members edit the same trip, so saves are versioned: each PUT says
+ * which version it was edited from, and the server answers 409 with the newer
+ * trip when someone else saved first. The snapshot (last synced copy) is the
+ * common base for a three-way merge, so both people's edits survive.
  */
 export default defineNuxtPlugin(() => {
   const client = useSupabaseClient()
@@ -22,6 +38,7 @@ export default defineNuxtPlugin(() => {
   const { flash } = useToast()
 
   const snapshot = new Map<string, string>() // id -> JSON of last-synced trip
+  const versions = new Map<string, number>() // id -> server version of that snapshot
   const pushQueue = new Set<string>()
   const delQueue = new Set<string>()
   let applyingRemote = false
@@ -30,15 +47,36 @@ export default defineNuxtPlugin(() => {
 
   const json = (t: Trip) => JSON.stringify(t)
 
-  async function pull() {
+  // pull/refresh and flush both rewrite snapshots; never let them interleave
+  let chain: Promise<unknown> = Promise.resolve()
+  function serial<T>(fn: () => Promise<T>): Promise<T> {
+    const run = chain.then(fn, fn)
+    chain = run.catch(() => {})
+    return run
+  }
+
+  function remember(r: ServerTrip) {
+    snapshot.set(r.id, json(stripMeta(r)))
+    if (typeof r._v === 'number') versions.set(r.id, r._v)
+  }
+
+  /** our unsynced edits on top of the server's newer copy */
+  function mergeLocal(local: Trip, remote: Trip): Trip {
+    const base = snapshot.get(local.id)
+    return base ? merge3<Trip>(JSON.parse(base), structuredClone(toRaw(local)), remote) : local
+  }
+
+  /** First load: the server copy replaces whatever this device had. */
+  const pull = () => serial(async () => {
     try {
-      const rows = await apiFetch<Trip[]>('/api/trips')
+      const rows = await apiFetch<ServerTrip[]>('/api/trips')
       applyingRemote = true
       trips.replaceAll(rows)
       await nextTick()
       snapshot.clear()
+      versions.clear()
       // snapshot only real user trips — templates are not synced as trips
-      for (const t of trips.userTrips) snapshot.set(t.id, json(t))
+      for (const r of rows) remember(r)
       loaded = true
       return true
     } catch {
@@ -46,26 +84,74 @@ export default defineNuxtPlugin(() => {
     } finally {
       applyingRemote = false
     }
-  }
+  })
 
-  async function flush() {
+  /** Later loads: take other members' changes, keeping edits not pushed yet. */
+  const refresh = () => serial(async () => {
+    if (!session.authed || !loaded) return
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+    let rows: ServerTrip[]
+    try { rows = await apiFetch<ServerTrip[]>('/api/trips') } catch { return }
+    const remoteIds = new Set(rows.map((r) => r.id))
+    const next: Trip[] = rows.map((r) => {
+      const local = trips.byId(r.id)
+      const remote = stripMeta(r)
+      if (local && snapshot.has(r.id) && json(local) !== snapshot.get(r.id)) return mergeLocal(local, remote)
+      return remote
+    })
+    // keep trips created here and not pushed yet; ones deleted elsewhere go
+    for (const t of trips.userTrips) if (!remoteIds.has(t.id) && !snapshot.has(t.id)) next.push(t)
+    applyingRemote = true
+    try {
+      trips.replaceAll(next)
+      await nextTick()
+      for (const id of [...snapshot.keys()]) if (!remoteIds.has(id)) { snapshot.delete(id); versions.delete(id) }
+      for (const r of rows) remember(r)
+    } finally {
+      applyingRemote = false
+    }
+    schedule() // merged trips now differ from the snapshot and get pushed
+  })
+
+  const flush = () => serial(flushNow)
+  async function flushNow() {
     if (!session.authed || (!pushQueue.size && !delQueue.size)) return
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return
 
     for (const id of [...pushQueue]) {
-      const t = trips.byId(id)
-      if (!t) { pushQueue.delete(id); continue }
-      try {
-        await apiFetch(`/api/trips/${id}`, { method: 'PUT', body: t })
-        snapshot.set(id, json(t))
-        pushQueue.delete(id)
-      } catch (e) {
-        // the plan rejected it, so retrying can't help: restore what the server has
-        if ((e as { statusCode?: number }).statusCode === 402) {
+      // a conflict merges and retries; a few rounds settle even a busy trip
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const t = trips.byId(id)
+        if (!t) { pushQueue.delete(id); break }
+        const sent = json(t)
+        try {
+          const saved = await apiFetch<ServerTrip>(`/api/trips/${id}`, { method: 'PUT', body: { ...toRaw(t), _v: versions.get(id) } })
+          // edits made while the request was in flight stay unsynced (snapshot = what was sent)
+          snapshot.set(id, sent)
+          if (typeof saved?._v === 'number') versions.set(id, saved._v)
           pushQueue.delete(id)
-          flash((e as { data?: { message?: string } }).data?.message || 'Perubahan melebihi batas paket')
-          refreshMe()
-          await pull()
+          break
+        } catch (e) {
+          const err = e as { statusCode?: number; data?: { message?: string; data?: ServerTrip } }
+          if (err.statusCode === 409 && err.data?.data) {
+            // someone saved first: fold our edits into their version and try again
+            const remote = err.data.data
+            const merged = mergeLocal(t, stripMeta(remote))
+            applyingRemote = true
+            trips.patchTrip(id, () => merged)
+            await nextTick()
+            applyingRemote = false
+            remember(remote)
+            continue
+          }
+          // the plan rejected it, so retrying can't help: restore what the server has
+          if (err.statusCode === 402) {
+            pushQueue.delete(id)
+            flash(err.data?.message || 'Perubahan melebihi batas paket')
+            refreshMe()
+            void pull() // queued: runs after this flush
+          }
+          break // other errors: keep queued for the next flush
         }
       }
     }
@@ -73,6 +159,7 @@ export default defineNuxtPlugin(() => {
       try {
         await apiFetch(`/api/trips/${id}`, { method: 'DELETE' })
         snapshot.delete(id)
+        versions.delete(id)
         delQueue.delete(id)
       } catch { /* keep queued */ }
     }
@@ -156,10 +243,16 @@ export default defineNuxtPlugin(() => {
       applyingRemote = true
       trips.replaceAll([])
       snapshot.clear()
+      versions.clear()
       loaded = false
       applyingRemote = false
     }
   })
 
-  if (typeof window !== 'undefined') window.addEventListener('online', flush)
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', () => { flush(); refresh() })
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh() })
+    setInterval(() => { if (document.visibilityState === 'visible') refresh() }, REFRESH_EVERY_MS)
+  }
 })

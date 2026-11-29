@@ -28,8 +28,10 @@ export interface TripRepository {
   getByShare(shareId: string): Promise<TripRow | null>
   /** Create a new trip owned by ownerId. */
   create(ownerId: string, trip: TripData): Promise<TripRow>
-  /** Replace an existing trip's document — preserves owner & share, bumps version. */
-  replace(id: string, trip: TripData): Promise<TripRow | null>
+  /** Overwrite the trip and bump its version. With `expectedVersion`, only if the
+   *  row is still at that version (compare-and-swap); null when it isn't, or when
+   *  the trip doesn't exist. */
+  replace(id: string, trip: TripData, expectedVersion?: number): Promise<TripRow | null>
   /** Delete a trip the owner owns. Returns whether a row was removed. */
   remove(ownerId: string, id: string): Promise<boolean>
   /** Enable (slug) or disable (null) public sharing; returns the updated row. */
