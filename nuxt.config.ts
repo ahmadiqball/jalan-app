@@ -93,7 +93,6 @@ export default defineNuxtConfig({
       { code: 'en', name: 'English', language: 'en-US', file: 'en.json' },
     ],
     detectBrowserLanguage: false,
-    bundle: { optimizeTranslationDirective: false },
   },
 
   // dev only: let Midtrans reach the local server through a Cloudflare tunnel

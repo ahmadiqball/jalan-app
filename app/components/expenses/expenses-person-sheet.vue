@@ -2,7 +2,7 @@
 import type { ExpenseLine, Trip } from '~/types/domain'
 import { rp, shortRp } from '~/utils/format'
 import { iconFor } from '~/utils/categories'
-import { personBreakdown, type Transfer } from '~/utils/split'
+import { personBreakdown, type Transfer } from '#shared/utils/split'
 
 /**
  * "Kenapa angkanya segini?" for one person: the result first (perlu bayar /

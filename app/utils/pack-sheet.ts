@@ -162,7 +162,7 @@ export function toCsv(recs: PackRecItem[]): string {
 }
 
 /** A small filled-in example to start from. */
-export function templateCsv(): string {
+export function packTemplateCsv(): string {
   return toCsv([
     { id: '', label: 'KTP', groups: ['Dokumen'], req: true, starter: true },
     { id: '', label: 'Powerbank 10.000 mAh', groups: ['Elektronik'], starter: true, url: 'https://s.shopee.co.id/contoh', product: 'Powerbank 10.000 mAh fast charging' },

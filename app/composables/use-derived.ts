@@ -6,10 +6,10 @@ import {
   donutStops,
   expenseLines,
   looseCategories,
-  packingProgress,
   tripWarnings,
 } from '~/utils/derive'
-import { defaultPayerId } from '~/utils/split'
+import { packingProgress } from '~/utils/packing'
+import { defaultPayerId } from '#shared/utils/split'
 
 /** Reactive derived data for a trip. Pass a ref/getter that yields the trip. */
 export function useDerived(trip: MaybeRefOrGetter<Trip>) {

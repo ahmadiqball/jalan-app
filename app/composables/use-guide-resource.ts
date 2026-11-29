@@ -23,7 +23,7 @@ export function useGuideResource<T>(publicPath: () => string, memberPath: () => 
   }
   onMounted(() => watch([() => sub.value.guides, memberPath], loadMember, { immediate: true }))
 
-  const data = computed(() => member.value ?? pub.value)
+  const data = computed<T | null | undefined>(() => member.value ?? (pub.value as T | null | undefined))
   const error = computed(() => (member.value ? null : pubError.value))
   // a paid guide 404s publicly, so hold off until the plan has been checked
   const waitingForPlan = computed(() => !!pubError.value && session.authed && !loaded.value)

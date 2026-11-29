@@ -233,7 +233,7 @@ export function buildImport(text: string, ctx: ImportCtx): ImportPlan {
 }
 
 /** the template as a file: ";" separated with a BOM, which Excel with Indonesian settings opens in columns */
-export function templateCsv(): string {
+export function placeTemplateCsv(): string {
   const q = (v: string) => (/[;"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
   const rows: string[][] = [
     [...TEMPLATE_HEADER],

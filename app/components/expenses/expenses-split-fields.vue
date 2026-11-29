@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Member, Payer } from '~/types/domain'
 import { rp, shortRp, groupDigits } from '~/utils/format'
-import { evenPayers, fitPayers, type ShareMode, type ShareState } from '~/utils/split'
+import { evenPayers, fitPayers, type ShareMode, type ShareState } from '#shared/utils/split'
 
 /**
  * Who paid + who it's for, for one expense. Collapsed it reads as two summary

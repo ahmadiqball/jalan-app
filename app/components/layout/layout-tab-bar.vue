@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal, DropdownMenuContent, DropdownMenuItem } from 'reka-ui'
-import { joinReviewOf, pendingLines } from '~/utils/split'
+import { joinReviewOf, pendingLines } from '#shared/utils/split'
 
 const props = defineProps<{ tripId: string }>()
 const route = useRoute()

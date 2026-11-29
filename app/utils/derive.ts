@@ -2,8 +2,8 @@ import type { Activity, Budget, Day, ExpenseLine, OutfitSet, Trip } from '~/type
 import { CATEGORIES } from '~/types/domain'
 import { addDays, longDate, shortDate, rp, shortRp, toMin, fromMin } from '~/utils/format'
 import { BAR_NEAR, BAR_OK, BAR_OVER, SEG_PALETTE, budgetCatOf, catIcon, catLabel, ofItems, ofText, tone } from '~/utils/categories'
-import { joinReviewOf, pendingLines } from '~/utils/split'
-import { packingProgress as packProgress } from '~/utils/packing'
+import { joinReviewOf, pendingLines } from '#shared/utils/split'
+import { packingProgress } from '~/utils/packing'
 
 /**
  * First activity in `acts` whose time window clashes with `cand`, or null.
@@ -324,11 +324,6 @@ export function looseCategories(trip: Trip): string[] {
   return [...loose]
 }
 
-/* ---- packing ---- */
-/** Packing as `me` sees it (personal ticks are per member); see utils/packing. */
-export function packingProgress(trip: Trip, me = '') {
-  return packProgress(trip, me)
-}
 
 /* ---- outfit resolution ---- */
 export function outfitFind(trip: Trip, scope: string): OutfitSet | undefined {

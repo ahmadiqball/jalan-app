@@ -4,7 +4,7 @@ import { CATEGORIES } from '~/types/domain'
 import { DUR_STEPS, durLabel, nearestDur, rp, initials } from '~/utils/format'
 import { OF_SLOTS, tone, iconFor, ofText, catLabel } from '~/utils/categories'
 import { outfitFind, outfitDaySet, overlapActivity } from '~/utils/derive'
-import { defaultPayerId } from '~/utils/split'
+import { defaultPayerId } from '#shared/utils/split'
 
 const props = defineProps<{ trip: Trip }>()
 const ui = useUiStore()
@@ -55,7 +55,7 @@ const durOptions = DUR_STEPS.map((m) => ({ value: String(m), label: durLabel(m) 
 // picker = the unified budget categories; keep any legacy value (Santai/Tempat)
 // selectable so old activities still show and can be re-tagged
 const catOptions = computed(() => {
-  const opts = CATEGORIES.map((c) => ({ value: c, label: catLabel(c) }))
+  const opts: { value: string; label: string }[] = CATEGORIES.map((c) => ({ value: c, label: catLabel(c) }))
   const cur = found.value?.act.cat
   if (cur && !CATEGORIES.includes(cur as (typeof CATEGORIES)[number])) {
     opts.unshift({ value: cur, label: catLabel(cur) })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Place } from '~/types/guide'
 import { PLACE_TYPES, placeTypeLabel } from '~/utils/guide'
-import { buildImport, templateCsv, MAX_ROWS, type ImportPlan, type ImportRow } from '~/utils/place-import'
+import { buildImport, placeTemplateCsv, MAX_ROWS, type ImportPlan, type ImportRow } from '~/utils/place-import'
 
 /**
  * Bulk import of places for a destination: paste cells from Excel / Google
@@ -55,7 +55,7 @@ async function onPickFile(e: Event) {
 }
 
 function downloadTemplate() {
-  const url = URL.createObjectURL(new Blob([templateCsv()], { type: 'text/csv;charset=utf-8' }))
+  const url = URL.createObjectURL(new Blob([placeTemplateCsv()], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
   a.download = 'templat-impor-tempat.csv'

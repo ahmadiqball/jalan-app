@@ -4,7 +4,7 @@ import { CATEGORIES } from '~/types/domain'
 import { buildDays } from '~/utils/derive'
 import { addDays, shortDate, longDate, rangeLabel } from '~/utils/format'
 import { clientPersist } from '~/utils/persist'
-import { freezeForJoin, pruneJoinReview, resolveJoinReview } from '~/utils/split'
+import { freezeForJoin, pruneJoinReview, resolveJoinReview } from '#shared/utils/split'
 import { groupRecs, toggleBuy, togglePacked } from '~/utils/packing'
 import type { PackRecItem } from '~/types/content'
 

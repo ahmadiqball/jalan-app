@@ -2,7 +2,7 @@
 import type { PackItem, Trip } from '~/types/domain'
 import type { PackRecItem } from '~/types/content'
 import { matKey } from '~/utils/motifs'
-import { defaultPayerId } from '~/utils/split'
+import { defaultPayerId } from '#shared/utils/split'
 import { goUrl, needsBuy, recFits, recGroup, starterFor } from '~/utils/packing'
 
 /**

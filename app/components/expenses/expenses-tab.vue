@@ -4,7 +4,7 @@ import { CATEGORIES } from '~/types/domain'
 import { rp, shortRp, addDays, DOW_LONG, MON_LONG } from '~/utils/format'
 import { BAR_NEAR, BAR_OK, BAR_OVER, iconFor, catLabel, budgetCatOf } from '~/utils/categories'
 import { budgetSummary, catColors, expenseLines, tripTiming } from '~/utils/derive'
-import { balances, currentPayers, defaultPayerId, joinReviewOf, newSettlement, pendingLines, shareFields, shareStateOf, sharesOk, splitLines, suggestTransfers, type ShareState, type Transfer } from '~/utils/split'
+import { balances, currentPayers, defaultPayerId, joinReviewOf, newSettlement, pendingLines, shareFields, shareStateOf, sharesOk, splitLines, suggestTransfers, type ShareState, type Transfer } from '#shared/utils/split'
 
 const props = defineProps<{ trip: Trip }>()
 const trips = useTripsStore()

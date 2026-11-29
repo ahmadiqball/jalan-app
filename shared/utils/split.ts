@@ -1,4 +1,4 @@
-import type { Member, Payer, Settlement, Trip } from '~/types/domain'
+import type { Member, Payer, Settlement, Trip } from '../../app/types/domain'
 
 /**
  * Split bill, computed entirely in Kelana.
@@ -109,10 +109,14 @@ export function fitPayers(payers: Payer[], total: number): Payer[] {
   })
 }
 
-/** Payers that still exist on the trip, scaled to `amount`; falls back to `fallbackId` paying in full. */
+/** Payers scaled to `amount`. Legacy expenses without payers fall back to
+ *  `fallbackId` paying in full. Empty when someone who paid has left the trip:
+ *  crediting their money to whoever is left would be wrong, so the expense has
+ *  to be split again. */
 function resolvePayers(raw: Payer[] | undefined, amount: number, ids: Set<string>, fallbackId: string): Payer[] {
-  const kept = (raw || []).filter((p) => ids.has(p.id) && p.amount >= 0)
-  if (kept.length && kept.some((p) => p.amount > 0)) return fitPayers(kept, amount)
+  const paying = (raw || []).filter((p) => p.amount > 0)
+  if (paying.some((p) => !ids.has(p.id))) return []
+  if (paying.length) return fitPayers(paying, amount)
   return fallbackId ? [{ id: fallbackId, amount }] : []
 }
 
@@ -126,7 +130,14 @@ const ownerId = (trip: Pick<Trip, 'members'>) => trip.members.find((m) => m.role
 
 /** The payers an expense counts with right now (what an edit form should start from). */
 export function currentPayers(trip: Pick<Trip, 'members'>, raw: Payer[] | undefined, amount: number): Payer[] {
-  return resolvePayers(raw, amount, new Set(trip.members.map((m) => m.id)), ownerId(trip))
+  const ids = new Set(trip.members.map((m) => m.id))
+  const resolved = resolvePayers(raw, amount, ids, ownerId(trip))
+  if (resolved.length) return resolved
+  // a payer has left: start the form from whoever is still here (or the owner)
+  const kept = (raw || []).filter((p) => ids.has(p.id) && p.amount > 0)
+  if (kept.length) return fitPayers(kept, amount)
+  const owner = ownerId(trip)
+  return owner ? [{ id: owner, amount }] : []
 }
 
 /** Custom shares of people still on the trip, scaled to `amount`; null when none are left. */
@@ -141,7 +152,8 @@ function line(id: string, amount: number, x: ShareSource & { payers?: Payer[] },
   const sharers = custom ? custom.map((s) => s.id) : resolveSharers(x.participants, ids, all)
   const owes = custom || sharers.map((sid) => ({ id: sid, amount: amount / sharers.length }))
   // splitting only means something with two or more people
-  return { id, amount, payers, sharers, owes, pending: !!x.splitLater && all.length > 1 }
+  // no payers left (one of them left the trip): back to "belum dibagi" until someone fixes it
+  return { id, amount, payers, sharers, owes, pending: (!!x.splitLater || !payers.length) && all.length > 1 }
 }
 
 /** Every recorded expense with its payers and sharers resolved against the current members. */

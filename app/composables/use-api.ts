@@ -13,8 +13,9 @@ export function useApi() {
 
   async function apiFetch<T>(path: string, opts: ApiOpts = {}): Promise<T> {
     const headers = { ...(opts.headers || {}), ...(await authHeader()) }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return $fetch(path, { ...opts, headers } as any) as Promise<T>
+    // plain fetcher: Nitro's typed-route inference on a dynamic path blows the type checker's stack
+    const fetcher = $fetch as unknown as (url: string, o: object) => Promise<T>
+    return fetcher(path, { ...opts, headers })
   }
 
   return { apiFetch }

@@ -2,7 +2,7 @@
 import type { PackRecItem } from '~/types/content'
 import { CATEGORIES } from '~/types/domain'
 import { MATS } from '~/utils/motifs'
-import { mergeSheet, readSheet, templateCsv, toCsv } from '~/utils/pack-sheet'
+import { mergeSheet, readSheet, packTemplateCsv, toCsv } from '~/utils/pack-sheet'
 
 /**
  * Bring the Barang catalog in from a spreadsheet: paste the cells straight from
@@ -65,7 +65,7 @@ function apply() {
         <li>Blok semua sel termasuk judulnya, salin, lalu tempel di bawah. Atau pilih file CSV.</li>
       </ol>
       <div class="flex flex-wrap gap-2">
-        <CoreButton variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[13px]" @click="download('contoh-daftar-barang.csv', templateCsv())">
+        <CoreButton variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[13px]" @click="download('contoh-daftar-barang.csv', packTemplateCsv())">
           <i class="i-lucide-file-down text-[15px]" aria-hidden="true" /> Unduh contoh
         </CoreButton>
         <CoreButton v-if="recs.length" variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[13px]" @click="download('daftar-barang-kelana.csv', toCsv(recs))">

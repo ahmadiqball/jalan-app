@@ -1,6 +1,4 @@
 import type { MemberRole, Trip } from '~/types/domain'
-// same rule the client store runs when a member is added by hand
-import { freezeForJoin } from '../../../../app/utils/split'
 
 /**
  * POST /api/share/:id/join — accept an invite link. Adds the signed-in actor

@@ -8,7 +8,7 @@ const emit = defineEmits<{ select: [number]; add: [] }>()
 
 const total = (d: Day) => d.acts.reduce((n, a) => n + a.cost, 0)
 // show the day's name, or a neutral "Hari N" when it has none (no forced name)
-const dayName = (d: Day, i: number) => (d.title && d.title !== 'Belum diberi nama' ? d.title : 'Hari ' + (i + 1))
+const dayName = (d: Day | undefined, i: number) => (d?.title && d.title !== 'Belum diberi nama' ? d.title : 'Hari ' + (i + 1))
 const currentDay = computed(() => props.days[props.selected] || props.days[0])
 </script>
 
