@@ -5,7 +5,7 @@
 import fs from 'fs'
 import { start, stop, report, OUT } from './harness.mjs'
 const only = process.argv[2]
-const suites = { split: './split.mjs', barang: './barang.mjs', rute: './rute.mjs', kurasi: './kurasi.mjs', app: './app.mjs' }
+const suites = { split: './split.mjs', barang: './barang.mjs', rute: './rute.mjs', kurasi: './kurasi.mjs', roundTrip: './kurasi.mjs', app: './app.mjs' }
 await start()
 for (const [name, file] of Object.entries(suites)) {
   if (only && only !== name) continue

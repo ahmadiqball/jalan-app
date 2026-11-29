@@ -95,7 +95,7 @@ export async function ruteCases() {
       t.check(t.backend.list().length === 1, 'trip dibuat dari halaman English')
     })
 
-  await runCase({ id: 'R6', area: 'Bahasa Inggris', title: 'Admin: draf/tayang dan tab English dengan meter kelengkapan', story: 'Admin membuka rute Lombok: status Tayang terlihat, tab English menampilkan kolom ID dan EN berdampingan. Mengisi satu teks menaikkan meter kelengkapan.' },
+  await runCase({ id: 'R6', area: 'Bahasa Inggris', title: 'Admin: draf/tayang dan peta konten English', story: 'Admin membuka rute Lombok: status Tayang terlihat. Tab English menampilkan peta halaman, Indonesia di samping English; teks tanpa English berwarna merah. Mengisi satu sel menghapus tanda merahnya.' },
     { user: ME, admin: true, desktop: true }, async (t) => {
       await t.go('/admin')
       await t.shot('admin daftar rute dengan status')
@@ -107,14 +107,17 @@ export async function ruteCases() {
       await t.page.locator('button', { hasText: /^\s*English/ }).filter({ has: t.page.locator('span') }).first().click()
       await t.page.getByText('Versi English').waitFor()
       await t.pause(500)
-      await t.shot('tab english')
-      const meter = async () => (await t.page.locator('body').innerText()).match(/(\d+) dari (\d+) teks siap/)
-      const before = await meter()
-      await t.page.locator('input[lang=en], textarea[lang=en]').first().fill('Lombok in 5 days')
-      await t.pause(500)
-      const after = await meter()
-      t.check(before && after && Number(after[1]) === Number(before[1]) + 1, `meter kelengkapan "${before?.[0]}" → "${after?.[0]}"`)
-      t.check(/Ditulis tim, bukan terjemahan mesin/.test(await t.page.locator('body').innerText()), 'kolom Indonesia dan English berdampingan, ditulis tim')
+      await t.shot('tab english peta konten')
+      const missing = await t.page.locator('[data-en-state="missing"]').count()
+      t.check(missing > 0, `teks tanpa English ditandai merah (${missing})`)
+      const sections = await t.page.locator('section[aria-label] > button[aria-expanded]').allInnerTexts()
+      t.check(sections.length > 2 && /Hari 1/.test(sections.join('|')), `bagian mengikuti urutan halaman: ${sections.slice(0, 3).map((x) => x.split('\n')[0]).join(', ')}…`)
+      const first = t.page.locator('[data-en-state="missing"]').first()
+      await first.click()
+      await t.page.locator('textarea[lang=en]').fill('Lombok in 5 days')
+      await t.page.locator('h2#enmap-h').click()
+      await t.pause(400)
+      t.check(await t.page.locator('[data-en-state="missing"]').count() === missing - 1, 'setelah diisi, sel tidak merah lagi')
       await t.shot('satu teks english diisi')
     })
 }
