@@ -9,6 +9,7 @@ import { PLACE_FIELDS, enProgress, placeUnits } from '~/utils/guide-i18n'
  * English copy comes in `<kolom>_en` columns next to the Indonesian ones
  * (nama_en, deskripsi_singkat_en, tentang_en, ...). Written by the team, never
  * machine translated; an empty English cell keeps the English already there.
+ * Price, tags, hours and badge have no _en column: their English is automatic.
  *
  * Pure functions only, so the parsing can be checked without the app running.
  */
@@ -51,10 +52,10 @@ export interface ImportCtx {
 
 /** columns of the template, in order */
 export const TEMPLATE_HEADER = [
-  'nama', 'nama_en', 'jenis', 'area', 'harga', 'harga_en', 'tag', 'tag_en',
+  'nama', 'nama_en', 'jenis', 'area', 'harga', 'tag',
   'deskripsi_singkat', 'deskripsi_singkat_en', 'tentang', 'tentang_en', 'tips', 'tips_en',
-  'good_to_know', 'good_to_know_en', 'place_id', 'lat', 'lng', 'jam_buka', 'jam_buka_en',
-  'badge', 'badge_en', 'url',
+  'good_to_know', 'good_to_know_en', 'place_id', 'lat', 'lng', 'jam_buka',
+  'badge', 'url',
 ] as const
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '')
@@ -77,14 +78,10 @@ const ALIASES: Record<string, string[]> = {
   url: ['url', 'situs', 'website', 'link'],
   // English copy, one column beside each Indonesian one
   nameEn: ['namaen', 'nameen', 'namaenglish'],
-  priceTextEn: ['hargaen', 'priceen', 'pricetexten'],
-  tagsEn: ['tagen', 'tagsen'],
   shortDescEn: ['deskripsisingkaten', 'singkaten', 'shortdescen'],
   longDescEn: ['tentangen', 'deskripsipanjangen', 'longdescen'],
   tipsEn: ['tipsen'],
   goodToKnowEn: ['goodtoknowen', 'perluditahuen', 'perludiketahuien'],
-  openHoursEn: ['jambukaen', 'openhoursen'],
-  badgeEn: ['badgeen'],
 }
 
 // words people use for a type that is not one of the four labels
@@ -270,8 +267,8 @@ export function templateCsv(): string {
   const q = (v: string) => (/[;"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
   const rows: string[][] = [
     [...TEMPLATE_HEADER],
-    ['Contoh Pantai Berpasir Putih', 'White Sand Beach (contoh)', 'aktivitas', 'Nama kecamatan', 'Gratis', 'Free', 'Pantai; Sunset', 'Beach; Sunset', 'Satu kalimat untuk kartu', 'One line for the card', 'Paragraf Tentang yang lebih panjang', 'A longer About paragraph', 'Datang sore; Bawa air minum', 'Come in the afternoon; Bring water', 'Tidak ada fasilitas makan; Parkir terbatas', 'No food stalls; Limited parking', '', '', '', 'Setiap hari 06-18', 'Daily 06-18', '', '', 'https://contoh.com'],
-    ['Contoh Warung Makan Laut', '', 'makan', 'Nama kecamatan', 'Rp 40-80rb/orang', 'Rp 40-80k/person', 'Seafood', 'Seafood', 'Ikan bakar dekat pelabuhan', 'Grilled fish by the harbour', '', '', '', '', 'Tunai saja', 'Cash only', '', '', '', '', '', '', '', ''],
+    ['Contoh Pantai Berpasir Putih', 'White Sand Beach (contoh)', 'aktivitas', 'Nama kecamatan', 'Gratis', 'Pantai; Sunset', 'Satu kalimat untuk kartu', 'One line for the card', 'Paragraf Tentang yang lebih panjang', 'A longer About paragraph', 'Datang sore; Bawa air minum', 'Come in the afternoon; Bring water', 'Tidak ada fasilitas makan; Parkir terbatas', 'No food stalls; Limited parking', '', '', '', 'Setiap hari 06.00-18.00', '', 'https://contoh.com'],
+    ['Contoh Warung Makan Laut', '', 'makan', 'Nama kecamatan', 'Rp 40-80rb/orang', 'Seafood', 'Ikan bakar dekat pelabuhan', 'Grilled fish by the harbour', '', '', '', '', 'Tunai saja', 'Cash only', '', '', '', '', '', ''],
   ]
   return '﻿' + rows.map((r) => r.map(q).join(';')).join('\r\n')
 }

@@ -532,10 +532,6 @@
       "signin": "Sign in",
       "tryFree": "Get started"
     },
-    "units": {
-      "days": "days",
-      "people": "people"
-    },
     "hero": {
       "badge": "A trip planner made in Indonesia",
       "title1": "Plan it neatly",
@@ -551,19 +547,14 @@
       "collageToday": "Rp 745,000 today"
     },
     "carousel": {
-      "heading": "Trending destinations",
-      "prev": "Previous destination",
-      "next": "Next destination",
+      "heading": "Not sure where to go? Start from a ready-made route.",
+      "prev": "Previous route",
+      "next": "Next route",
       "pause": "Pause autoplay",
       "play": "Play autoplay",
-      "goTo": "Go to destination {n}: {name}",
-      "position": "{n} of {total}"
-    },
-    "places": {
-      "sumba": "Beach & hills",
-      "ubud": "Rice fields",
-      "bromo": "Mountain",
-      "bali": "City & beach"
+      "goTo": "Go to route {n}: {name}",
+      "position": "{n} of {total}",
+      "seeAll": "See all routes"
     },
     "rail": {
       "eyebrow": "What's inside",

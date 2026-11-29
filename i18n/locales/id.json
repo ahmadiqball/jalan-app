@@ -532,10 +532,6 @@
       "signin": "Masuk",
       "tryFree": "Mulai sekarang"
     },
-    "units": {
-      "days": "hari",
-      "people": "orang"
-    },
     "hero": {
       "badge": "Perencana jalan-jalan buatan Indonesia",
       "title1": "Rapikan rencananya",
@@ -551,19 +547,14 @@
       "collageToday": "Rp 745.000 hari ini"
     },
     "carousel": {
-      "heading": "Tujuan yang sedang ramai",
-      "prev": "Destinasi sebelumnya",
-      "next": "Destinasi berikutnya",
+      "heading": "Belum tahu mau ke mana? Mulai dari rute yang sudah jadi.",
+      "prev": "Rute sebelumnya",
+      "next": "Rute berikutnya",
       "pause": "Hentikan putar otomatis",
       "play": "Putar otomatis",
-      "goTo": "Ke destinasi {n}: {name}",
-      "position": "{n} dari {total}"
-    },
-    "places": {
-      "sumba": "Pantai & bukit",
-      "ubud": "Sawah",
-      "bromo": "Gunung",
-      "bali": "Kota & pantai"
+      "goTo": "Ke rute {n}: {name}",
+      "position": "{n} dari {total}",
+      "seeAll": "Lihat semua rute"
     },
     "rail": {
       "eyebrow": "Isinya apa saja",

@@ -1,6 +1,7 @@
 import type { Tx } from '~/types/domain'
 import type { Destination, DestinationEn, Place, PlaceEn } from '~/types/guide'
 import type { TxUnit, UnitStatus } from '~/utils/route-i18n'
+import { autoEnHours, autoEnLabel, autoEnPrice, autoEnTags } from '~/utils/guide-auto-en'
 
 /**
  * English copy for Kurasi Kelana, written by the team. Same idea as Rute
@@ -11,6 +12,9 @@ import type { TxUnit, UnitStatus } from '~/utils/route-i18n'
  * List fields are edited as text, exactly like their Indonesian editor:
  * tags / goodFor / tripTypes comma-separated, tips / goodToKnow one per line.
  * Names and regions are mostly proper nouns, so their English is optional.
+ *
+ * Price, opening hours, tags and badge are not written by hand: they follow
+ * a few patterns and get their English from utils/guide-auto-en.
  */
 
 type Kind = 'text' | 'csv' | 'lines'
@@ -31,10 +35,6 @@ export const PLACE_FIELDS: FieldSpec<keyof PlaceEn & keyof Place>[] = [
   { field: 'name', label: 'Nama', kind: 'text', optional: true },
   { field: 'shortDesc', label: 'Deskripsi singkat', kind: 'text' },
   { field: 'longDesc', label: 'Tentang', kind: 'text', multiline: true },
-  { field: 'priceText', label: 'Perkiraan harga', kind: 'text' },
-  { field: 'openHours', label: 'Jam buka', kind: 'text' },
-  { field: 'tags', label: 'Tag (pisah koma)', kind: 'csv' },
-  { field: 'badge', label: 'Badge', kind: 'text' },
   { field: 'tips', label: 'Tips (satu per baris)', kind: 'lines', multiline: true },
   { field: 'goodToKnow', label: 'Perlu diketahui (satu per baris)', kind: 'lines', multiline: true },
 ]
@@ -120,8 +120,14 @@ export function localizeDestination<D extends Destination & { places?: Place[] }
 }
 export function localizePlace<P extends Place>(p: P, locale: string): P {
   const out = localize(p, locale, PLACE_FIELDS) as P & { destination?: Destination }
+  if (locale === 'en') Object.assign(out, autoEnPlace(p))
   if (out.name !== p.name) out.localName = p.name
   const dest = (p as P & { destination?: Destination }).destination
   if (dest) out.destination = localize(dest, locale, DEST_FIELDS)
   return out
+}
+
+/** The automatic English of a place's price, hours, tags and badge (see utils/guide-auto-en). */
+export function autoEnPlace(p: Pick<Place, 'priceText' | 'openHours' | 'tags' | 'badge'>) {
+  return { priceText: autoEnPrice(p.priceText), openHours: autoEnHours(p.openHours), tags: autoEnTags(p.tags), badge: autoEnLabel(p.badge) }
 }

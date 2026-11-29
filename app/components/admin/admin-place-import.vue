@@ -170,7 +170,7 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
           <li>Hanya <span class="font-600">nama</span> yang wajib. Urutan kolom bebas, asal judulnya sama dengan templat.</li>
           <li><span class="font-600">jenis</span>: {{ PLACE_TYPES.map((t) => t.label).join(', ') }}. Kosong dianggap Aktivitas.</li>
           <li><span class="font-600">tag</span>, <span class="font-600">tips</span>, dan <span class="font-600">good_to_know</span> berisi beberapa isian: pisahkan dengan titik koma (;).</li>
-          <li>Versi English diisi di kolom berakhiran <span class="font-600">_en</span> di sebelah kolom Indonesianya (mis. <span class="font-600">tentang_en</span>). Kosong = English yang lama tetap. <span class="font-600">nama_en</span> opsional, isi hanya kalau namanya diterjemahkan (mis. Pantai Pink → Pink Beach).</li>
+          <li>Versi English diisi di kolom berakhiran <span class="font-600">_en</span> di sebelah kolom Indonesianya (mis. <span class="font-600">tentang_en</span>). Kosong = English yang lama tetap. <span class="font-600">nama_en</span> opsional, isi hanya kalau namanya diterjemahkan (mis. Pantai Pink → Pink Beach). Harga, tag, jam buka, dan badge tidak perlu kolom English: diterjemahkan otomatis (mis. Rp 75.000 per orang → Rp 75,000 per person).</li>
           <li><span class="font-600">lat</span> dan <span class="font-600">lng</span> diisi berpasangan.</li>
           <li>Tempat dengan nama yang sudah ada di destinasi ini diperbarui, bukan digandakan. Sel kosong tidak menimpa isi yang lama, dan foto tidak diubah.</li>
           <li>Kolom foto atau kolom yang tidak dikenal diabaikan. Maksimal {{ MAX_ROWS }} baris sekali impor.</li>

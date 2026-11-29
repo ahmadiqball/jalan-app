@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Destination, DestinationEn, Place, PlaceEn } from '~/types/guide'
-import { destUnits, enProgress, placeUnits, setGuideEn, type GuideUnit } from '~/utils/guide-i18n'
+import { autoEnPlace, destUnits, enProgress, placeUnits, setGuideEn, type GuideUnit } from '~/utils/guide-i18n'
 
 /**
  * "English" tab of the destination editor: the destination's and every
@@ -91,6 +91,19 @@ function jumpToNext() {
     el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   })
 }
+// price, hours, tags and badge get their English automatically: shown, not edited
+const AUTO_LABELS = { priceText: 'Perkiraan harga', openHours: 'Jam buka', tags: 'Tag', badge: 'Badge' } as const
+function autoRows(owner: string) {
+  const p = props.places.find((x) => x.id === owner)
+  if (!p) return []
+  const en = autoEnPlace(p)
+  return (Object.keys(AUTO_LABELS) as (keyof typeof AUTO_LABELS)[]).flatMap((f) => {
+    const id = Array.isArray(p[f]) ? (p[f] as string[]).join(', ') : String(p[f] ?? '').trim()
+    if (!id) return []
+    const out = Array.isArray(en[f]) ? (en[f] as string[]).join(', ') : String(en[f] ?? '')
+    return [{ field: f, label: AUTO_LABELS[f], id, en: out, same: out === id }]
+  })
+}
 const pct = computed(() => (progress.value.total ? Math.round((progress.value.done / progress.value.total) * 100) : 0))
 defineExpose({ dirtyCount: computed(() => dirty.value.size) })
 </script>
@@ -102,7 +115,7 @@ defineExpose({ dirtyCount: computed(() => dirty.value.size) })
         <div class="min-w-0">
           <h2 id="gen-h" class="font-display text-[18px] font-600">Versi English</h2>
           <p class="text-[13px] text-muted mt-1 max-w-[62ch]">
-            Ditulis tim, bukan terjemahan mesin. Nama tempat dan region opsional: isi hanya kalau memang diterjemahkan. Teks Indonesia diubah di tab Konten.
+            Ditulis tim, bukan terjemahan mesin. Nama tempat dan region opsional: isi hanya kalau memang diterjemahkan. Harga, jam buka, tag, dan badge diterjemahkan otomatis. Teks Indonesia diubah di tab Konten.
           </p>
         </div>
         <a :href="`/en/kurasi/${dest.slug}`" target="_blank" rel="noopener" class="text-[13px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 min-h-11">
@@ -194,6 +207,20 @@ defineExpose({ dirtyCount: computed(() => dirty.value.size) })
             Sudah dicek, English tetap benar
           </button>
         </label>
+      </div>
+      <!-- automatic English: a preview, so the team sees what /en will show -->
+      <div v-if="sec.owner !== 'dest' && autoRows(sec.owner).length" class="mt-2 rounded-field bg-sand-100/60 px-3 py-2">
+        <div class="text-[12.5px] font-600 text-ink-2 flex items-center gap-1"><i class="i-lucide-wand-sparkles text-[13px]" aria-hidden="true" /> Otomatis</div>
+        <dl class="mt-1 grid gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[auto_1fr]">
+          <template v-for="a in autoRows(sec.owner)" :key="a.field">
+            <dt class="text-muted">{{ a.label }}</dt>
+            <dd class="min-w-0 break-words">
+              <span class="text-ink-2">{{ a.id }}</span>
+              <template v-if="!a.same"> <i class="i-lucide-arrow-right text-[12px] text-muted align-[-1px]" aria-label="menjadi" /> <span class="text-ink font-600" lang="en">{{ a.en }}</span></template>
+              <span v-else class="text-muted"> (tampil apa adanya)</span>
+            </dd>
+          </template>
+        </dl>
       </div>
     </section>
 
