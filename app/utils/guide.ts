@@ -66,7 +66,8 @@ export function placeToActivity(p: Place, o: { time?: string; route?: boolean } 
     time: o.time || '',
     title: p.name,
     cat: placeTypeToCat(p.type),
-    place: p.area ? `${p.name}, ${p.area}` : p.name,
+    // the Indonesian name when the page shows an English one: it's what Maps knows
+    place: p.area ? `${p.localName || p.name}, ${p.area}` : p.localName || p.name,
     cost: parsePriceText(p.priceText),
     dur: 60,
     note: '',

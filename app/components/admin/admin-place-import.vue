@@ -83,6 +83,9 @@ const counts = computed(() => ({
   error: rows.value.filter((r) => r.status === 'error').length,
 }))
 const importable = computed(() => rows.value.filter((r) => r.place))
+// English after this import, and photos (never imported): both are follow-up work for the admin
+const enIncomplete = computed(() => importable.value.filter((r) => r.en && r.en.done < r.en.total).length)
+const noPhoto = computed(() => importable.value.filter((r) => !r.place?.gallery?.length).length)
 
 const errMsg = (e: unknown) => {
   const x = e as { data?: { statusMessage?: string }; statusMessage?: string }
@@ -114,7 +117,8 @@ async function run(list: ImportRow[]) {
   // hand over what was saved right away, so a retry sees those places as existing
   if (saved.length) emit('imported', saved)
   if (!failed.value.length) {
-    flash(`${saved.length} tempat diimpor (${created} baru, ${saved.length - created} diperbarui)`)
+    const missing = saved.filter((p) => !p.gallery?.length).length
+    flash(`${saved.length} tempat diimpor (${created} baru, ${saved.length - created} diperbarui)` + (missing ? `. ${missing} belum punya foto, tambahkan lewat kartu tempat.` : ''))
     emit('update:open', false)
     return
   }
@@ -166,6 +170,7 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
           <li>Hanya <span class="font-600">nama</span> yang wajib. Urutan kolom bebas, asal judulnya sama dengan templat.</li>
           <li><span class="font-600">jenis</span>: {{ PLACE_TYPES.map((t) => t.label).join(', ') }}. Kosong dianggap Aktivitas.</li>
           <li><span class="font-600">tag</span>, <span class="font-600">tips</span>, dan <span class="font-600">good_to_know</span> berisi beberapa isian: pisahkan dengan titik koma (;).</li>
+          <li>Versi English diisi di kolom berakhiran <span class="font-600">_en</span> di sebelah kolom Indonesianya (mis. <span class="font-600">tentang_en</span>). Kosong = English yang lama tetap. <span class="font-600">nama_en</span> opsional, isi hanya kalau namanya diterjemahkan (mis. Pantai Pink → Pink Beach).</li>
           <li><span class="font-600">lat</span> dan <span class="font-600">lng</span> diisi berpasangan.</li>
           <li>Tempat dengan nama yang sudah ada di destinasi ini diperbarui, bukan digandakan. Sel kosong tidak menimpa isi yang lama, dan foto tidak diubah.</li>
           <li>Kolom foto atau kolom yang tidak dikenal diabaikan. Maksimal {{ MAX_ROWS }} baris sekali impor.</li>
@@ -181,6 +186,16 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
         {{ counts.fresh }} baru, {{ counts.update }} diperbarui<span v-if="counts.error" class="text-warn-fg font-600">, {{ counts.error }} bermasalah dan akan dilewati</span>
       </p>
       <p v-if="plan.ignored.length" class="text-[13px] text-muted">Kolom yang diabaikan: {{ plan.ignored.join(', ') }}</p>
+      <ul v-if="enIncomplete || noPhoto" class="flex flex-col gap-1 text-[13px] text-ink-2" role="note">
+        <li v-if="enIncomplete" class="flex items-start gap-2">
+          <i class="i-lucide-languages text-[15px] text-ink-2 mt-[2px] shrink-0" aria-hidden="true" />
+          <span>{{ enIncomplete }} tempat belum lengkap English-nya. Lengkapi lewat kolom <span class="font-600">_en</span> atau tab <span class="font-600">English</span> setelah impor.</span>
+        </li>
+        <li v-if="noPhoto" class="flex items-start gap-2">
+          <i class="i-lucide-image-off text-[15px] text-ink-2 mt-[2px] shrink-0" aria-hidden="true" />
+          <span>{{ noPhoto }} tempat belum punya foto. Foto tidak ikut diimpor, tambahkan lewat kartu tempat.</span>
+        </li>
+      </ul>
       <p v-if="published" class="flex items-start gap-2 bg-warn-bg text-warn-fg rounded-card px-4 py-3 text-[14px]" role="note">
         <i class="i-lucide-alert-triangle text-[16px] mt-[2px] shrink-0" aria-hidden="true" />
         <span>Destinasi ini sudah tayang. Tempat yang diimpor langsung terlihat publik.</span>
@@ -195,6 +210,7 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
               <th scope="col" class="font-400 px-3 py-2">Nama</th>
               <th scope="col" class="font-400 px-3 py-2">Jenis</th>
               <th scope="col" class="font-400 px-3 py-2">Area</th>
+              <th scope="col" class="font-400 px-3 py-2 whitespace-nowrap">English</th>
               <th scope="col" class="font-400 px-3 py-2">Catatan</th>
             </tr>
           </thead>
@@ -209,6 +225,9 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
               <td class="px-3 py-2 font-600">{{ r.name || '(kosong)' }}</td>
               <td class="px-3 py-2 whitespace-nowrap">{{ r.type ? placeTypeLabel(r.type) : '' }}</td>
               <td class="px-3 py-2">{{ r.area }}</td>
+              <td class="px-3 py-2 whitespace-nowrap money" :class="r.en && r.en.done === r.en.total ? 'text-teal-700 font-600' : 'text-ink-2'">
+                <template v-if="r.en">{{ r.en.done }}/{{ r.en.total }}</template>
+              </td>
               <td class="px-3 py-2 text-warn-fg">
                 <template v-if="r.errors.length"><span v-for="(m, i) in r.errors" :key="i" class="block">{{ m }}</span></template>
               </td>

@@ -50,6 +50,12 @@ export interface PackRecItem {
   mats?: string[]
   /** surface when the trip has activities in these categories (empty = any) */
   cats?: string[]
+  /** one per trip, brought by one person (P3K, speaker) */
+  shared?: boolean
+  /** part of the starter list a trip can start from (else only a suggestion) */
+  starter?: boolean
+  /** the recommended product, shown next to the buy link */
+  product?: string
 }
 export interface ContentDoc {
   recs: PackRecItem[]
@@ -94,6 +100,8 @@ export interface Destination {
   /** free for everyone; otherwise needs a plan that includes guides */
   isPublic?: boolean
   sort?: number
+  /** English copy, stored as-is (jsonb, migration 0010) */
+  en?: Record<string, unknown>
 }
 export interface Place {
   id: string
@@ -119,6 +127,8 @@ export interface Place {
   badge?: string
   featured?: boolean
   sort?: number
+  /** English copy, stored as-is (jsonb, migration 0010) */
+  en?: Record<string, unknown>
 }
 
 export interface DestinationRepository {

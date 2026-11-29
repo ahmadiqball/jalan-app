@@ -28,7 +28,12 @@ const menu = ref<'templates' | 'recs' | 'guides'>('templates')
 
 /* ---- guides (destinations) ---- */
 const rid = () => Math.random().toString(36).slice(2, 8)
-const destinations = ref<Destination[]>([])
+const destinations = ref<(Destination & { stats?: { places: number; noPhoto: number } })[]>([])
+// photos are never imported: total what's still missing, across destinations
+const photoGaps = computed(() => {
+  const list = destinations.value.filter((d) => d.stats?.noPhoto || !d.cardImage)
+  return { places: list.reduce((n, d) => n + (d.stats?.noPhoto || 0), 0), destinations: list.length }
+})
 async function loadDestinations() {
   try { destinations.value = await listDestinations() } catch { /* ignore */ }
 }
@@ -183,7 +188,7 @@ async function removeTemplate(id: string, name: string) {
           <CoreButton variant="primary" :disabled="saving" @click="saveAll">{{ saving ? 'Menyimpan…' : 'Simpan rekomendasi' }}</CoreButton>
         </div>
         <ClientOnly>
-          <AdminRecs v-model="recs" />
+          <AdminRecs v-model="recs" @save="saveAll" />
           <template #fallback><SkeletonRows :count="6" /></template>
         </ClientOnly>
       </template>
@@ -198,6 +203,13 @@ async function removeTemplate(id: string, name: string) {
           </div>
         </div>
         <ClientOnly>
+          <p v-if="photoGaps.destinations" class="card border-warn-fg/40 bg-warn-bg p-[12px_16px] flex items-start gap-3 text-[13.5px] text-ink-2" role="note">
+            <i class="i-lucide-image-off text-[17px] text-warn-fg shrink-0 mt-[1px]" aria-hidden="true" />
+            <span>
+              <span class="font-700 text-ink">Foto belum lengkap di {{ photoGaps.destinations }} destinasi</span><template v-if="photoGaps.places">: {{ photoGaps.places }} tempat belum punya foto</template>.
+              Buka destinasinya untuk menambah foto. Foto tidak ikut lewat impor.
+            </span>
+          </p>
           <div class="grid gap-[18px]" style="grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))">
             <div v-for="d in destinations" :key="d.id" class="bg-white border border-sand-line rounded-[20px] overflow-hidden flex flex-col group">
               <div class="h-[92px] bg-cover bg-center relative" :style="{ backgroundColor: '#DEEEEC', backgroundImage: d.heroImage ? `url('${d.heroImage}')` : undefined }">
@@ -207,7 +219,11 @@ async function removeTemplate(id: string, name: string) {
               <NuxtLink :to="`/admin/guide/${d.id}`" class="p-[14px_16px] flex flex-col gap-[7px] flex-1 hover:bg-sand-100 transition-colors">
                 <div>
                   <div class="font-display text-[17px] font-600">{{ d.name || 'Destinasi baru' }}</div>
-                  <div class="text-[12.5px] text-muted mt-[2px]">{{ d.region || 'Belum ada region' }}</div>
+                  <div class="text-[12.5px] text-muted mt-[2px]">{{ d.region || 'Belum ada region' }}<template v-if="d.stats"> · {{ d.stats.places }} tempat</template></div>
+                </div>
+                <div v-if="d.stats?.noPhoto || !d.cardImage" class="flex flex-wrap gap-1">
+                  <span v-if="d.stats?.noPhoto" class="inline-flex items-center gap-1 rounded-pill bg-warn-bg text-ink text-[12px] font-600 px-2 py-[2px]"><i class="i-lucide-image-off text-[12px]" aria-hidden="true" /> {{ d.stats.noPhoto }} tempat tanpa foto</span>
+                  <span v-if="!d.cardImage" class="inline-flex items-center gap-1 rounded-pill bg-warn-bg text-ink text-[12px] font-600 px-2 py-[2px]"><i class="i-lucide-image-off text-[12px]" aria-hidden="true" /> Belum ada gambar kartu</span>
                 </div>
                 <div class="mt-auto text-[12.5px] font-600 text-teal-600 flex items-center gap-1">Atur destinasi <i class="i-lucide-arrow-up-right text-[14px]" /></div>
               </NuxtLink>

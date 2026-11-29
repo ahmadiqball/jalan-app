@@ -2,6 +2,8 @@ import type { Activity, Budget, Day, ExpenseLine, OutfitSet, Trip } from '~/type
 import { CATEGORIES } from '~/types/domain'
 import { addDays, longDate, shortDate, rp, shortRp, toMin, fromMin } from '~/utils/format'
 import { BAR_NEAR, BAR_OK, BAR_OVER, SEG_PALETTE, budgetCatOf, catIcon, catLabel, ofItems, ofText, tone } from '~/utils/categories'
+import { joinReviewOf, pendingLines } from '~/utils/split'
+import { personalPackProgress } from '~/utils/packing'
 
 /**
  * First activity in `acts` whose time window clashes with `cand`, or null.
@@ -323,11 +325,9 @@ export function looseCategories(trip: Trip): string[] {
 }
 
 /* ---- packing ---- */
-export function packingProgress(trip: Trip) {
-  const all = (trip.packing || []).flatMap((g) => g.items)
-  const done = all.filter((i) => i.done).length
-  const reqLeft = all.filter((i) => i.req && !i.done).length
-  return { total: all.length, done, reqLeft }
+/** Packing as `me` sees it (personal ticks are per member); see utils/packing. */
+export function packingProgress(trip: Trip, me = '') {
+  return personalPackProgress(trip, me)
 }
 
 /* ---- outfit resolution ---- */
@@ -382,10 +382,17 @@ export type TripWarning =
   | { kind: 'packing', n: number }
   | { kind: 'overCat', cat: string, amount: string }
   | { kind: 'emptyDay', day: number, date: string }
+  | { kind: 'unsplit', n: number }
+  | { kind: 'joinReview', names: string[] }
 
-export function tripWarnings(trip: Trip): TripWarning[] {
+export function tripWarnings(trip: Trip, me = ''): TripWarning[] {
   const out: TripWarning[] = []
-  const { reqLeft } = packingProgress(trip)
+  // money first: "bagi nanti" expenses keep everyone's balance unfinished
+  const unsplit = pendingLines(trip).length
+  if (unsplit > 0) out.push({ kind: 'unsplit', n: unsplit })
+  const review = joinReviewOf(trip)
+  if (review) out.push({ kind: 'joinReview', names: review.members.map((m) => m.name.split(' ')[0] || m.name) })
+  const { reqLeft } = packingProgress(trip, me)
   if (reqLeft > 0) out.push({ kind: 'packing', n: reqLeft })
   categoryRows(trip).forEach((r) => {
     if (r.alloc > 0 && r.spent > r.alloc) out.push({ kind: 'overCat', cat: r.name, amount: r.exceedShort })

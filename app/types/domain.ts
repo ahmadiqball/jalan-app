@@ -69,6 +69,38 @@ export interface Activity {
   /** actual amount spent when it differs from the planned cost; used as the
    *  expense amount while the planned cost stays as the budget plan. */
   actual?: number
+  /** who paid this cost once recorded; undefined = the trip owner (legacy) */
+  payers?: Payer[]
+  /** what each person owes when it isn't an equal split; see ManualExpense.shares */
+  shares?: Payer[]
+  /** recorded, but who it's for isn't decided yet; see ManualExpense.splitLater */
+  splitLater?: boolean
+}
+
+/** One member's part of paying an expense. Amounts are scaled to the expense
+ *  total when they stop adding up (e.g. the amount was edited later). */
+export interface Payer {
+  id: string
+  amount: number
+}
+
+/** Members who joined after expenses were recorded, and those expenses. Until
+ *  someone answers, the expenses stay split among the people there before. */
+export interface JoinReview {
+  members: string[]
+  expenses: string[]
+  /** ISO timestamp of the first join it covers */
+  at: string
+}
+
+/** A recorded "X paid Y back" so balances can reach zero. */
+export interface Settlement {
+  id: string
+  from: string
+  to: string
+  amount: number
+  /** ISO timestamp */
+  at: string
 }
 
 export interface Day {
@@ -111,14 +143,37 @@ export interface ManualExpense {
   dayIdx: number
   amount: number
   note: string
+  /** who paid; undefined = the trip owner (legacy) */
+  payers?: Payer[]
+  /** member ids sharing the cost equally; undefined = everyone */
+  participants?: string[]
+  /** unequal split: what each person owes, summing to `amount` (scaled when it
+   *  doesn't). Takes precedence over `participants`. */
+  shares?: Payer[]
+  /** recorded, but not split yet: left out of balances until it is, and the
+   *  Orang view reminds the group about it */
+  splitLater?: boolean
 }
 
 export interface PackItem {
   id: string
   label: string
   req: boolean
+  /** shared items: someone has it packed. Personal items before doneBy existed:
+   *  one tick for the whole trip (read as "packed" for everyone). */
   done: boolean
+  /** legacy direct buy link; catalog items link through /go/<recId> instead */
   url?: string
+  /** the Kelana catalog item this came from (its link is resolved live) */
+  recId?: string
+  /** one per trip (P3K, speaker): someone brings it for everyone */
+  shared?: boolean
+  /** shared items: the member bringing it */
+  bringer?: string
+  /** personal items: members who packed it (each person ticks their own) */
+  doneBy?: string[]
+  /** members who still need to buy it ("perlu beli") */
+  buyBy?: string[]
 }
 
 export interface PackGroup {
@@ -156,6 +211,27 @@ export interface RouteStory {
   coverSource?: string
 }
 
+/** One translated text plus the Indonesian it was written from, so the admin
+ *  can tell when the Indonesian changed afterwards ("cek ulang"). */
+export interface Tx {
+  text: string
+  src: string
+}
+
+/** English copy of a Rute Kelana route. Days by index, activities by id, so a
+ *  reordered activity keeps its translation. */
+export interface RouteEn {
+  name?: Tx
+  intro?: Tx
+  /** one reason per line, like the Indonesian editor */
+  reasons?: Tx
+  goodFor?: Tx
+  bestTime?: Tx
+  budgetNote?: Tx
+  days?: Record<string, { title?: Tx; story?: Tx }>
+  acts?: Record<string, { title?: Tx; what?: Tx; why?: Tx; tip?: Tx }>
+}
+
 export interface Trip {
   id: string
   name: string
@@ -174,12 +250,6 @@ export interface Trip {
   plan: number
   /** ISO start date, used to regenerate day labels */
   startIso?: string
-  /** pete-pete bill id created for splitting this trip's expenses (handoff) */
-  splitBillId?: string
-  /** sync ledger: jalan expense-line id -> the pete-pete entry id it maps to.
-   *  Lets re-syncs reconcile (update/delete) only jalan-managed entries and
-   *  leave anything added directly in pete-pete untouched. */
-  splitMap?: Record<string, string>
   /** role granted to anyone who opens the invite link (owner-controlled, so a
    *  view link can't be escalated to edit by editing the URL) */
   inviteRole?: MemberRole
@@ -192,11 +262,19 @@ export interface Trip {
   published?: boolean
   /** Rute Kelana only: the story page's content */
   story?: RouteStory
+  /** Rute Kelana only: the English copy, written by the team (not machine
+   *  translated). Shown on /en; see utils/route-i18n. */
+  en?: RouteEn
   days: Day[]
   activeBudget: string
   budgets: Budget[]
   outfitSets: OutfitSet[]
   manual: ManualExpense[]
+  /** paybacks between members, recorded from the Pengeluaran > Orang view */
+  settlements?: Settlement[]
+  /** open question after someone joined: should expenses from before they
+   *  joined be split with them too? Set by freezeForJoin, cleared once answered. */
+  joinReview?: JoinReview
   packing: PackGroup[]
   members: Member[]
 }

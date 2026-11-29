@@ -4,6 +4,7 @@ import { CATEGORIES } from '~/types/domain'
 import { DUR_STEPS, durLabel, nearestDur, rp, initials } from '~/utils/format'
 import { OF_SLOTS, tone, iconFor, ofText, catLabel } from '~/utils/categories'
 import { outfitFind, outfitDaySet, overlapActivity } from '~/utils/derive'
+import { defaultPayerId } from '~/utils/split'
 
 const props = defineProps<{ trip: Trip }>()
 const ui = useUiStore()
@@ -61,9 +62,15 @@ const catOptions = computed(() => {
   }
   return opts
 })
+const session = useSessionStore()
 const paid = computed({
   get: () => !!found.value?.act.paid,
-  set: (v: boolean) => set('paid', v),
+  set: (v: boolean) => {
+    const a = found.value?.act
+    // recorded here: whoever ticks it is taken as the payer (changeable in Pengeluaran)
+    if (v && a && !a.payers?.length) set('payers', [{ id: defaultPayerId(props.trip, session.email), amount: a.actual ?? a.cost }])
+    set('paid', v)
+  },
 })
 
 /* participants (undefined = everyone) */

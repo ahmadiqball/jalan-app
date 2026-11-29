@@ -40,7 +40,8 @@ const budgetChip = computed(() => {
         </span>
       </NuxtLink>
 
-      <div class="flex-1 min-w-[150px] md:min-w-[220px] order-2 md:order-none w-full md:w-auto">
+      <!-- phones: always its own row under back + actions (a 0 flex-basis let it squeeze in beside them) -->
+      <div class="flex-[1_1_100%] md:flex-1 min-w-0 md:min-w-[220px] order-2 md:order-none">
         <!-- 2 lines before clamping: long trip names stay readable on narrow phones -->
         <div class="font-display text-[20px] md:text-[27px] font-600 leading-tight line-clamp-2 break-words" :title="trip.name">{{ trip.name }}</div>
         <div class="flex items-center gap-2 flex-wrap text-[13px] text-ink-2 mt-1">

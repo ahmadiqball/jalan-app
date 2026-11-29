@@ -2,6 +2,8 @@
 import DaysTab from '~/components/days/days-tab.vue'
 import BudgetTab from '~/components/budget/budget-tab.vue'
 import PackingTab from '~/components/packing/packing-tab.vue'
+import AdminRouteEnglish from '~/components/admin/admin-route-english.vue'
+import { routeProgress } from '~/utils/route-i18n'
 
 useHead({ title: 'Rute · Admin · Kelana' })
 const route = useRoute()
@@ -25,9 +27,14 @@ const id = computed(() => String(route.params.id))
 watchEffect(() => ensureLoaded())
 const trip = computed(() => trips.byId(id.value))
 
-const TABS = [['days', 'Hari'], ['budget', 'Anggaran'], ['packing', 'Barang']] as const
-const tab = ref<'days' | 'budget' | 'packing'>('days')
-const tabComp = computed(() => ({ days: DaysTab, budget: BudgetTab, packing: PackingTab }[tab.value]))
+const TABS = [['days', 'Hari'], ['budget', 'Anggaran'], ['packing', 'Barang'], ['english', 'English']] as const
+const tab = ref<'days' | 'budget' | 'packing' | 'english'>('days')
+const tabComp = computed(() => ({ days: DaysTab, budget: BudgetTab, packing: PackingTab, english: AdminRouteEnglish }[tab.value]))
+// English copy still to write or re-check (shown on the tab and before publishing)
+const enTodo = computed(() => {
+  const p = trip.value ? routeProgress(trip.value) : null
+  return p ? p.missing + p.stale : 0
+})
 
 // header models write straight through to the template trip in the store
 const nameModel = computed({ get: () => trip.value?.name || '', set: (v: string) => trips.updateTrip(id.value, { name: v }) })
@@ -89,7 +96,8 @@ async function save() {
 async function publish() {
   const ok = await confirm({
     title: 'Tayangkan rute ini?',
-    message: `"${trip.value?.name || 'Rute ini'}" akan langsung terlihat oleh semua pengguna di Rute Kelana.`,
+    message: `"${trip.value?.name || 'Rute ini'}" akan langsung terlihat oleh semua pengguna di Rute Kelana.` +
+      (enTodo.value ? ` Versi English belum lengkap: ${enTodo.value} teks belum diisi atau perlu dicek, jadi pengunjung English akan melihat sebagian teks dalam bahasa Indonesia.` : ''),
     confirmLabel: 'Tayangkan',
   })
   if (!ok) return
@@ -135,12 +143,13 @@ async function unpublish() {
           <p class="text-[12.5px] text-muted -mt-2 md:text-right" role="status">
             {{ isPublished ? 'Rute ini terlihat oleh pengguna. Perubahan yang disimpan langsung tayang.' : 'Draf hanya terlihat di admin. Tayangkan kalau rute sudah siap.' }}
           </p>
-          <p v-if="routeIssues.why || routeIssues.credit" class="text-[13px] font-600 text-warn-fg -mt-3 md:text-right flex items-center gap-1 md:justify-end" role="note">
+          <p v-if="routeIssues.why || routeIssues.credit || enTodo" class="text-[13px] font-600 text-warn-fg -mt-3 md:text-right flex items-center gap-1 md:justify-end" role="note">
             <i class="i-lucide-alert-circle text-[14px] shrink-0" aria-hidden="true" />
             <span>
               Belum lengkap:
               <template v-if="routeIssues.why">{{ routeIssues.why }} tempat tanpa "Kenapa ke sini"</template><template v-if="routeIssues.why && routeIssues.credit">, </template>
-              <template v-if="routeIssues.credit">{{ routeIssues.credit }} foto tanpa kredit</template>
+              <template v-if="routeIssues.credit">{{ routeIssues.credit }} foto tanpa kredit</template><template v-if="(routeIssues.why || routeIssues.credit) && enTodo">, </template>
+              <template v-if="enTodo">{{ enTodo }} teks English</template>
             </span>
           </p>
 
@@ -219,6 +228,7 @@ async function unpublish() {
               @click="tab = key"
             >
               {{ label }}
+              <span v-if="key === 'english' && enTodo" class="ml-1 min-w-5 h-5 px-[6px] inline-flex items-center justify-center rounded-full bg-warn-bg text-ink text-[11px] font-700" :aria-label="`${enTodo} teks English perlu dikerjakan`">{{ enTodo }}</span>
             </button>
           </div>
 

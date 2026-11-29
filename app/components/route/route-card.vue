@@ -8,6 +8,7 @@ import type { Trip } from '~/types/domain'
  */
 const props = withDefaults(defineProps<{ route: Trip; compact?: boolean }>(), { compact: false })
 const { rp } = useMoney()
+const { locale } = useI18n()
 const localePath = useLocalePath()
 const to = computed(() => localePath(`/rute/${routeSlug(props.route)}`))
 </script>
@@ -42,10 +43,10 @@ const to = computed(() => localePath(`/rute/${routeSlug(props.route)}`))
       <div class="flex flex-col" :class="compact ? '' : 'md:flex-row md:items-center md:justify-between md:gap-4 md:mt-[16px]'">
       <div class="flex flex-wrap gap-[6px] mt-[12px]" :class="compact ? '' : 'md:mt-0'">
         <span class="inline-flex items-center gap-[5px] rounded-pill bg-white/16 backdrop-blur-sm border border-white/20 px-[10px] py-[5px] text-[12px] font-600 money">
-          <i class="i-lucide-calendar-days text-[13px]" aria-hidden="true" /> {{ routeLength(route) }}
+          <i class="i-lucide-calendar-days text-[13px]" aria-hidden="true" /> {{ routeLength(route, locale) }}
         </span>
         <span class="inline-flex items-center gap-[5px] rounded-pill bg-white/16 backdrop-blur-sm border border-white/20 px-[10px] py-[5px] text-[12px] font-600 money">
-          <i class="i-lucide-wallet text-[13px]" aria-hidden="true" /> ± {{ rp(routePerPerson(route)) }}/orang
+          <i class="i-lucide-wallet text-[13px]" aria-hidden="true" /> ± {{ rp(routePerPerson(route)) }}{{ $t('app.route.perPersonShort') }}
         </span>
       </div>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Destination, GuideDetail, Place } from '~/types/guide'
 import { PLACE_TYPES } from '~/utils/guide'
+import { destUnits, enProgress, placeUnits } from '~/utils/guide-i18n'
 
 useHead({ title: 'Atur destinasi · Kelana' })
 const route = useRoute()
@@ -13,7 +14,8 @@ const id = route.params.id as string
 // drafts are listed too (labelled) so a destination can be linked ahead of launch;
 // the public page only shows the button once the route is live
 const templateOptions = computed(() => [
-  { value: '', label: '— Tidak ada —' },
+  // 'none', not '': the select can't hold an empty value (reka-ui throws on it)
+  { value: 'none', label: '— Tidak ada —' },
   ...templates.value.map((t) => ({ value: t.id, label: t.published === false ? `${t.name} (Draf)` : t.name })),
 ])
 
@@ -84,6 +86,38 @@ const busyId = ref<string | null>(null)
 // remounted, because a card keeps its own copy of the data it was opened with
 const importOpen = ref(false)
 const revs = reactive<Record<string, number>>({})
+// the English tab saved places: remount their cards too, or a later card save would write back the old English
+function onEnglishSaved(saved: Place[]) {
+  const byId = new Map(saved.map((p) => [p.id, p]))
+  saved.forEach((p) => { revs[p.id] = (revs[p.id] || 0) + 1 })
+  places.value = places.value.map((p) => byId.get(p.id) ?? p)
+}
+
+/* ---- Konten | English ---- */
+const view = ref<'konten' | 'english'>('konten')
+const enTodo = computed(() => {
+  const pr = enProgress([...destUnits(dest as Destination), ...places.value.flatMap(placeUnits)])
+  return pr.missing + pr.stale
+})
+
+/* ---- photos still to add (never imported, easy to forget) ---- */
+const noPhoto = computed(() => places.value.filter((p) => !p.gallery?.length))
+const destNoPhoto = computed(() => [!dest.cardImage && 'gambar kartu', !dest.heroImage && 'gambar hero'].filter(Boolean) as string[])
+// one string, so the sentences keep their spaces
+const photoNote = computed(() => {
+  const parts: string[] = []
+  if (destNoPhoto.value.length) parts.push(`Destinasi ini belum punya ${destNoPhoto.value.join(' dan ')}.`)
+  const n = noPhoto.value.length
+  if (n) {
+    const names = noPhoto.value.slice(0, 4).map((x) => x.name).join(', ')
+    parts.push(`${n} tempat belum punya foto, jadi kartunya tampil polos: ${names}${n > 4 ? `, dan ${n - 4} lainnya` : ''}.`)
+  }
+  return parts.join(' ')
+})
+const onlyNoPhoto = ref(false)
+const listed = computed(() => (onlyNoPhoto.value ? noPhoto.value : places.value))
+watch(noPhoto, (l) => { if (!l.length) onlyNoPhoto.value = false })
+
 function onImported(saved: Place[]) {
   const known = new Set(places.value.map((p) => p.id))
   const byId = new Map(saved.map((p) => [p.id, p]))
@@ -158,6 +192,38 @@ async function onRemovePlace(p: Place) {
         </div>
       </div>
 
+      <!-- photos are the one thing an import can't bring: keep them on the admin's radar -->
+      <section v-if="noPhoto.length || destNoPhoto.length" class="card border-warn-fg/40 bg-warn-bg p-[14px_18px] flex items-start gap-3" aria-labelledby="photo-h" role="note">
+        <i class="i-lucide-image-off text-[18px] text-warn-fg shrink-0 mt-[2px]" aria-hidden="true" />
+        <div class="flex-1 min-w-0">
+          <h2 id="photo-h" class="text-[14px] font-700">Foto belum lengkap</h2>
+          <p class="text-[13px] text-ink-2 leading-[1.5] mt-1">{{ photoNote }}</p>
+        </div>
+        <CoreButton v-if="noPhoto.length" variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[13px] shrink-0 bg-white" @click="view = 'konten'; onlyNoPhoto = true">Tampilkan</CoreButton>
+      </section>
+
+      <!-- Konten (Indonesian, photos, settings) | English copy -->
+      <div class="flex gap-1 border-b border-sand-line" role="tablist" aria-label="Bagian editor">
+        <button
+          v-for="[k, label] in ([['konten', 'Konten'], ['english', 'English']] as const)"
+          :key="k"
+          type="button"
+          role="tab"
+          :aria-selected="view === k"
+          class="px-4 pt-[10px] pb-[12px] text-[14px] border-b-[2.5px] transition-colors flex items-center gap-1"
+          :class="view === k ? 'border-teal-600 text-ink font-700' : 'border-transparent text-muted font-500 hover:text-ink-2'"
+          @click="view = k"
+        >
+          {{ label }}
+          <span v-if="k === 'english' && enTodo" class="min-w-5 h-5 px-[6px] inline-flex items-center justify-center rounded-full bg-warn-bg text-ink text-[11px] font-700" :aria-label="`${enTodo} teks English perlu dikerjakan`">{{ enTodo }}</span>
+        </button>
+      </div>
+
+      <!-- kept mounted (v-show): unsaved English survives switching tabs -->
+      <AdminGuideEnglish v-show="view === 'english'" :dest="dest as Destination" :places="places" @saved-dest="Object.assign(dest, $event)" @saved-places="onEnglishSaved" />
+
+      <!-- v-show, not v-if: switching tabs must not drop unsaved edits in the place cards -->
+      <div v-show="view === 'konten'" class="flex flex-col gap-6">
       <div class="card p-[18px_20px] flex flex-col gap-3">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Nama destinasi</span><input v-model="dest.name" class="field !py-[9px] !font-600" placeholder="mis. Bali"></label>
@@ -179,7 +245,7 @@ async function onRemovePlace(p: Place) {
           <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Alias untuk cocokkan trip (koma)</span><input v-model="aliasesStr" class="field !py-[9px]" placeholder="bali, ubud, kuta, seminyak"></label>
         </div>
         <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Tips perjalanan (satu per baris)</span><textarea v-model="tipsStr" rows="3" class="field !py-[9px] resize-none" /></label>
-        <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Rute Kelana terkait (muncul sebagai tombol "Buat trip dari rute")</span><CoreSelect :model-value="dest.itineraryTemplateId || ''" :options="templateOptions" @update:model-value="dest.itineraryTemplateId = $event || undefined" /></label>
+        <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Rute Kelana terkait (muncul sebagai tombol "Buat trip dari rute")</span><CoreSelect :model-value="dest.itineraryTemplateId || 'none'" :options="templateOptions" @update:model-value="dest.itineraryTemplateId = $event === 'none' ? undefined : $event" /></label>
         <div class="flex flex-wrap items-center gap-5 pt-1">
           <label class="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!dest.published" @update:model-value="dest.published = $event" /> Tayangkan (publik)</label>
           <label class="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!dest.featured" @update:model-value="dest.featured = $event" /> Unggulan di halaman Kurasi Kelana</label>
@@ -188,8 +254,20 @@ async function onRemovePlace(p: Place) {
       </div>
 
       <!-- places -->
-      <div class="flex items-center justify-between gap-3">
-        <div class="font-display text-[20px] font-600">Tempat <span class="text-muted font-500">({{ places.length }})</span></div>
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="font-display text-[20px] font-600">Tempat <span class="text-muted font-500">({{ places.length }})</span></div>
+          <button
+            v-if="noPhoto.length"
+            type="button"
+            :aria-pressed="onlyNoPhoto"
+            class="min-h-10 rounded-pill px-3 text-[13px] font-600 border transition-colors flex items-center gap-1"
+            :class="onlyNoPhoto ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-ink-2 hover:border-teal-600'"
+            @click="onlyNoPhoto = !onlyNoPhoto"
+          >
+            <i class="i-lucide-image-off text-[14px]" aria-hidden="true" /> Tanpa foto ({{ noPhoto.length }})
+          </button>
+        </div>
         <div class="flex items-center gap-2 flex-wrap justify-end">
           <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="importOpen = true">
             <i class="i-lucide-upload text-[16px]" aria-hidden="true" /> Impor
@@ -211,7 +289,7 @@ async function onRemovePlace(p: Place) {
           @cancel="draft = null"
         />
         <AdminGuidePlace
-          v-for="p in places"
+          v-for="p in listed"
           :key="p.id + ':' + (revs[p.id] || 0)"
           :place="p"
           :busy="busyId === p.id"
@@ -222,6 +300,8 @@ async function onRemovePlace(p: Place) {
       <button v-else type="button" class="border border-dashed border-sand-line3 rounded-card min-h-[120px] flex flex-col items-center justify-center gap-2 text-muted transition-colors hover:border-teal-600 hover:text-teal-700" @click="openAddPlace">
         <i class="i-lucide-plus text-[22px]" aria-hidden="true" /> <span class="text-[13px] font-600">Tambah tempat pertama</span>
       </button>
+
+      </div>
 
       <AdminPlaceImport v-model:open="importOpen" :destination-id="id" :places="places" :published="!!dest.published" @imported="onImported" />
     </template>

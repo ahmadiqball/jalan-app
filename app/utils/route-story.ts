@@ -71,8 +71,9 @@ export function routePerPerson(tp: Trip): number {
 }
 
 /** "5 hari 4 malam" */
-export function routeLength(tp: Trip): string {
+export function routeLength(tp: Trip, locale = 'id'): string {
   const d = tp.days.length
+  if (locale === 'en') return d > 1 ? `${d} days, ${d - 1} ${d - 1 === 1 ? 'night' : 'nights'}` : `${d} day`
   return d > 1 ? `${d} hari ${d - 1} malam` : `${d} hari`
 }
 

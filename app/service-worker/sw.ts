@@ -27,7 +27,8 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 
 const OFFLINE_URL = '/offline.html'
-const PAGE_DENY = [/^\/admin/, /^\/en\/admin/, /^\/api\//, /^\/dev-login/, /^\/_/]
+// /go/ redirects to a shop and counts a click: never cache it, never answer it offline
+const PAGE_DENY = [/^\/admin/, /^\/en\/admin/, /^\/api\//, /^\/dev-login/, /^\/_/, /^\/go\//]
 
 // Pages (HTML navigations)
 registerRoute(

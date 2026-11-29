@@ -1,9 +1,12 @@
 import { defineStore } from 'pinia'
-import type { Activity, Budget, ManualExpense, Member, PackItem, Trip } from '~/types/domain'
+import type { Activity, Budget, ManualExpense, Member, PackItem, Settlement, Trip } from '~/types/domain'
 import { CATEGORIES } from '~/types/domain'
 import { buildDays } from '~/utils/derive'
 import { addDays, shortDate, longDate, rangeLabel } from '~/utils/format'
 import { clientPersist } from '~/utils/persist'
+import { freezeForJoin, pruneJoinReview, resolveJoinReview } from '~/utils/split'
+import { groupRecs, toggleBuy, togglePacked } from '~/utils/packing'
+import type { PackRecItem } from '~/types/content'
 
 /**
  * Domain store. Every trip edit goes through `patchTrip(id, fn)` which
@@ -181,10 +184,49 @@ export const useTripsStore = defineStore(
       })
     }
 
+    /* ---- split bill paybacks ---- */
+    function addSettlement(tripId: string, s: Omit<Settlement, 'id'>): string {
+      const id = 's' + nextId()
+      patchTrip(tripId, (t) => { (t.settlements ||= []).push({ ...s, id }); return t })
+      return id
+    }
+    function deleteSettlement(tripId: string, id: string) {
+      patchTrip(tripId, (t) => { t.settlements = (t.settlements || []).filter((x) => x.id !== id); return t })
+    }
+
     /* ---- packing ---- */
-    function togglePackItem(tripId: string, itemId: string) {
+    /** run `fn` on one packing item, in one write */
+    function patchPackItem(tripId: string, itemId: string, fn: (i: PackItem, t: Trip) => void) {
       patchTrip(tripId, (t) => {
-        t.packing.forEach((g) => g.items.forEach((i) => { if (i.id === itemId) i.done = !i.done }))
+        t.packing.forEach((g) => g.items.forEach((i) => { if (i.id === itemId) fn(i, t) }))
+        return t
+      })
+    }
+    /** `me` ticks their own copy of a personal item; shared items have one tick */
+    function togglePackItem(tripId: string, itemId: string, me = '') {
+      patchPackItem(tripId, itemId, (i, t) => togglePacked(i, me, t.members.map((m) => m.id)))
+    }
+    function toggleBuyItem(tripId: string, itemId: string, me: string) {
+      patchPackItem(tripId, itemId, (i) => toggleBuy(i, me))
+    }
+    function setPackBringer(tripId: string, itemId: string, memberId: string | undefined) {
+      patchPackItem(tripId, itemId, (i) => { i.bringer = memberId })
+    }
+    function removePackItem(tripId: string, itemId: string) {
+      patchTrip(tripId, (t) => {
+        t.packing = t.packing.map((g) => ({ ...g, items: g.items.filter((i) => i.id !== itemId) })).filter((g) => g.items.length)
+        return t
+      })
+    }
+    /** start (or top up) the list from the Kelana catalog; skips names already on it */
+    function addPackFromRecs(tripId: string, recs: PackRecItem[]) {
+      patchTrip(tripId, (t) => {
+        const have = new Set(t.packing.flatMap((g) => g.items.map((i) => i.label.trim().toLowerCase())))
+        for (const g of groupRecs(recs.filter((r) => !have.has(r.label.trim().toLowerCase())), () => 'p' + nextId())) {
+          const into = t.packing.find((x) => x.name === g.name)
+          if (into) into.items.push(...g.items)
+          else t.packing.push(g)
+        }
         return t
       })
     }
@@ -244,6 +286,8 @@ export const useTripsStore = defineStore(
       patchTrip(tripId, (t) => {
         t.members.push({ ...m, id })
         t.people = Math.max(1, t.members.length)
+        // past "everyone" expenses stay with the people already there until someone decides
+        freezeForJoin(t, [id])
         return t
       })
       return id
@@ -252,8 +296,13 @@ export const useTripsStore = defineStore(
       patchTrip(tripId, (t) => {
         t.members = t.members.filter((m) => m.id !== id)
         t.people = Math.max(1, t.members.length)
+        pruneJoinReview(t)
         return t
       })
+    }
+    /** answer "share older expenses with the newcomers?": `include` = expense ids to share */
+    function answerJoinReview(tripId: string, include: string[]) {
+      patchTrip(tripId, (t) => { resolveJoinReview(t, include); return t })
     }
     function setInviteRole(tripId: string, role: Member['role']) {
       patchTrip(tripId, (t) => { t.inviteRole = role; return t })
@@ -346,7 +395,7 @@ export const useTripsStore = defineStore(
       const activeBudget = budgets[0]?.id || id + '-awal'
       const days = src.days.map((d) => ({
         ...d,
-        acts: d.acts.map((a) => ({ ...a, paid: false, actual: undefined })), // costs become plans again
+        acts: d.acts.map((a) => ({ ...a, paid: false, actual: undefined, payers: undefined })), // costs become plans again
       }))
       const packing = src.packing.map((g) => ({ ...g, items: g.items.map((it) => ({ ...it, done: false })) }))
       const trip: Trip = {
@@ -355,10 +404,11 @@ export const useTripsStore = defineStore(
         status: 'draft',
         published: undefined, // route-only fields, not part of a user trip
         story: undefined,
+        // the English overlay is route-only: the trip is copied in the language the visitor read
+        en: undefined,
         dates: '',
         startIso: undefined,
-        splitBillId: undefined,
-        splitMap: undefined,
+        settlements: [],
         inviteRole: undefined,
         outfitSets: [],
         manual: [],
@@ -383,12 +433,6 @@ export const useTripsStore = defineStore(
     function deleteTrip(id: string) {
       trips.value = trips.value.filter((t) => t.id !== id)
     }
-    function setSplitBill(id: string, billId: string) {
-      patchTrip(id, (t) => { t.splitBillId = billId; if (!billId) t.splitMap = {}; return t })
-    }
-    function setSplitMap(id: string, map: Record<string, string>) {
-      patchTrip(id, (t) => { t.splitMap = map; return t })
-    }
 
     /** Replace all trips (used by cloud sync on pull). Strips server meta,
      *  preserves in-store templates (they live in global content, not user trips). */
@@ -405,11 +449,11 @@ export const useTripsStore = defineStore(
       trips, seq, byId, liveTrip, userTrips, templateTrips, patchTrip, nextId,
       setActivityField, addActivity, deleteActivity, setDayTitle, setDayStory, addDay, removeDay,
       setActiveBudget, setAlloc, addCategory, deleteCategory, setCatIcon, addBudgetVersion,
-      addManual, deleteManual, updateManual,
-      togglePackItem, addPackItem,
+      addManual, deleteManual, updateManual, addSettlement, deleteSettlement,
+      togglePackItem, addPackItem, toggleBuyItem, setPackBringer, removePackItem, addPackFromRecs,
       setOutfitSlot, setOutfitScope, addOutfitSet, removeOutfitScope, removeOutfit, setOutfitPerson,
-      addMember, removeMember, setMemberRole, setInviteRole,
-      createTrip, updateTrip, deleteTrip, setSplitBill, setSplitMap, replaceAll,
+      addMember, removeMember, setMemberRole, setInviteRole, answerJoinReview,
+      createTrip, updateTrip, deleteTrip, replaceAll,
       addTemplate, deleteTemplate, loadTemplates, cloneTrip,
     }
   },

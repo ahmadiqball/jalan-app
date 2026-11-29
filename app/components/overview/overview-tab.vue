@@ -30,6 +30,8 @@ const catTitle = (c: { alloc: number, pct: number, allocRp: string }) =>
 /* ---- warnings ---- */
 function warnCopy(w: TripWarning): string {
   if (w.kind === 'packing') return t('app.overview.warnPacking', { n: w.n }, w.n)
+  if (w.kind === 'unsplit') return t('app.expenses.pendingTitle', { n: w.n }, w.n)
+  if (w.kind === 'joinReview') return t('app.overview.warnJoin', { names: w.names.join(', ') })
   if (w.kind === 'overCat') return t('app.overview.warnOverCat', { cat: SHORT_CAT[w.cat] || w.cat, amount: w.amount })
   return w.date
     ? t('app.overview.warnEmptyDayDate', { day: w.day, date: w.date })
@@ -141,7 +143,9 @@ const allPlaces = computed(() =>
         <ul class="flex flex-col gap-2 mt-3">
           <li v-for="(w, i) in warnings" :key="i" class="flex items-start gap-2 text-[14px] text-ink-2">
             <i class="i-lucide-alert-circle text-warn-fg text-[16px] mt-[2px] shrink-0" aria-hidden="true" />
-            <span>{{ warnCopy(w) }}</span>
+            <!-- unsplit expenses: the fix is one tap away -->
+            <NuxtLink v-if="w.kind === 'unsplit' || w.kind === 'joinReview'" :to="`/trip/${trip.id}/expenses`" class="text-ink-2 underline decoration-sand-line3 underline-offset-2 hover:text-teal-700">{{ warnCopy(w) }}</NuxtLink>
+            <span v-else>{{ warnCopy(w) }}</span>
           </li>
         </ul>
       </section>

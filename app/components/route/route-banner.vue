@@ -8,9 +8,10 @@ import type { Trip } from '~/types/domain'
  */
 const props = defineProps<{ route: Trip }>()
 const { rp } = useMoney()
+const { locale } = useI18n()
 const localePath = useLocalePath()
 const to = computed(() => localePath(`/rute/${routeSlug(props.route)}`))
-const blurb = computed(() => props.route.story?.intro || routeLength(props.route))
+const blurb = computed(() => props.route.story?.intro || routeLength(props.route, locale.value))
 </script>
 
 <template>

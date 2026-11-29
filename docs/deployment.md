@@ -51,7 +51,6 @@ present in the running environment (not just at build time).
 | `NUXT_PUBLIC_SUPABASE_URL` | same project URL | used by the browser for Auth only |
 | `NUXT_PUBLIC_SUPABASE_ANON_KEY` | anon key | Auth only; RLS is deny-all so it can't read data directly |
 | `NUXT_PUBLIC_GOOGLE_MAPS_KEY` | Maps Embed + Places key | empty ⇒ maps fall back to free deep links, no autocomplete |
-| `NUXT_PUBLIC_PETE_PETE_URL` | bill-split handoff base | defaults to `https://www.petepete.in` |
 
 **Cloud mode requires all four Supabase vars** (server URL+key *and* public
 URL+anon key). Set only some and auth/data won't line up.

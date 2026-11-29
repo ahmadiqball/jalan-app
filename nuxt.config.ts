@@ -115,10 +115,6 @@ export default defineNuxtConfig({
     midtransServerKey: '', // NUXT_MIDTRANS_SERVER_KEY (secret, never client)
     midtransProduction: false, // NUXT_MIDTRANS_PRODUCTION — true for live payments
     public: {
-      // pete-pete handoff base URL. Empty => the "Bagi rata di PetePete" action
-      // is hidden. Override with NUXT_PUBLIC_PETE_PETE_URL.
-      // canonical host — the apex 308-redirects to www
-      petePeteUrl: 'https://www.petepete.in',
       // client auth. Required, in dev too.
       supabaseUrl: '', // NUXT_PUBLIC_SUPABASE_URL
       supabaseAnonKey: '', // NUXT_PUBLIC_SUPABASE_ANON_KEY
