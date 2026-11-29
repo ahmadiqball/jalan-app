@@ -7,7 +7,7 @@ import fs from 'fs'
 import path from 'path'
 import os from 'os'
 
-export const BASE = 'http://localhost:3000'
+export const BASE = process.env.BASE_URL || 'http://localhost:3000'
 export const OUT = process.env.E2E_OUT || 'scratch/e2e'
 const ref = new URL(process.env.NUXT_PUBLIC_SUPABASE_URL).hostname.split('.')[0]
 
