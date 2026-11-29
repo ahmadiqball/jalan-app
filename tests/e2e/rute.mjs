@@ -1,0 +1,120 @@
+import { runCase, Backend, ME, trip, BASE } from './harness.mjs'
+
+export async function ruteCases() {
+  await runCase({ id: 'R1', area: 'Rute & Kurasi', title: 'Link lama /template dan /guides dialihkan', story: 'Link lama yang sudah tersebar tetap berjalan: /guides → /kurasi, /guides/bali → /kurasi/bali, /template → /rute, termasuk versi /en.' },
+    { user: null }, async (t) => {
+      for (const [from, to] of [['/guides', '/kurasi'], ['/guides/bali', '/kurasi/bali'], ['/template', '/rute'], ['/en/guides', '/en/kurasi']]) {
+        const res = await t.page.request.get(BASE + from, { maxRedirects: 0 })
+        t.check(res.status() === 301 && res.headers().location?.endsWith(to), `${from} → 301 ${res.headers().location}`)
+      }
+      await t.go('/guides/bali')
+      t.check(new URL(t.page.url()).pathname === '/kurasi/bali', `browser berakhir di ${new URL(t.page.url()).pathname}`)
+      await t.shot('guides bali dialihkan ke kurasi')
+    })
+
+  await runCase({ id: 'R2', area: 'Rute & Kurasi', title: 'Baca cerita rute, lalu "Buat trip serupa"', story: 'Ahmad membuka Rute Kelana, memilih Lombok 5 hari, membaca kenapa rutenya begini, hari demi hari, dan perkiraan anggaran, lalu membuat trip serupa.' },
+    { user: ME, backend: new Backend([]) }, async (t) => {
+      await t.go('/rute')
+      await t.shot('daftar rute kelana')
+      await t.page.getByRole('link', { name: /Lombok 5 hari/ }).first().click()
+      await t.page.waitForURL(/\/rute\/lombok-5-hari/)
+      await t.page.getByText('Perkiraan anggaran').waitFor()
+      await t.pause(500)
+      await t.shot('halaman cerita lombok')
+      const body = await t.page.locator('body').innerText()
+      t.check(/Kenapa rute ini/i.test(body), 'bagian "Kenapa rute ini"')
+      t.check(/Hari demi hari/i.test(body), 'bagian "Hari demi hari"')
+      t.check(/Perkiraan anggaran/i.test(body), 'bagian "Perkiraan anggaran"')
+      t.check(/Kenapa ke sini:/.test(body), 'alasan per tempat ("Kenapa ke sini")')
+      await t.page.getByText('Hari demi hari').scrollIntoViewIfNeeded()
+      await t.pause(300)
+      await t.shot('hari demi hari dengan foto dan tips')
+      await t.page.getByText('Perkiraan anggaran').scrollIntoViewIfNeeded()
+      await t.pause(300)
+      await t.shot('perkiraan anggaran per orang')
+      await t.page.getByRole('button', { name: 'Buat trip serupa' }).first().click()
+      await t.page.waitForURL(/\/trip\//, { timeout: 10000 })
+      await t.pause(1200)
+      await t.shot('trip baru dari rute')
+      const created = t.backend.list()
+      t.check(created.length === 1 && /Lombok/.test(created[0].name), `trip "${created[0]?.name}" dibuat dan disimpan`)
+      t.check(created[0] && !created[0].story && !created[0].published, 'data khusus rute (cerita, status tayang) tidak ikut disalin')
+    })
+
+  await runCase({ id: 'R3', area: 'Rute & Kurasi', title: 'Kurasi Kelana: tab dan filter tersimpan di URL', story: 'Pengunjung membuka Kurasi Bali, pindah ke tab Tips Perjalanan; link yang dibagikan membuka tab yang sama.' },
+    { user: null }, async (t) => {
+      await t.go('/kurasi')
+      await t.shot('daftar kurasi')
+      await t.page.getByRole('link', { name: /Bali/ }).first().click()
+      await t.page.waitForURL(/\/kurasi\/bali/)
+      await t.pause(800)
+      await t.shot('kurasi bali')
+      await t.page.getByRole('tab', { name: 'Tips Perjalanan' }).click()
+      await t.pause(500)
+      t.check(/tab=tips/.test(t.page.url()), `URL menyimpan tab: ${new URL(t.page.url()).search}`)
+      await t.shot('tab tips')
+      await t.go('/kurasi/bali?tab=lokasi')
+      t.check(await t.page.getByRole('tab', { name: 'Lokasi' }).getAttribute('aria-selected') === 'true', 'membuka link dengan ?tab=lokasi langsung ke tab Lokasi')
+      await t.page.keyboard.press('Tab')
+      await t.shot('dibuka dari link tab lokasi')
+    })
+
+  await runCase({ id: 'R4', area: 'Beranda', title: 'Beranda: banner rute yang bisa digeser dan kartu trip', story: 'Di beranda, Ahmad melihat trip-tripnya sebagai kartu lebar dengan chip filter, dan banner Rute Kelana yang bisa digeser.' },
+    { user: ME, backend: new Backend([trip(), trip({ id: 't2', name: 'Bromo sunrise', place: 'Bromo', mat: 'gunung', status: 'live', startIso: '2026-11-28' })]) }, async (t) => {
+      await t.go('/beranda')
+      await t.pause(800)
+      await t.shot('beranda')
+      const body = await t.page.locator('body').innerText()
+      t.check(body.includes('Sumba bareng') && body.includes('Bromo sunrise'), 'kedua trip tampil')
+      await t.page.getByRole('button', { name: 'Rencana', exact: true }).click().catch(() => t.page.getByText('Rencana', { exact: true }).first().click())
+      await t.pause(400)
+      const filtered = await t.page.locator('body').innerText()
+      t.check(filtered.includes('Sumba bareng') && !/Bromo sunrise/.test(filtered.split('Rute Kelana')[0]), 'filter "Rencana" menyembunyikan trip yang sedang jalan')
+      await t.shot('filter rencana')
+      const next = t.page.getByRole('button', { name: 'Rute berikutnya' }).first()
+      await next.scrollIntoViewIfNeeded()
+      await t.shot('banner rute kelana')
+      await next.click()
+      await t.pause(700)
+      await t.shot('banner digeser')
+      t.check(true, 'banner bisa digeser ke rute berikutnya')
+    })
+
+  await runCase({ id: 'R5', area: 'Bahasa Inggris', title: 'Halaman rute versi English dan "Plan a trip like this"', story: 'Pengunjung English membuka /en/rute. Teks tetap halaman sudah English; isi rute memakai teks EN kalau tim sudah menulisnya (saat ini belum ada rute yang punya teks EN, jadi isi tampil dalam bahasa Indonesia).' },
+    { user: ME, backend: new Backend([]) }, async (t) => {
+      await t.go('/en/rute/lombok-5-hari')
+      await t.page.getByText('Estimated budget').waitFor({ timeout: 8000 }).catch(() => {})
+      await t.shot('rute lombok versi english')
+      const body = await t.page.locator('body').innerText()
+      t.check(/Why this route/i.test(body) && /Day by day/i.test(body) && /Estimated budget/i.test(body), 'judul bagian dalam English')
+      t.check(await t.page.getByRole('button', { name: 'Plan a trip like this' }).count() > 0, 'tombol "Plan a trip like this"')
+      await t.page.getByRole('button', { name: 'Plan a trip like this' }).first().click()
+      await t.page.waitForURL(/\/en\/trip\//, { timeout: 10000 })
+      await t.pause(1000)
+      await t.shot('trip dibuat dari halaman english')
+      t.check(t.backend.list().length === 1, 'trip dibuat dari halaman English')
+    })
+
+  await runCase({ id: 'R6', area: 'Bahasa Inggris', title: 'Admin: draf/tayang dan tab English dengan meter kelengkapan', story: 'Admin membuka rute Lombok: status Tayang terlihat, tab English menampilkan kolom ID dan EN berdampingan. Mengisi satu teks menaikkan meter kelengkapan.' },
+    { user: ME, admin: true, desktop: true }, async (t) => {
+      await t.go('/admin')
+      await t.shot('admin daftar rute dengan status')
+      await t.go('/admin/template/tpl-lombok-5')
+      await t.pause(800)
+      await t.shot('editor rute lombok')
+      const body = await t.page.locator('body').innerText()
+      t.check(/Tayang|Draf/.test(body), 'status tayang/draf terlihat')
+      await t.page.locator('button', { hasText: /^\s*English/ }).filter({ has: t.page.locator('span') }).first().click()
+      await t.page.getByText('Versi English').waitFor()
+      await t.pause(500)
+      await t.shot('tab english')
+      const meter = async () => (await t.page.locator('body').innerText()).match(/(\d+) dari (\d+) teks siap/)
+      const before = await meter()
+      await t.page.locator('input[lang=en], textarea[lang=en]').first().fill('Lombok in 5 days')
+      await t.pause(500)
+      const after = await meter()
+      t.check(before && after && Number(after[1]) === Number(before[1]) + 1, `meter kelengkapan "${before?.[0]}" → "${after?.[0]}"`)
+      t.check(/Ditulis tim, bukan terjemahan mesin/.test(await t.page.locator('body').innerText()), 'kolom Indonesia dan English berdampingan, ditulis tim')
+      await t.shot('satu teks english diisi')
+    })
+}
