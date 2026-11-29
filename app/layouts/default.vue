@@ -1,6 +1,8 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-paper">
+  <!-- 100dvh: tracks the visible area as the mobile URL bar shows/hides (100vh overflows it) -->
+  <div class="min-h-[100dvh] flex flex-col bg-paper">
     <LayoutTopBar />
+    <CorePwaStatus />
     <div class="flex-1 flex flex-col">
       <slot />
     </div>

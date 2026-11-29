@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import type { Trip } from '~/types/domain'
 import { rp, shortRp } from '~/utils/format'
-import { catSlug, tone } from '~/utils/categories'
+import { catSlug } from '~/utils/categories'
 
 const props = withDefaults(defineProps<{ trip: Trip; template?: boolean }>(), { template: false })
 const trips = useTripsStore()
 const ui = useUiStore()
 const route = useRoute()
 const { flash } = useToast()
+const { t } = useI18n()
 const { budget, categories, donut, loose } = useDerived(() => props.trip)
 
 // deep-link: /trip/:id/budget?cat=<name> opens + scrolls to that category
@@ -16,38 +17,32 @@ onMounted(() => {
   if (!cat) return
   ui.openCat = cat
   nextTick(() => {
-    document.getElementById(catSlug(cat))?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(catSlug(cat))?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
   })
 })
 
 const locked = computed(() => budget.value.locked)
-const activeName = computed({
-  get: () => budget.value.activeB.name,
-  set: (v: string) =>
-    trips.patchTrip(props.trip.id, (t) => {
-      const b = t.budgets.find((x) => x.id === t.activeBudget) || t.budgets[0]
-      if (b) b.name = v
-      return t
-    }),
-})
 
-const newCatName = ref('')
-const newCatAmount = ref(0)
-const newCatIcon = ref('i-lucide-ellipsis')
-const newCatTone = computed(() => tone(newCatName.value || 'Lain'))
-function addCategory() {
-  const name = newCatName.value.trim()
-  if (!name) return
-  trips.addCategory(props.trip.id, name, newCatAmount.value, newCatIcon.value)
-  newCatName.value = ''
-  newCatAmount.value = 0
-  newCatIcon.value = 'i-lucide-ellipsis'
+/* ---- version name: a blank name is not saved; the field falls back to the stored one ---- */
+const activeName = computed(() => budget.value.activeB.name)
+function renameVersion(e: Event) {
+  const el = e.target as HTMLInputElement
+  const v = el.value.trim()
+  if (!v) { el.value = activeName.value; return }
+  trips.patchTrip(props.trip.id, (tr) => {
+    const b = tr.budgets.find((x) => x.id === tr.activeBudget) || tr.budgets[0]
+    if (b) b.name = v
+    return tr
+  })
 }
+
+/* ---- versions ---- */
 const { canAddBudgetVersion, promptUpgrade } = useSubscription()
 function newVersion() {
-  if (!canAddBudgetVersion(props.trip)) return promptUpgrade('Versi anggaran tambahan ada di Kelana Plus')
+  if (!canAddBudgetVersion(props.trip)) return promptUpgrade(t('app.budget.upgrade'))
   trips.addBudgetVersion(props.trip.id)
-  flash('Versi anggaran baru dibuat')
+  flash(t('app.budget.versionCreated'))
 }
 function versionTotal(b: Trip['budgets'][number]) {
   return Object.values(b.alloc).reduce((n, v) => n + v, 0)
@@ -55,121 +50,175 @@ function versionTotal(b: Trip['budgets'][number]) {
 const versionOptions = computed(() =>
   props.trip.budgets.map((b) => ({ value: b.id, label: `${b.name} · ${shortRp(versionTotal(b))}` })),
 )
+
+/* ---- new category ---- */
+const newCatName = ref('')
+const newCatAmount = ref(0)
+const newCatIcon = ref('i-lucide-ellipsis')
+const newCatError = ref('')
+const newCatInput = ref<HTMLInputElement | null>(null)
+watch(newCatName, () => { newCatError.value = '' })
+function addCategory() {
+  const name = newCatName.value.trim()
+  const res = trips.addCategory(props.trip.id, name, newCatAmount.value, newCatIcon.value)
+  if (res !== 'ok') {
+    newCatError.value = res === 'empty' ? t('app.budget.errEmpty') : t('app.budget.errExists', { cat: name })
+    newCatInput.value?.focus()
+    return
+  }
+  flash(t('app.budget.catAdded', { cat: name }))
+  newCatName.value = ''
+  newCatAmount.value = 0
+  newCatIcon.value = 'i-lucide-ellipsis'
+}
+
+// the legend lists only categories that have spending, like the donut
+const legend = computed(() => categories.value.filter((c) => c.spent > 0))
 </script>
 
 <template>
   <div class="flex flex-col gap-5">
     <!-- version bar -->
     <div v-if="!template" class="flex items-center gap-3 flex-wrap">
-      <span class="eyebrow shrink-0">Versi rencana</span>
-      <!-- mobile: dropdown + compact add -->
+      <span id="budget-versions" class="text-[14px] text-ink-2 shrink-0">{{ $t('app.budget.versions') }}</span>
+      <!-- mobile: dropdown + compact add (just the name while locked) -->
       <div class="flex sm:hidden items-center gap-2 w-full">
         <div class="flex-1 min-w-0">
-          <CoreSelect :model-value="trip.activeBudget" :options="versionOptions" @update:model-value="trips.setActiveBudget(trip.id, $event)" />
+          <div v-if="locked" class="field money !bg-paper text-ink-2">{{ versionOptions.find((o) => o.value === trip.activeBudget)?.label }}</div>
+          <CoreSelect v-else :model-value="trip.activeBudget" :options="versionOptions" @update:model-value="trips.setActiveBudget(trip.id, $event)" />
         </div>
-        <CoreButton v-if="!locked" variant="ghost" class="!px-[12px] !py-[10px] !text-[13px] shrink-0" @click="newVersion"><i class="i-lucide-plus text-[15px]" /></CoreButton>
+        <CoreButton v-if="!locked" variant="ghost" class="!w-11 !h-11 !p-0 shrink-0" :aria-label="$t('app.budget.newVersionAria')" @click="newVersion">
+          <i class="i-lucide-plus text-[16px]" aria-hidden="true" />
+        </CoreButton>
       </div>
-      <!-- desktop: pill buttons -->
-      <div class="hidden sm:flex items-center gap-3 flex-wrap">
+      <!-- desktop: one button per version -->
+      <div class="hidden sm:flex items-center gap-2 flex-wrap" role="group" aria-labelledby="budget-versions">
         <button
           v-for="b in trip.budgets"
           :key="b.id"
-          class="rounded-field px-[14px] py-[9px] text-left transition-colors"
-          :class="b.id === trip.activeBudget ? 'bg-teal-600 text-white' : 'bg-white border border-sand-line hover:bg-sand-100'"
+          type="button"
+          class="rounded-field min-h-11 px-4 py-2 text-left transition-colors"
+          :class="[
+            b.id === trip.activeBudget ? 'bg-teal-600 text-white' : 'bg-white border border-sand-line',
+            b.id !== trip.activeBudget && !locked ? 'hover:bg-sand-100' : '',
+            locked && b.id !== trip.activeBudget ? 'opacity-55 cursor-not-allowed' : '',
+          ]"
+          :aria-pressed="b.id === trip.activeBudget"
+          :disabled="locked && b.id !== trip.activeBudget"
           @click="trips.setActiveBudget(trip.id, b.id)"
         >
-          <div class="flex items-center gap-3">
-            <span class="text-[13.5px] font-700">{{ b.name }}</span>
+          <span class="flex items-center gap-3">
+            <span class="text-[14px] font-600">{{ b.name }}</span>
             <span class="money text-[12px]" :class="b.id === trip.activeBudget ? 'text-teal-100' : 'text-muted'">{{ shortRp(versionTotal(b)) }}</span>
-          </div>
+          </span>
         </button>
-        <CoreButton v-if="!locked" variant="ghost" class="!px-[14px] !py-[9px] !text-[13px]" @click="newVersion">+ Versi baru</CoreButton>
+        <CoreButton v-if="!locked" variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="newVersion">
+          <i class="i-lucide-plus text-[16px]" aria-hidden="true" /> {{ $t('app.budget.newVersion') }}
+        </CoreButton>
       </div>
     </div>
 
     <!-- locked notice -->
-    <div v-if="locked" class="bg-sand-100 rounded-[16px] p-[14px_16px] text-[13.5px] text-ink-2 flex items-start gap-2">
-      <i class="i-lucide-lock text-warn-fg2 text-[16px] mt-[1px] shrink-0" />
-      <span>Trip sedang jalan, jadi anggaran dikunci. Angka rencana tidak bisa diubah supaya laporan tetap sesuai kondisi berangkat.</span>
+    <div v-if="locked" class="bg-sand-100 rounded-card px-4 py-3 text-[14px] text-ink-2 flex items-start gap-2" role="note">
+      <i class="i-lucide-lock text-warn-fg2 text-[16px] mt-[2px] shrink-0" aria-hidden="true" />
+      <span>{{ $t('app.budget.locked') }}</span>
     </div>
 
     <!-- summary -->
-    <div v-if="template" class="card p-[18px_22px] flex items-center justify-between gap-4 flex-wrap">
+    <div v-if="template" class="card p-5 flex items-center justify-between gap-4 flex-wrap">
       <div class="flex items-center gap-3">
         <input
-          v-model="activeName"
-          class="font-display text-[19px] font-600 bg-white border border-sand-line2 rounded-[10px] px-[10px] py-[6px] outline-none focus:border-teal-600"
+          :value="activeName"
+          :aria-label="$t('app.budget.versionName')"
+          class="font-display text-[20px] font-600 bg-white border border-sand-line2 rounded-[8px] px-3 py-1 outline-none focus:border-teal-600"
+          @change="renameVersion"
         >
-        <span class="rounded-pill px-[10px] py-[4px] text-[11px] font-700 bg-teal-100 text-teal-700">Anggaran template</span>
+        <span class="rounded-pill px-[10px] py-1 text-[12px] font-600 bg-teal-100 text-teal-700">{{ $t('app.budget.routeBudget') }}</span>
       </div>
-      <div class="money text-[22px] font-600">{{ rp(budget.allocTotal) }} <span class="text-muted text-[13px] font-500">total rencana</span></div>
+      <div class="money text-[22px] font-600">{{ rp(budget.allocTotal) }} <span class="text-muted text-[13px] font-400">{{ $t('app.budget.totalPlan') }}</span></div>
     </div>
-    <div v-else class="card p-[18px_20px] sm:p-[20px_22px] flex items-center gap-5 sm:gap-6 flex-wrap">
+    <div v-else class="card p-5 flex items-center gap-[14px] min-[360px]:gap-5 sm:gap-6 flex-wrap">
       <div
-        class="w-[92px] h-[92px] sm:w-[110px] sm:h-[110px] rounded-full shrink-0 flex items-center justify-center"
+        class="w-[76px] h-[76px] min-[360px]:w-[92px] min-[360px]:h-[92px] sm:w-[112px] sm:h-[112px] rounded-full shrink-0 flex items-center justify-center"
         :style="{ background: `conic-gradient(${donut})` }"
+        aria-hidden="true"
       >
-        <div class="w-[64px] h-[64px] sm:w-[74px] sm:h-[74px] rounded-full bg-white flex flex-col items-center justify-center">
+        <div class="w-[56px] h-[56px] min-[360px]:w-[64px] min-[360px]:h-[64px] sm:w-[76px] sm:h-[76px] rounded-full bg-white flex flex-col items-center justify-center">
           <span class="money text-[16px] sm:text-[18px] font-600">{{ shortRp(budget.spent) }}</span>
-          <span class="text-[10.5px] text-muted">terpakai</span>
+          <span class="text-[11px] text-muted">{{ $t('app.budget.spentShort') }}</span>
         </div>
       </div>
       <div class="flex-1 min-w-0 sm:min-w-[260px]">
         <div class="flex items-center gap-2 flex-wrap">
           <input
             v-if="!locked"
-            v-model="activeName"
-            class="font-display text-[18px] sm:text-[19px] font-600 bg-white border border-sand-line2 rounded-[10px] px-[10px] py-[6px] outline-none focus:border-teal-600 min-w-0 max-w-[160px]"
+            :value="activeName"
+            :aria-label="$t('app.budget.versionName')"
+            class="font-display text-[18px] sm:text-[20px] font-600 bg-white border border-sand-line2 rounded-[8px] px-3 py-1 outline-none focus:border-teal-600 min-w-0 w-full max-w-[240px]"
+            @change="renameVersion"
           >
-          <span v-else class="font-display text-[18px] sm:text-[19px] font-600">{{ activeName }}</span>
-          <span class="rounded-pill px-[10px] py-[4px] text-[11px] font-700 shrink-0" :class="locked ? 'bg-sand-100 text-warn-fg2' : 'bg-teal-100 text-teal-700'">
-            {{ locked ? 'Terkunci' : 'Bisa diubah' }}
-          </span>
+          <template v-else>
+            <span class="font-display text-[18px] sm:text-[20px] font-600">{{ activeName }}</span>
+            <span class="rounded-pill px-[10px] py-1 text-[12px] font-600 shrink-0 bg-sand-100 text-warn-fg2">{{ $t('app.budget.lockedPill') }}</span>
+          </template>
         </div>
-        <div class="mt-2 font-600 flex items-baseline flex-wrap gap-x-[6px]">
-          <span class="money text-[21px] sm:text-[24px]">{{ rp(budget.spent) }}</span>
-          <span class="money text-muted text-[14px] sm:text-[16px]">/ {{ rp(budget.allocTotal) }}</span>
+        <div class="mt-2 font-600 flex items-baseline flex-wrap gap-x-2">
+          <span class="money text-[22px] sm:text-[24px]">{{ rp(budget.spent) }}</span>
+          <span class="money text-muted text-[14px] sm:text-[16px] font-400">/ {{ rp(budget.allocTotal) }}</span>
         </div>
-        <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
-          <span v-for="c in categories" :key="c.name" class="inline-flex items-center gap-[6px] text-[12px] text-ink-2">
-            <span class="w-[9px] h-[9px] rounded-full" :style="{ background: c.segColor }" />
+        <ul v-if="legend.length" class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
+          <li v-for="c in legend" :key="c.name" class="inline-flex items-center gap-2 text-[12px] text-ink-2">
+            <span class="w-2 h-2 rounded-full" :style="{ background: c.segColor }" aria-hidden="true" />
             {{ c.label }} <span class="text-muted money">{{ c.sharePct }}%</span>
-          </span>
-        </div>
+          </li>
+        </ul>
       </div>
     </div>
 
     <!-- category table -->
-    <div class="card p-[16px_22px]">
-      <div>
-      <div class="hidden sm:flex items-center gap-3 pb-2 border-b border-sand-line">
-        <span class="eyebrow flex-1">Kategori</span>
-        <span v-if="!template" class="eyebrow w-[120px] text-right">Terpakai</span>
-        <span class="eyebrow w-[130px] text-right">Alokasi</span>
-        <span v-if="!template" class="eyebrow w-[96px]">Progres</span>
-        <span class="w-[30px]" />
+    <div class="card px-5 py-4">
+      <div class="hidden sm:flex items-center gap-3 pb-2 border-b border-sand-line text-[13px] text-muted">
+        <!-- dot + icon column -->
+        <span class="w-14 shrink-0" aria-hidden="true" />
+        <span class="flex-1">{{ $t('app.budget.cat') }}</span>
+        <span v-if="!template" class="w-[120px] text-right">{{ $t('app.budget.spent') }}</span>
+        <span class="w-[132px] text-right">{{ $t('app.budget.alloc') }}</span>
+        <span v-if="!template" class="w-[96px]">{{ $t('app.budget.progress') }}</span>
+        <span class="w-9" aria-hidden="true" />
       </div>
       <BudgetCategoryRow v-for="c in categories" :key="c.name" :row="c" :trip-id="trip.id" :locked="locked" :template="template" />
 
-      <div v-if="!locked" class="flex flex-wrap items-center gap-3 mt-3 bg-paper rounded-field p-[10px_12px]">
-        <BudgetIconPicker :icon="newCatIcon" :bg="newCatTone[0]" :fg="newCatTone[1]" @select="newCatIcon = $event" />
-        <input v-model="newCatName" placeholder="Kategori sendiri, mis. Oleh-oleh" class="flex-1 min-w-[140px] bg-transparent outline-none text-[14px]" @keydown.enter="addCategory">
-        <CoreMoneyInput
-          :model-value="newCatAmount"
-          input-class="w-[110px] text-right money text-[14px] bg-white border border-sand-line2 rounded-[10px] px-[10px] py-[7px] outline-none focus:border-teal-600"
-          @update:model-value="newCatAmount = $event"
-          @keydown.enter="addCategory"
-        />
-        <CoreButton variant="teal" class="!px-[16px] !py-[8px] !text-[13px]" @click="addCategory">Tambah</CoreButton>
-      </div>
+      <div v-if="!locked" class="mt-3">
+        <div class="flex flex-wrap items-center gap-3 bg-paper rounded-field px-3 py-2">
+          <BudgetIconPicker :icon="newCatIcon" :label="$t('app.budget.newIcon')" @select="newCatIcon = $event" />
+          <input
+            ref="newCatInput"
+            v-model="newCatName"
+            :placeholder="$t('app.budget.newCatPh')"
+            :aria-label="$t('app.budget.newCatName')"
+            :aria-invalid="!!newCatError || undefined"
+            :aria-describedby="newCatError ? 'new-cat-error' : undefined"
+            class="flex-1 min-w-[140px] min-h-11 bg-transparent outline-none text-[14px]"
+            @keydown.enter="addCategory"
+          >
+          <CoreMoneyInput
+            :model-value="newCatAmount"
+            :aria-label="$t('app.budget.newCatAlloc')"
+            input-class="w-[120px] text-right money text-[14px] bg-white border border-sand-line2 rounded-[8px] px-3 py-2 outline-none focus:border-teal-600"
+            @update:model-value="newCatAmount = $event"
+            @keydown.enter="addCategory"
+          />
+          <CoreButton variant="teal" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="addCategory">{{ $t('app.budget.add') }}</CoreButton>
+        </div>
+        <p v-if="newCatError" id="new-cat-error" class="text-[13px] text-warn-fg mt-2" role="alert">{{ newCatError }}</p>
       </div>
     </div>
 
     <!-- loose lines warning -->
-    <div v-if="!template && loose.length" class="bg-sand-100 rounded-[16px] p-[12px_16px] text-[12.5px] text-warn-fg2">
-      Ada pengeluaran di kategori {{ loose.join(', ') }} yang tidak ada di versi ini. Tambahkan lagi kategorinya atau pindahkan barisnya di Pengeluaran.
+    <div v-if="!template && loose.length" class="bg-sand-100 rounded-card px-4 py-3 text-[14px] text-warn-fg2" role="note">
+      {{ $t('app.budget.loose', { cats: loose.join(', ') }) }}
     </div>
 
-    <BudgetCompareMatrix v-if="!template" :trip="trip" />
+    <BudgetCompareMatrix v-if="!template && trip.budgets.length > 1" :trip="trip" />
   </div>
 </template>

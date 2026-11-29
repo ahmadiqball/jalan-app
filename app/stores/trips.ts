@@ -1,9 +1,12 @@
 import { defineStore } from 'pinia'
-import type { Activity, Budget, ManualExpense, Member, PackItem, Trip } from '~/types/domain'
+import type { Activity, Budget, ManualExpense, Member, PackItem, Settlement, Trip } from '~/types/domain'
 import { CATEGORIES } from '~/types/domain'
 import { buildDays } from '~/utils/derive'
-import { addDays, shortDate, longDate } from '~/utils/format'
+import { addDays, shortDate, longDate, rangeLabel } from '~/utils/format'
 import { clientPersist } from '~/utils/persist'
+import { freezeForJoin, pruneJoinReview, resolveJoinReview } from '~/utils/split'
+import { groupRecs, toggleBuy, togglePacked } from '~/utils/packing'
+import type { PackRecItem } from '~/types/content'
 
 /**
  * Domain store. Every trip edit goes through `patchTrip(id, fn)` which
@@ -58,22 +61,43 @@ export const useTripsStore = defineStore(
     function setDayTitle(tripId: string, dayIdx: number, title: string) {
       patchTrip(tripId, (t) => { const d = t.days[dayIdx]; if (d) d.title = title; return t })
     }
+    /** Rute Kelana: the day's story paragraph */
+    function setDayStory(tripId: string, dayIdx: number, story: string) {
+      patchTrip(tripId, (t) => { const d = t.days[dayIdx]; if (d) d.story = story; return t })
+    }
+    /** Re-derive every day's date label from the start date (or "Hari N"
+     *  without one) and the trip's date range, so they match the day count. */
+    function relabelDays(t: Trip) {
+      t.days.forEach((d, i) => {
+        if (t.startIso) {
+          const iso = addDays(t.startIso, i)
+          d.date = shortDate(iso)
+          d.long = longDate(iso)
+        } else if (!d.date || /^Hari \d+$/.test(d.date)) {
+          d.date = 'Hari ' + (i + 1)
+          d.long = 'Hari ' + (i + 1)
+        }
+      })
+      if (t.startIso) t.dates = rangeLabel(t.startIso, t.days.length)
+    }
+    /** Append a blank day after the last one; returns its index. */
+    function addDay(tripId: string): number {
+      let idx = 0
+      patchTrip(tripId, (t) => {
+        t.days.push({ date: '', long: '', title: '', outfit: '', acts: [] })
+        relabelDays(t)
+        idx = t.days.length - 1
+        return t
+      })
+      return idx
+    }
     /** Remove a day (and its activities), keeping at least one. Re-derives the
      *  remaining days' date labels so they stay in order. */
     function removeDay(tripId: string, dayIdx: number) {
       patchTrip(tripId, (t) => {
         if (t.days.length <= 1) return t
         t.days.splice(dayIdx, 1)
-        t.days.forEach((d, i) => {
-          if (t.startIso) {
-            const iso = addDays(t.startIso, i)
-            d.date = shortDate(iso)
-            d.long = longDate(iso)
-          } else if (!d.date || /^Hari \d+$/.test(d.date)) {
-            d.date = 'Hari ' + (i + 1)
-            d.long = 'Hari ' + (i + 1)
-          }
-        })
+        relabelDays(t)
         return t
       })
     }
@@ -86,8 +110,9 @@ export const useTripsStore = defineStore(
     function ensureCats(b: Budget) {
       if (Object.keys(b.alloc).length === 0) for (const c of CATEGORIES) b.alloc[c] = 0
     }
+    /** Switch the active budget version; a live trip keeps the one it left with. */
     function setActiveBudget(tripId: string, budgetId: string) {
-      patchTrip(tripId, (t) => { t.activeBudget = budgetId; return t })
+      patchTrip(tripId, (t) => { if (t.status !== 'live') t.activeBudget = budgetId; return t })
     }
     function setAlloc(tripId: string, cat: string, amount: number) {
       patchTrip(tripId, (t) => {
@@ -96,13 +121,23 @@ export const useTripsStore = defineStore(
         return t
       })
     }
-    function addCategory(tripId: string, name: string, amount: number, icon?: string) {
+    /** Add a category to the active version. Refuses an empty name or one the
+     *  version already has (case-insensitive), so an existing allocation is never
+     *  overwritten by accident. */
+    function addCategory(tripId: string, name: string, amount: number, icon?: string): 'ok' | 'empty' | 'exists' {
+      const clean = name.trim()
+      if (!clean) return 'empty'
+      const trip = trips.value.find((x) => x.id === tripId)
+      const cur = trip && (trip.budgets.find((x) => x.id === trip.activeBudget) || trip.budgets[0])
+      const taken = Object.keys(cur?.alloc || {}).length ? Object.keys(cur!.alloc) : [...CATEGORIES]
+      if (taken.some((c) => c.toLowerCase() === clean.toLowerCase())) return 'exists'
       patchTrip(tripId, (t) => {
         const b = t.budgets.find((x) => x.id === t.activeBudget) || t.budgets[0]
-        if (b) { ensureCats(b); b.alloc[name] = amount }
-        if (icon) { (t.catIcons ||= {})[name] = icon }
+        if (b) { ensureCats(b); b.alloc[clean] = amount }
+        if (icon) { (t.catIcons ||= {})[clean] = icon }
         return t
       })
+      return 'ok'
     }
     function setCatIcon(tripId: string, name: string, icon: string) {
       patchTrip(tripId, (t) => { (t.catIcons ||= {})[name] = icon; return t })
@@ -111,7 +146,8 @@ export const useTripsStore = defineStore(
       patchTrip(tripId, (t) => {
         const b = t.budgets.find((x) => x.id === t.activeBudget) || t.budgets[0]
         if (b) delete b.alloc[name]
-        if (t.catIcons) delete t.catIcons[name]
+        // the icon is shared by every version, so it goes only with the last one using it
+        if (t.catIcons && !t.budgets.some((x) => name in (x.alloc || {}))) delete t.catIcons[name]
         return t
       })
     }
@@ -119,7 +155,12 @@ export const useTripsStore = defineStore(
       const id = 'b' + nextId()
       patchTrip(tripId, (t) => {
         const cur = t.budgets.find((x) => x.id === t.activeBudget) || t.budgets[0]
-        t.budgets.push({ id, name: (cur?.name || 'Versi') + ' (salinan)', note: cur?.note || '', alloc: { ...(cur?.alloc || {}) } })
+        // "Rencana awal (salinan)", then "(salinan 2)"…, never "(salinan) (salinan)"
+        const base = (cur?.name || 'Versi').replace(/ \(salinan(?: \d+)?\)$/, '')
+        const names = new Set(t.budgets.map((x) => x.name))
+        let name = base + ' (salinan)'
+        for (let n = 2; names.has(name); n++) name = base + ' (salinan ' + n + ')'
+        t.budgets.push({ id, name, note: cur?.note || '', alloc: { ...(cur?.alloc || {}) } })
         t.activeBudget = id
         return t
       })
@@ -143,10 +184,49 @@ export const useTripsStore = defineStore(
       })
     }
 
+    /* ---- split bill paybacks ---- */
+    function addSettlement(tripId: string, s: Omit<Settlement, 'id'>): string {
+      const id = 's' + nextId()
+      patchTrip(tripId, (t) => { (t.settlements ||= []).push({ ...s, id }); return t })
+      return id
+    }
+    function deleteSettlement(tripId: string, id: string) {
+      patchTrip(tripId, (t) => { t.settlements = (t.settlements || []).filter((x) => x.id !== id); return t })
+    }
+
     /* ---- packing ---- */
-    function togglePackItem(tripId: string, itemId: string) {
+    /** run `fn` on one packing item, in one write */
+    function patchPackItem(tripId: string, itemId: string, fn: (i: PackItem, t: Trip) => void) {
       patchTrip(tripId, (t) => {
-        t.packing.forEach((g) => g.items.forEach((i) => { if (i.id === itemId) i.done = !i.done }))
+        t.packing.forEach((g) => g.items.forEach((i) => { if (i.id === itemId) fn(i, t) }))
+        return t
+      })
+    }
+    /** `me` ticks their own copy of a personal item; shared items have one tick */
+    function togglePackItem(tripId: string, itemId: string, me = '') {
+      patchPackItem(tripId, itemId, (i, t) => togglePacked(i, me, t.members.map((m) => m.id)))
+    }
+    function toggleBuyItem(tripId: string, itemId: string, me: string) {
+      patchPackItem(tripId, itemId, (i) => toggleBuy(i, me))
+    }
+    function setPackBringer(tripId: string, itemId: string, memberId: string | undefined) {
+      patchPackItem(tripId, itemId, (i) => { i.bringer = memberId })
+    }
+    function removePackItem(tripId: string, itemId: string) {
+      patchTrip(tripId, (t) => {
+        t.packing = t.packing.map((g) => ({ ...g, items: g.items.filter((i) => i.id !== itemId) })).filter((g) => g.items.length)
+        return t
+      })
+    }
+    /** start (or top up) the list from the Kelana catalog; skips names already on it */
+    function addPackFromRecs(tripId: string, recs: PackRecItem[]) {
+      patchTrip(tripId, (t) => {
+        const have = new Set(t.packing.flatMap((g) => g.items.map((i) => i.label.trim().toLowerCase())))
+        for (const g of groupRecs(recs.filter((r) => !have.has(r.label.trim().toLowerCase())), () => 'p' + nextId())) {
+          const into = t.packing.find((x) => x.name === g.name)
+          if (into) into.items.push(...g.items)
+          else t.packing.push(g)
+        }
         return t
       })
     }
@@ -206,6 +286,8 @@ export const useTripsStore = defineStore(
       patchTrip(tripId, (t) => {
         t.members.push({ ...m, id })
         t.people = Math.max(1, t.members.length)
+        // past "everyone" expenses stay with the people already there until someone decides
+        freezeForJoin(t, [id])
         return t
       })
       return id
@@ -214,8 +296,13 @@ export const useTripsStore = defineStore(
       patchTrip(tripId, (t) => {
         t.members = t.members.filter((m) => m.id !== id)
         t.people = Math.max(1, t.members.length)
+        pruneJoinReview(t)
         return t
       })
+    }
+    /** answer "share older expenses with the newcomers?": `include` = expense ids to share */
+    function answerJoinReview(tripId: string, include: string[]) {
+      patchTrip(tripId, (t) => { resolveJoinReview(t, include); return t })
     }
     function setInviteRole(tripId: string, role: Member['role']) {
       patchTrip(tripId, (t) => { t.inviteRole = role; return t })
@@ -262,6 +349,7 @@ export const useTripsStore = defineStore(
         cover: input.cover || '',
         dates: input.dates || '',
         status: input.status ?? 'draft',
+        ...(input.published !== undefined ? { published: input.published } : {}),
         people: input.people ?? 2,
         plan: input.plan ?? allocTotal,
         startIso: input.startIso,
@@ -288,7 +376,7 @@ export const useTripsStore = defineStore(
     /* ---- templates (admin-authored trip documents) ---- */
     /** blank template trip, edited via the normal trip tabs */
     function addTemplate(): string {
-      return createTrip({ name: 'Template baru', place: '', status: 'template', len: 3, members: [] })
+      return createTrip({ name: 'Rute baru', place: '', status: 'template', len: 3, members: [], published: false })
     }
     function deleteTemplate(id: string) {
       trips.value = trips.value.filter((t) => t.id !== id)
@@ -307,17 +395,20 @@ export const useTripsStore = defineStore(
       const activeBudget = budgets[0]?.id || id + '-awal'
       const days = src.days.map((d) => ({
         ...d,
-        acts: d.acts.map((a) => ({ ...a, paid: false, actual: undefined })), // costs become plans again
+        acts: d.acts.map((a) => ({ ...a, paid: false, actual: undefined, payers: undefined })), // costs become plans again
       }))
       const packing = src.packing.map((g) => ({ ...g, items: g.items.map((it) => ({ ...it, done: false })) }))
       const trip: Trip = {
         ...src,
         id,
         status: 'draft',
+        published: undefined, // route-only fields, not part of a user trip
+        story: undefined,
+        // the English overlay is route-only: the trip is copied in the language the visitor read
+        en: undefined,
         dates: '',
         startIso: undefined,
-        splitBillId: undefined,
-        splitMap: undefined,
+        settlements: [],
         inviteRole: undefined,
         outfitSets: [],
         manual: [],
@@ -342,12 +433,6 @@ export const useTripsStore = defineStore(
     function deleteTrip(id: string) {
       trips.value = trips.value.filter((t) => t.id !== id)
     }
-    function setSplitBill(id: string, billId: string) {
-      patchTrip(id, (t) => { t.splitBillId = billId; if (!billId) t.splitMap = {}; return t })
-    }
-    function setSplitMap(id: string, map: Record<string, string>) {
-      patchTrip(id, (t) => { t.splitMap = map; return t })
-    }
 
     /** Replace all trips (used by cloud sync on pull). Strips server meta,
      *  preserves in-store templates (they live in global content, not user trips). */
@@ -362,13 +447,13 @@ export const useTripsStore = defineStore(
 
     return {
       trips, seq, byId, liveTrip, userTrips, templateTrips, patchTrip, nextId,
-      setActivityField, addActivity, deleteActivity, setDayTitle, removeDay,
+      setActivityField, addActivity, deleteActivity, setDayTitle, setDayStory, addDay, removeDay,
       setActiveBudget, setAlloc, addCategory, deleteCategory, setCatIcon, addBudgetVersion,
-      addManual, deleteManual, updateManual,
-      togglePackItem, addPackItem,
+      addManual, deleteManual, updateManual, addSettlement, deleteSettlement,
+      togglePackItem, addPackItem, toggleBuyItem, setPackBringer, removePackItem, addPackFromRecs,
       setOutfitSlot, setOutfitScope, addOutfitSet, removeOutfitScope, removeOutfit, setOutfitPerson,
-      addMember, removeMember, setMemberRole, setInviteRole,
-      createTrip, updateTrip, deleteTrip, setSplitBill, setSplitMap, replaceAll,
+      addMember, removeMember, setMemberRole, setInviteRole, answerJoinReview,
+      createTrip, updateTrip, deleteTrip, replaceAll,
       addTemplate, deleteTemplate, loadTemplates, cloneTrip,
     }
   },

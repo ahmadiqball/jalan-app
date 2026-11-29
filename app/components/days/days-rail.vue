@@ -30,7 +30,7 @@ const currentDay = computed(() => props.days[props.selected] || props.days[0])
         <DropdownMenuContent
           align="start"
           :side-offset="6"
-          class="z-[80] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px] max-h-[62vh] overflow-y-auto"
+          class="z-[80] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px] max-h-[62dvh] overflow-y-auto"
           :style="{ width: 'var(--reka-dropdown-menu-trigger-width)' }"
         >
           <DropdownMenuItem
@@ -84,7 +84,7 @@ const currentDay = computed(() => props.days[props.selected] || props.days[0])
       class="text-left rounded-field p-[11px_13px] text-[13px] font-600 text-muted border border-dashed border-sand-line3 hover:border-teal-600 hover:text-teal-700 transition-colors whitespace-nowrap"
       @click="emit('add')"
     >
-      + Tambah hari
+      <i class="i-lucide-plus text-[16px]" aria-hidden="true" /> Tambah hari
     </button>
   </div>
 </template>

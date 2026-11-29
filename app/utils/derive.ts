@@ -2,6 +2,8 @@ import type { Activity, Budget, Day, ExpenseLine, OutfitSet, Trip } from '~/type
 import { CATEGORIES } from '~/types/domain'
 import { addDays, longDate, shortDate, rp, shortRp, toMin, fromMin } from '~/utils/format'
 import { BAR_NEAR, BAR_OK, BAR_OVER, SEG_PALETTE, budgetCatOf, catIcon, catLabel, ofItems, ofText, tone } from '~/utils/categories'
+import { joinReviewOf, pendingLines } from '~/utils/split'
+import { packingProgress as packProgress } from '~/utils/packing'
 
 /**
  * First activity in `acts` whose time window clashes with `cand`, or null.
@@ -38,12 +40,37 @@ export function buildDays(iso: string, len: number): Day[] {
     out.push({
       date: d ? shortDate(d) : 'Hari ' + (i + 1),
       long: d ? longDate(d) : 'Hari ' + (i + 1),
-      title: i === 0 ? 'Tiba' : i === len - 1 && len > 1 ? 'Pulang' : 'Belum diberi nama',
+      // middle days start untitled; the UI shows its own "Belum diberi nama" placeholder
+      title: i === 0 ? 'Tiba' : i === len - 1 && len > 1 ? 'Pulang' : '',
       outfit: '',
       acts: [],
     })
   }
   return out
+}
+
+export interface TripTiming {
+  /** whole days from today to the first day; negative once it has started; null without a start date */
+  daysUntil: number | null
+  /** index of today's day while the trip is on, otherwise null */
+  todayIdx: number | null
+  /** true once the last day is behind us */
+  ended: boolean
+}
+
+/** Where `now` falls relative to the trip's dates (from `startIso` and the day count). */
+export function tripTiming(trip: Trip, now: Date = new Date()): TripTiming {
+  if (!trip.startIso) return { daysUntil: null, todayIdx: null, ended: false }
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const start = addDays(trip.startIso, 0)
+  const daysUntil = Math.round((start.getTime() - today.getTime()) / 86_400_000)
+  const len = Math.max(1, trip.days?.length || 1)
+  const idx = -daysUntil
+  return {
+    daysUntil,
+    todayIdx: idx >= 0 && idx < len ? idx : null,
+    ended: idx >= len,
+  }
 }
 
 /** Union of derived (activity cost) and manual expense lines. Never stored. */
@@ -116,7 +143,7 @@ export function budgetSummary(trip: Trip): BudgetSummary {
   const over = spent > plan
   const pct = plan ? (spent / plan) * 100 : 0
   const diff = Math.abs(spent - plan)
-  const statusCopy = plan === 0 ? 'Rencana belum diisi' : over ? 'Lewat ' + shortRp(diff) : 'Sisa ' + shortRp(diff)
+  const statusCopy = plan === 0 ? 'Anggaran belum diisi' : over ? 'Lewat ' + shortRp(diff) : 'Sisa ' + shortRp(diff)
   return {
     activeB,
     alloc,
@@ -164,11 +191,27 @@ export interface CategoryRow {
   }[]
 }
 
+/**
+ * One color per category for the whole trip: the built-in categories first,
+ * then custom ones in the order they first appear in any version or expense.
+ * Every version, the donut and the comparison table use the same map, so a
+ * category keeps its color when another one is added or removed elsewhere.
+ */
+export function catColors(trip: Trip): Record<string, string> {
+  const order: string[] = []
+  const add = (c: string) => { if (!order.includes(c)) order.push(c) }
+  CATEGORIES.forEach(add)
+  for (const b of trip.budgets || []) Object.keys(b.alloc || {}).forEach(add)
+  for (const l of expenseLines(trip)) add(l.cat)
+  return Object.fromEntries(order.map((c, i) => [c, SEG_PALETTE[i % SEG_PALETTE.length]!]))
+}
+
 export function categoryRows(trip: Trip): CategoryRow[] {
   const lines = expenseLines(trip)
   const { alloc, spent, locked } = budgetSummary(trip)
+  const colors = catColors(trip)
   const catNames = Object.keys(alloc).length ? Object.keys(alloc) : [...CATEGORIES]
-  return catNames.map((name, ci) => {
+  return catNames.map((name) => {
     const ls = lines.filter((l) => l.cat === name)
     const cs = ls.reduce((n, l) => n + l.amount, 0)
     const catAlloc = alloc[name] || 0
@@ -191,7 +234,7 @@ export function categoryRows(trip: Trip): CategoryRow[] {
       leftCopy: catAlloc ? (cover ? 'lewat ' + shortRp(cs - catAlloc) : 'sisa ' + shortRp(catAlloc - cs)) : 'tanpa alokasi',
       over: cover,
       exceedShort: cover ? shortRp(cs - catAlloc) : '',
-      segColor: SEG_PALETTE[ci % SEG_PALETTE.length]!,
+      segColor: colors[name]!,
       icon: catIcon(trip.catIcons, name),
       iconBg,
       iconFg,
@@ -248,7 +291,7 @@ export function planRows(trip: Trip): PlanRow[] {
         over,
         pct,
         barColor: over ? BAR_OVER : pct >= 80 ? BAR_NEAR : BAR_OK,
-        leftCopy: !catAlloc ? 'tanpa anggaran' : over ? 'Lewat ' + shortRp(p - catAlloc) : 'Sisa ' + shortRp(catAlloc - p),
+        leftCopy: !catAlloc ? 'Tanpa anggaran' : over ? 'Lewat ' + shortRp(p - catAlloc) : 'Sisa ' + shortRp(catAlloc - p),
       }
     })
     .filter((r) => r.planned || r.alloc)
@@ -282,11 +325,9 @@ export function looseCategories(trip: Trip): string[] {
 }
 
 /* ---- packing ---- */
-export function packingProgress(trip: Trip) {
-  const all = (trip.packing || []).flatMap((g) => g.items)
-  const done = all.filter((i) => i.done).length
-  const reqLeft = all.filter((i) => i.req && !i.done).length
-  return { total: all.length, done, reqLeft }
+/** Packing as `me` sees it (personal ticks are per member); see utils/packing. */
+export function packingProgress(trip: Trip, me = '') {
+  return packProgress(trip, me)
 }
 
 /* ---- outfit resolution ---- */
@@ -316,7 +357,7 @@ export function outfitDayText(trip: Trip, i: number): string {
 
 /** Resolution rule for an activity: own set -> day set -> empty message. */
 export function resolveActivityOutfit(trip: Trip, actId: string, dayIdx: number): string {
-  return ofText(outfitFind(trip, 'act:' + actId)) || outfitDayText(trip, dayIdx) || 'Outfit hari ini belum diisi'
+  return ofText(outfitFind(trip, 'act:' + actId)) || outfitDayText(trip, dayIdx) || 'Belum ada outfit'
 }
 
 /** Options for the outfit scope picker: every day and every activity. */
@@ -337,15 +378,29 @@ export function scopeOptions(trip: Trip) {
 }
 
 /* ---- overview warnings ("Perlu diperhatikan") ---- */
-export function tripWarnings(trip: Trip): string[] {
-  const out: string[] = []
-  const { reqLeft } = packingProgress(trip)
-  if (reqLeft > 0) out.push(reqLeft + ' barang wajib belum dicentang di Barang.')
+export type TripWarning =
+  | { kind: 'packing', n: number }
+  | { kind: 'overCat', cat: string, amount: string }
+  | { kind: 'emptyDay', day: number, date: string }
+  | { kind: 'unsplit', n: number }
+  | { kind: 'joinReview', names: string[] }
+
+export function tripWarnings(trip: Trip, me = ''): TripWarning[] {
+  const out: TripWarning[] = []
+  // money first: "bagi nanti" expenses keep everyone's balance unfinished
+  const unsplit = pendingLines(trip).length
+  if (unsplit > 0) out.push({ kind: 'unsplit', n: unsplit })
+  const review = joinReviewOf(trip)
+  if (review) out.push({ kind: 'joinReview', names: review.members.map((m) => m.name.split(' ')[0] || m.name) })
+  const { reqLeft } = packingProgress(trip, me)
+  if (reqLeft > 0) out.push({ kind: 'packing', n: reqLeft })
   categoryRows(trip).forEach((r) => {
-    if (r.alloc > 0 && r.spent > r.alloc) out.push('Kategori ' + r.name + ' sudah lewat anggaran (' + r.leftCopy + ').')
+    if (r.alloc > 0 && r.spent > r.alloc) out.push({ kind: 'overCat', cat: r.name, amount: r.exceedShort })
   })
   ;(trip.days || []).forEach((d, i) => {
-    if ((d.acts || []).length === 0) out.push('Hari ' + (i + 1) + ' (' + d.date + ') belum ada aktivitas.')
+    // a day without its own date is labelled "Hari N" already, so only real dates are added
+    const date = d.date && !/^Hari \d+$/.test(d.date) ? d.date : ''
+    if ((d.acts || []).length === 0) out.push({ kind: 'emptyDay', day: i + 1, date })
   })
   return out
 }

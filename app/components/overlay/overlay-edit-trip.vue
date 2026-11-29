@@ -52,7 +52,7 @@ function save() {
     days.push({
       date: d ? shortDate(d) : existing?.date || 'Hari ' + (i + 1),
       long: d ? longDate(d) : existing?.long || 'Hari ' + (i + 1),
-      title: existing?.title ?? (i === 0 ? 'Tiba' : i === n - 1 && n > 1 ? 'Pulang' : 'Belum diberi nama'),
+      title: existing?.title ?? (i === 0 ? 'Tiba' : i === n - 1 && n > 1 ? 'Pulang' : ''),
       outfit: existing?.outfit ?? '',
       acts: existing?.acts ?? [],
     })

@@ -3,7 +3,7 @@ import type { Activity } from '~/types/domain'
 import { tone, iconFor, catLabel } from '~/utils/categories'
 import { durLabel, rp } from '~/utils/format'
 
-const props = defineProps<{ act: Activity; tripId: string; people: number; selected?: boolean }>()
+const props = defineProps<{ act: Activity; tripId: string; people: number; selected?: boolean; template?: boolean }>()
 const ui = useUiStore()
 const trips = useTripsStore()
 const { flash } = useToast()
@@ -17,6 +17,11 @@ const meta = computed(() =>
   (props.act.dur ? ' · ' + durLabel(props.act.dur) : '') +
   (props.act.place ? ' · ' + props.act.place : ''),
 )
+
+// Rute Kelana: what still needs the curator before the route goes live. Only stops taken
+// from Kurasi need a "Kenapa ke sini"; a flight or a check-in added by hand does not.
+const missingWhy = computed(() => !!props.template && !!props.act.guidePlaceId && !props.act.why?.trim())
+const missingCredit = computed(() => !!props.template && !!props.act.photo && !props.act.photoCredit?.trim())
 
 async function del() {
   const ok = await confirm({
@@ -51,6 +56,10 @@ async function del() {
           <span class="text-[14.5px] md:text-[15px] font-700 truncate">{{ act.title || 'Tanpa judul' }}</span>
         </div>
         <div class="text-[12.5px] md:text-[13px] text-muted truncate mt-[1px]">{{ meta }}</div>
+        <div v-if="missingWhy || missingCredit" class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-[12px] font-600 text-warn-fg">
+          <span v-if="missingWhy" class="inline-flex items-center gap-1"><i class="i-lucide-alert-circle text-[13px]" aria-hidden="true" /> "Kenapa ke sini" belum diisi</span>
+          <span v-if="missingCredit" class="inline-flex items-center gap-1"><i class="i-lucide-image-off text-[13px]" aria-hidden="true" /> Kredit foto belum diisi</span>
+        </div>
       </div>
       <div class="text-right shrink-0">
         <!-- actual spend differs from the plan: show actual, plan struck-through -->

@@ -27,7 +27,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="min-h-screen flex items-center justify-center p-6 bg-paper">
+  <div class="min-h-[100svh] flex items-center justify-center p-6 bg-paper">
     <div class="card p-[28px_30px] max-w-[380px] w-full text-center flex flex-col items-center gap-3">
       <CoreLogo :size="30" :text-size="20" />
       <template v-if="state === 'working'">

@@ -20,74 +20,81 @@ const budgetChip = computed(() => {
   const name = activeBudget.value?.name || 'Rencana awal'
   return locked.value
     ? { copy: `${name} · ${t('app.header.locked')}`, bg: '#F1EEE1', fg: '#8A6314' }
-    : { copy: `${name} · ${t('app.header.versions', { n: props.trip.budgets.length })}`, bg: '#DEEEEC', fg: '#0A4F55' }
+    : { copy: `${name} · ${t('app.header.versions', { n: props.trip.budgets.length }, props.trip.budgets.length)}`, bg: '#DEEEEC', fg: '#0A4F55' }
 })
 </script>
 
 <template>
-  <div data-trip-header class="bg-white border-b border-sand-line md:sticky md:top-[68px] z-30">
-    <NuxtLink v-if="isLocked(trip.id)" :to="localePath('/langganan')" class="flex items-center justify-center gap-2 bg-warn-bg text-warn-fg px-4 py-[8px] text-[12.5px] font-600 text-center">
-      <i class="i-lucide-lock text-[14px] shrink-0" /> {{ $t('billing.lockedTrip') }}
+  <div data-trip-header class="bg-white border-b border-sand-line md:sticky md:top-[var(--topbar-h)] z-30">
+    <NuxtLink v-if="isLocked(trip.id)" :to="localePath('/langganan')" class="flex items-center justify-center gap-2 bg-warn-bg text-warn-fg px-4 py-2 text-[13px] font-600 text-center">
+      <i class="i-lucide-lock text-[14px] shrink-0" aria-hidden="true" /> {{ $t('billing.lockedTrip') }}
     </NuxtLink>
-    <div class="max-w-[1400px] mx-auto p-[12px_16px_0] md:p-[18px_32px_0] flex flex-wrap gap-x-[12px] gap-y-[8px] md:gap-[16px] items-center">
+    <div class="max-w-[1400px] mx-auto p-[12px_16px_0] md:p-[20px_32px_0] flex flex-wrap gap-x-3 gap-y-2 md:gap-4 items-center">
       <NuxtLink
         :to="localePath('/beranda')"
-        class="w-[34px] h-[34px] shrink-0 rounded-full bg-paper border border-sand-line2 flex items-center justify-center hover:border-teal-600"
+        class="w-11 h-11 -m-1 shrink-0 flex items-center justify-center group/back outline-none"
+        :aria-label="$t('app.header.back')"
       >
-        <i class="i-lucide-chevron-left text-[17px] text-ink-2" />
+        <span class="w-9 h-9 rounded-full bg-paper border border-sand-line2 flex items-center justify-center transition-colors group-hover/back:border-teal-600 group-focus-visible/back:ring-2 group-focus-visible/back:ring-teal-600">
+          <i class="i-lucide-chevron-left text-[18px] text-ink-2" aria-hidden="true" />
+        </span>
       </NuxtLink>
 
-      <div class="flex-1 min-w-[150px] md:min-w-[220px] order-2 md:order-none w-full md:w-auto">
-        <div class="font-display text-[20px] md:text-[27px] font-600 leading-tight truncate">{{ trip.name }}</div>
-        <div class="flex items-center gap-[7px] flex-wrap text-[12.5px] md:text-[13px] text-ink-2 mt-[2px]">
+      <!-- phones: always its own row under back + actions (a 0 flex-basis let it squeeze in beside them) -->
+      <div class="flex-[1_1_100%] md:flex-1 min-w-0 md:min-w-[220px] order-2 md:order-none">
+        <!-- 2 lines before clamping: long trip names stay readable on narrow phones -->
+        <div class="font-display text-[20px] md:text-[27px] font-600 leading-tight line-clamp-2 break-words" :title="trip.name">{{ trip.name }}</div>
+        <div class="flex items-center gap-2 flex-wrap text-[13px] text-ink-2 mt-1">
           <span class="truncate">{{ trip.place }} · {{ trip.dates }}</span>
           <span class="hidden sm:inline text-muted">· {{ $t('app.header.people', { n: trip.people }) }}</span>
         </div>
         <!-- status / type / budget: a quiet chip row under the title -->
-        <div class="flex flex-wrap gap-[6px] items-center mt-[7px]">
+        <!-- the category is plain text; only the budget chip is a link, and it shows a chevron -->
+        <div class="flex flex-wrap gap-2 items-center mt-2">
           <CoreStatusPill :status="trip.status" />
-          <span class="rounded-pill bg-teal-100 text-teal-700 px-[10px] py-[4px] text-[11.5px] font-700">{{ typeLabel }}</span>
+          <span class="text-[12px] text-ink-2">{{ typeLabel }}</span>
           <NuxtLink
             :to="localePath(`/trip/${trip.id}/budget`)"
-            class="rounded-pill px-[10px] py-[4px] text-[11.5px] font-700"
+            class="inline-flex items-center gap-1 rounded-pill px-[10px] py-1 text-[12px] font-600 transition-[filter] hover:brightness-95"
             :style="{ background: budgetChip.bg, color: budgetChip.fg }"
           >
             {{ budgetChip.copy }}
+            <i class="i-lucide-chevron-right text-[14px]" aria-hidden="true" />
           </NuxtLink>
         </div>
       </div>
 
       <!-- actions: labels collapse to icons on mobile so they stay one row -->
-      <div class="flex gap-[8px] md:gap-[10px] items-center text-[13px] font-600 mt-[2px] md:mt-1 flex-wrap ml-auto md:ml-0">
-        <span v-if="!editable" class="bg-sand-100 text-ink-2 rounded-pill px-[11px] md:px-[13px] py-2 flex items-center gap-[6px]">
-          <i class="i-lucide-eye text-[14px]" />
+      <div class="flex gap-2 md:gap-3 items-center text-[13px] font-600 mt-1 flex-wrap ml-auto md:ml-0">
+        <span v-if="!editable" class="bg-sand-100 text-ink-2 rounded-pill px-3 py-2 flex items-center gap-2">
+          <i class="i-lucide-eye text-[14px]" aria-hidden="true" />
           <span>{{ $t('app.header.viewOnly') }}</span>
         </span>
         <button
           v-if="editable"
-          class="flex gap-[6px] items-center bg-white border border-sand-line2 text-ink-2 rounded-pill px-[11px] md:px-[14px] py-2 hover:border-teal-600 hover:text-teal-700"
+          class="flex gap-2 items-center bg-white border border-sand-line2 text-ink-2 rounded-pill min-h-10 px-3 md:px-4 py-2 transition-colors hover:border-teal-600 hover:text-teal-700"
           :title="$t('app.header.edit')"
           @click="ui.editOpen = true"
         >
-          <i class="i-lucide-pencil text-[14px]" />
+          <i class="i-lucide-pencil text-[14px]" aria-hidden="true" />
           <span class="hidden sm:inline">{{ $t('app.header.edit') }}</span>
         </button>
         <button
           v-if="owner"
-          class="bg-white border border-sand-line2 text-ink-2 rounded-pill px-[11px] md:px-[14px] py-2 hover:border-teal-600 flex items-center gap-[6px]"
+          class="bg-white border border-sand-line2 text-ink-2 rounded-pill min-h-10 px-3 md:px-4 py-2 transition-colors hover:border-teal-600 hover:text-teal-700 flex items-center gap-2"
           :title="$t('app.header.share')"
           @click="ui.shareOpen = true"
         >
-          <i class="i-lucide-share-2 text-[14px]" />
+          <i class="i-lucide-share-2 text-[14px]" aria-hidden="true" />
           <span class="hidden sm:inline">{{ $t('app.header.share') }}</span>
         </button>
         <NuxtLink
           v-if="editable"
-          :to="localePath(`/trip/${trip.id}/expenses`)"
-          class="bg-primary text-white rounded-pill px-[13px] md:px-[16px] py-[9px] font-700 hover:bg-primary-hover flex items-center gap-[6px]"
+          :to="localePath(`/trip/${trip.id}/expenses?log=1`)"
+          class="bg-primary text-white rounded-pill min-h-10 px-3 md:px-4 py-2 font-600 transition-colors hover:bg-primary-hover flex items-center gap-2"
           :title="$t('app.header.logExpense')"
         >
-          <i class="i-lucide-receipt text-[15px]" />
+          <i class="i-lucide-receipt text-[14px]" aria-hidden="true" />
           <span class="hidden sm:inline">{{ $t('app.header.logExpense') }}</span>
         </NuxtLink>
       </div>

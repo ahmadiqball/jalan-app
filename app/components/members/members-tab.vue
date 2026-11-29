@@ -42,7 +42,7 @@ async function copyLink() {
     copied.value = true
     setTimeout(() => (copied.value = false), 1600)
   } catch {
-    flash('Tidak bisa menyalin otomatis — salin manual ya.')
+    flash('Gagal menyalin. Salin link-nya secara manual.')
   }
 }
 const whatsapp = computed(() => (link.value ? waUrl(link.value, props.trip.name) : '#'))
@@ -77,8 +77,7 @@ watch(addOpen, (o) => { if (o && !link.value) makeLink() })
         <div>
           <div class="font-display text-[24px] font-600">Anggota trip</div>
           <div class="text-[13.5px] text-muted mt-[3px]">
-            {{ activeCount }} aktif<span v-if="pendingCount"> · {{ pendingCount }} menunggu jawaban</span> ·
-            biaya dibagi otomatis
+            {{ activeCount }} aktif<span v-if="pendingCount"> · {{ pendingCount }} menunggu jawaban</span>
           </div>
         </div>
         <CoreButton v-if="canInvite" variant="primary" class="!px-[16px] !py-[10px] !text-[13.5px] shrink-0" @click="openInvite">
@@ -93,8 +92,8 @@ watch(addOpen, (o) => { if (o && !link.value) makeLink() })
     <div class="w-full lg:w-[340px] lg:shrink-0 flex flex-col gap-4">
       <div class="card p-[18px] text-[13px] text-ink-2 leading-[1.5]">
         <div class="font-600 text-ink mb-1">Biaya per orang</div>
-        Total terpakai dibagi rata ke {{ trip.people }} orang — sekarang <span class="money font-600">{{ rp(perPerson) }}</span> per orang.
-        <span class="text-muted">Bisa ubah</span> boleh menambah aktivitas dan pengeluaran; <span class="text-muted">Hanya lihat</span> cuma membaca rencana.
+        <p>Rata-rata <span class="money font-600">{{ rp(perPerson) }}</span> per orang dari total terpakai, untuk {{ trip.people }} orang. Bagian tiap orang sesuai peserta aktivitasnya ada di Pengeluaran, tampilan Orang.</p>
+        <p class="mt-2"><span class="font-600">Bisa ubah</span> boleh menambah aktivitas dan pengeluaran. <span class="font-600">Hanya lihat</span> hanya bisa membaca rencana.</p>
       </div>
     </div>
 
@@ -126,7 +125,7 @@ watch(addOpen, (o) => { if (o && !link.value) makeLink() })
                   <CoreButton variant="teal" block class="!py-[10px] !text-[13px]"><i class="i-lucide-send text-[15px]" /> WhatsApp</CoreButton>
                 </a>
               </div>
-              <div class="text-[11.5px] text-muted">Link memberi peran <span class="font-600">{{ inviteRole }}</span>.</div>
+              <div class="text-[11.5px] text-muted">Yang gabung lewat link ini jadi <span class="font-600">{{ inviteRole }}</span></div>
             </div>
           </div>
 

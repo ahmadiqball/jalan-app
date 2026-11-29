@@ -1,9 +1,26 @@
 import { defineConfig, presetWind3, presetIcons, presetTypography } from 'unocss'
 
+// Touch screens fake :hover on tap and leave it stuck until the next tap
+// elsewhere. Every hover style (utilities, group-hover, shortcuts, md:hover)
+// only applies where the primary pointer can really hover. Touch gets press
+// feedback through active: instead.
+const HOVER_GATE = '@media (hover: hover) and (pointer: fine)'
+
 export default defineConfig({
+  postprocess: [
+    (util) => {
+      if (util.selector?.includes(':hover')) util.parent = util.parent ? `${util.parent} $$ ${HOVER_GATE}` : HOVER_GATE
+    },
+  ],
   presets: [
     presetWind3(),
     presetIcons({
+      // Explicit loaders: the auto node-loader fails to resolve @iconify-json/*
+      // in this checkout ("failed to load icon"), which left every icon blank.
+      collections: {
+        'lucide': () => import('@iconify-json/lucide').then(m => m.icons),
+        'circle-flags': () => import('@iconify-json/circle-flags').then(m => m.icons),
+      },
       scale: 1.1,
       extraProperties: { display: 'inline-block', 'vertical-align': 'middle' },
     }),
@@ -21,20 +38,22 @@ export default defineConfig({
   theme: {
     colors: {
       // primary action = terracotta (HTML source of truth, not teal)
-      primary: { DEFAULT: '#C85A28', hover: '#AE4C22' },
+      // #B8521F keeps white button text at 4.9:1 (WCAG AA); #C85A28 was 4.25:1
+      primary: { DEFAULT: '#B8521F', hover: '#9A4318' },
       ink: { DEFAULT: '#10262B', 2: '#33474C' },
-      muted: '#6C7C7D',
+      muted: '#5E6E6F',
       teal: {
         700: '#0A4F55',
         600: '#0E6E76',
         100: '#DEEEEC',
         deep: '#CFE3E1',
-        soft: '#C8E2DE',
-        soft2: '#8FC2BE',
+        // nested so `teal-soft2` resolves: Uno reads it as soft → 2
+        soft: { DEFAULT: '#C8E2DE', 2: '#8FC2BE' },
       },
       paper: '#FBFAF5',
-      sand: { 100: '#F1EEE1', line: '#EDE9DA', line2: '#E4DECB', line3: '#D8D0BB' },
-      warn: { bg: '#FCE3D3', fg: '#C85A28', fg2: '#8A6314' },
+      // nested so `sand-line2` / `sand-line3` resolve (flat `line2` keys never matched)
+      sand: { 100: '#F1EEE1', line: { DEFAULT: '#EDE9DA', 2: '#E4DECB', 3: '#D8D0BB' } },
+      warn: { bg: '#FCE3D3', fg: { DEFAULT: '#C85A28', 2: '#8A6314' } },
       brand: { orange: '#F0713A', green: '#2F6B54', amber: '#D98F3B' },
       peach: { bg: '#F6E2CE', fg: '#9C4718' },
     },
@@ -73,17 +92,18 @@ export default defineConfig({
     'field': 'w-full border border-sand-line2 bg-white rounded-field px-[14px] py-[12px] text-[14px] text-ink placeholder-muted outline-none',
 
     // buttons
-    'btn': 'inline-flex items-center justify-center gap-2 rounded-pill font-700 cursor-pointer transition-colors select-none',
+    // press feedback on pointer-down (active:), so taps feel instant on touch
+    'btn': 'inline-flex items-center justify-center gap-2 rounded-pill font-700 cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[.97]',
     'btn-primary': 'btn bg-primary text-white px-[22px] py-[13px] text-[14.5px] shadow-[0_8px_18px_-10px_rgba(16,38,43,.28)] hover:bg-primary-hover',
     'btn-teal': 'btn bg-teal-600 text-white px-[22px] py-[13px] text-[14.5px] hover:bg-teal-700',
     'btn-ghost': 'btn bg-white border border-sand-line2 text-ink-2 px-[20px] py-[12px] text-[14px] hover:border-sand-line3',
 
     // chips / pills
-    'chip': 'inline-flex items-center gap-2 rounded-pill px-[15px] py-[9px] text-[13px] font-600 cursor-pointer transition-colors',
+    'chip': 'inline-flex items-center gap-2 rounded-pill px-[15px] py-[9px] text-[13px] font-600 cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[.97]',
     'chip-active': 'chip bg-teal-100 text-teal-700',
     'chip-idle': 'chip bg-transparent text-ink-2 border border-sand-line hover:bg-sand-100',
-    'status-live': 'inline-flex items-center rounded-pill bg-teal-100 text-teal-700 px-[11px] py-[5px] text-[12px] font-700',
-    'status-plan': 'inline-flex items-center rounded-pill bg-sand-100 text-ink-2 px-[11px] py-[5px] text-[12px] font-700',
-    'status-draft': 'inline-flex items-center rounded-pill bg-sand-100 text-muted px-[11px] py-[5px] text-[12px] font-700',
+    'status-live': 'inline-flex items-center rounded-pill bg-teal-100 text-teal-700 px-[10px] py-1 text-[12px] font-600',
+    'status-plan': 'inline-flex items-center rounded-pill bg-sand-100 text-ink-2 px-[10px] py-1 text-[12px] font-600',
+    'status-draft': 'inline-flex items-center rounded-pill bg-sand-100 text-muted px-[10px] py-1 text-[12px] font-600',
   },
 })

@@ -1,4 +1,6 @@
-import type { MemberRole } from '~/types/domain'
+import type { MemberRole, Trip } from '~/types/domain'
+// same rule the client store runs when a member is added by hand
+import { freezeForJoin } from '../../../../app/utils/split'
 
 /**
  * POST /api/share/:id/join — accept an invite link. Adds the signed-in actor
@@ -27,14 +29,17 @@ export default defineEventHandler(async (event) => {
     if (locked.includes(row.id)) throw planError('Paket pemilik trip ini sudah berakhir')
     if (ent.maxMembers != null && members.length >= ent.maxMembers) throw planError(`Trip ini sudah penuh (maksimal ${ent.maxMembers} anggota)`)
     const role: MemberRole = data.inviteRole === 'Hanya lihat' ? 'Hanya lihat' : 'Bisa ubah'
+    const id = 'u' + Math.random().toString(36).slice(2, 8)
     members.push({
-      id: 'u' + Math.random().toString(36).slice(2, 8),
+      id,
       name: email.split('@')[0] || 'Anggota',
       email,
       role,
       status: 'aktif',
     })
     data.people = Math.max(1, members.length)
+    // expenses from before they joined aren't split with them until the group decides
+    freezeForJoin(data as unknown as Trip, [id])
     await repo.replace(row.id, data)
   }
 

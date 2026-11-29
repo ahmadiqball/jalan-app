@@ -9,17 +9,21 @@ import {
   packingProgress,
   tripWarnings,
 } from '~/utils/derive'
+import { defaultPayerId } from '~/utils/split'
 
 /** Reactive derived data for a trip. Pass a ref/getter that yields the trip. */
 export function useDerived(trip: MaybeRefOrGetter<Trip>) {
   const t = () => toValue(trip)
+  // packing is per person: progress and "wajib belum dicentang" are the signed-in member's
+  const session = useSessionStore()
+  const me = () => defaultPayerId(t(), session.email)
   return {
     lines: computed(() => expenseLines(t())),
     budget: computed(() => budgetSummary(t())),
     categories: computed(() => categoryRows(t())),
     donut: computed(() => donutStops(t())),
     loose: computed(() => looseCategories(t())),
-    packing: computed(() => packingProgress(t())),
-    warnings: computed(() => tripWarnings(t())),
+    packing: computed(() => packingProgress(t(), me())),
+    warnings: computed(() => tripWarnings(t(), me())),
   }
 }

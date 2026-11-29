@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal, DropdownMenuContent, DropdownMenuItem } from 'reka-ui'
+import { joinReviewOf, pendingLines } from '~/utils/split'
 
 const props = defineProps<{ tripId: string }>()
 const route = useRoute()
@@ -18,6 +19,16 @@ const tabs = [
 ] as const
 
 const current = computed(() => route.params.tab as string)
+
+// a dot on Pengeluaran while some expense is still "bagi nanti"
+const trips = useTripsStore()
+// ...and while a newcomer question ("share older expenses?") is open
+const trip = computed(() => trips.byId(props.tripId))
+const pendingCount = computed(() => (trip.value ? pendingLines(trip.value).length : 0))
+const joinOpen = computed(() => !!(trip.value && joinReviewOf(trip.value)))
+const needsLook = computed(() => pendingCount.value > 0 || joinOpen.value)
+const hasDot = (key: string) => key === 'expenses' && needsLook.value
+const dotLabel = computed(() => (pendingCount.value ? t('app.expenses.pendingBadge', { n: pendingCount.value }, pendingCount.value) : t('app.expenses.joinBadge')))
 const currentTab = computed(() => tabs.find((x) => x.key === current.value) || tabs[0])
 
 function go(key: string) {
@@ -36,6 +47,8 @@ function go(key: string) {
       :class="current === tab.key ? 'border-teal-600 text-ink font-700' : 'border-transparent text-muted font-500 hover:text-ink-2'"
     >
       {{ t('tabs.' + tab.key) }}
+      <span v-if="hasDot(tab.key)" class="inline-block w-2 h-2 rounded-full bg-warn-fg ml-1 align-[2px]" aria-hidden="true" />
+      <span v-if="hasDot(tab.key)" class="sr-only">{{ dotLabel }}</span>
     </NuxtLink>
   </div>
 
@@ -48,6 +61,8 @@ function go(key: string) {
         <span class="flex items-center gap-[10px] min-w-0">
           <i :class="currentTab.icon" class="text-[18px] text-teal-700 shrink-0" />
           <span class="truncate">{{ t('tabs.' + currentTab.key) }}</span>
+          <!-- elsewhere in the trip: still show that Pengeluaran needs a look -->
+          <span v-if="needsLook && current !== 'expenses'" class="w-2 h-2 rounded-full bg-warn-fg shrink-0" aria-hidden="true" />
         </span>
         <i class="i-lucide-chevron-down text-[18px] text-muted transition-transform data-[state=open]:rotate-180" />
       </DropdownMenuTrigger>
@@ -55,7 +70,7 @@ function go(key: string) {
         <DropdownMenuContent
           align="start"
           :side-offset="6"
-          class="z-[80] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px] max-h-[62vh] overflow-y-auto"
+          class="z-[80] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px] max-h-[62dvh] overflow-y-auto"
           :style="{ width: 'var(--reka-dropdown-menu-trigger-width)' }"
         >
           <DropdownMenuItem
@@ -67,6 +82,7 @@ function go(key: string) {
           >
             <i :class="tab.icon" class="text-[18px] shrink-0" />
             <span class="flex-1">{{ t('tabs.' + tab.key) }}</span>
+            <span v-if="hasDot(tab.key)" class="rounded-pill bg-warn-bg text-ink text-[12px] font-600 px-2 py-[2px]">{{ dotLabel }}</span>
             <i v-if="current === tab.key" class="i-lucide-check text-[16px]" />
           </DropdownMenuItem>
         </DropdownMenuContent>

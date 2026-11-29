@@ -1,4 +1,7 @@
 /** Place-type metadata and helpers for the Guides module. */
+import type { Activity } from '~/types/domain'
+import type { Place } from '~/types/guide'
+
 export const PLACE_TYPES = [
   { id: 'hotel', label: 'Penginapan', icon: 'i-lucide-bed-double' },
   { id: 'makan', label: 'Makan & minum', icon: 'i-lucide-utensils' },
@@ -30,3 +33,50 @@ export function placeTypeToCat(type: string): string {
   }
 }
 
+
+/**
+ * Best-effort rupiah amount from a curated price label, used to prefill the
+ * activity cost (the user can still edit it). Ranges take the lower bound.
+ *   "Rp 750.000 / malam" → 750000 · "Rp 80–150 rb/orang" → 80000 · "Rp 1,5 jt" → 1500000
+ */
+export function parsePriceText(text?: string): number {
+  if (!text) return 0
+  const m = text.match(/(\d[\d.,]*)\s*(?:[–-]\s*\d[\d.,]*\s*)?(rb|ribu|k|jt|juta)?\b/i)
+  if (!m) return 0
+  const unit = (m[2] || '').toLowerCase()
+  if (!unit) return Number(m[1]!.replace(/\D/g, '')) || 0
+  const n = Number.parseFloat(m[1]!.replace(',', '.'))
+  if (!Number.isFinite(n)) return 0
+  return Math.round(n * (unit === 'jt' || unit === 'juta' ? 1_000_000 : 1_000))
+}
+
+/**
+ * A Kurasi Kelana place as a trip activity. The place's fields are copied
+ * (name, category, location with its map pin, cost from the price text) and
+ * `guidePlaceId` remembers where it came from.
+ *
+ * `route: true` also fills the Rute Kelana story fields that Kurasi already
+ * has: "Ada apa di sana" from the short description, the first tip and the
+ * first photo. "Kenapa ke sini" stays empty on purpose; the curator writes it.
+ * Kurasi photos carry no credit, so the photo arrives without one and the
+ * editor flags it.
+ */
+export function placeToActivity(p: Place, o: { time?: string; route?: boolean } = {}): Omit<Activity, 'id'> {
+  const act: Omit<Activity, 'id'> = {
+    time: o.time || '',
+    title: p.name,
+    cat: placeTypeToCat(p.type),
+    place: p.area ? `${p.name}, ${p.area}` : p.name,
+    cost: parsePriceText(p.priceText),
+    dur: 60,
+    note: '',
+    guidePlaceId: p.id,
+  }
+  if (p.gmapsPlaceId) act.placeId = p.gmapsPlaceId
+  if (o.route) {
+    if (p.shortDesc) act.what = p.shortDesc
+    if (p.tips?.[0]) act.tip = p.tips[0]
+    if (p.gallery?.[0]) act.photo = p.gallery[0]
+  }
+  return act
+}

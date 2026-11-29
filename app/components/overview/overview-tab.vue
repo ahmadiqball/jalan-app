@@ -1,18 +1,85 @@
 <script setup lang="ts">
 import type { Trip } from '~/types/domain'
-import { rp, shortRp } from '~/utils/format'
-import { SHORT_CAT, tone, iconFor } from '~/utils/categories'
+import type { TripWarning } from '~/utils/derive'
+import { rp, shortRp, toMin } from '~/utils/format'
+import { tripTiming } from '~/utils/derive'
+import { SHORT_CAT, BAR_OK, iconFor } from '~/utils/categories'
 
 const props = defineProps<{ trip: Trip }>()
 const ui = useUiStore()
+const { t } = useI18n()
 const { budget, categories, lines, packing, warnings } = useDerived(() => props.trip)
 
-const dayIdx = computed(() => Math.min(ui.dayIdx, props.trip.days.length - 1))
+// ticks once a minute so "Berikutnya" moves on as the day goes
+const now = ref(new Date())
+let timer: ReturnType<typeof setInterval> | undefined
+onMounted(() => { timer = setInterval(() => (now.value = new Date()), 60_000) })
+onBeforeUnmount(() => clearInterval(timer))
+
+const timing = computed(() => tripTiming(props.trip, now.value))
+const todayIdx = computed(() => timing.value.todayIdx)
+
+/* ---- budget ---- */
+const spentLabel = computed(() => (todayIdx.value != null ? t('app.overview.spentToDate') : t('app.overview.spent')))
+// categories with spending first, untouched ones at the end (order kept within each group)
+const cats = computed(() => [...categories.value.filter((c) => c.spent > 0), ...categories.value.filter((c) => c.spent <= 0)])
+const catOver = (c: { alloc: number, spent: number }) => c.alloc > 0 && c.spent > c.alloc
+const catTitle = (c: { alloc: number, pct: number, allocRp: string }) =>
+  c.alloc > 0 ? t('app.overview.ofAlloc', { pct: Math.round(c.pct), amount: c.allocRp }) : t('app.overview.noAlloc')
+
+/* ---- warnings ---- */
+function warnCopy(w: TripWarning): string {
+  if (w.kind === 'packing') return t('app.overview.warnPacking', { n: w.n }, w.n)
+  if (w.kind === 'unsplit') return t('app.expenses.pendingTitle', { n: w.n }, w.n)
+  if (w.kind === 'joinReview') return t('app.overview.warnJoin', { names: w.names.join(', ') })
+  if (w.kind === 'overCat') return t('app.overview.warnOverCat', { cat: SHORT_CAT[w.cat] || w.cat, amount: w.amount })
+  return w.date
+    ? t('app.overview.warnEmptyDayDate', { day: w.day, date: w.date })
+    : t('app.overview.warnEmptyDay', { day: w.day })
+}
+
+/* ---- next up: today's next activity while the trip is on, the first day before it starts ---- */
+const showNext = computed(() => !timing.value.ended && props.trip.days.length > 0)
+const nextDayIdx = computed(() => todayIdx.value ?? 0)
+const nextActs = computed(() =>
+  (props.trip.days[nextDayIdx.value]?.acts || [])
+    .slice()
+    .sort((a, b) => (a.time || '99').localeCompare(b.time || '99')),
+)
 const nextAct = computed(() => {
-  const acts = (props.trip.days[dayIdx.value]?.acts || []).slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))
-  return acts.find((a) => a.cost > 0) || acts[0] || null
+  if (todayIdx.value == null) return nextActs.value[0] || null
+  const nowMin = now.value.getHours() * 60 + now.value.getMinutes()
+  return nextActs.value.find((a) => {
+    const start = toMin(a.time)
+    return start == null || start + (a.dur || 0) > nowMin
+  }) || null
 })
-const recent = computed(() => lines.value.slice().sort((a, b) => b.dayIdx - a.dayIdx).slice(0, 4))
+const nextTitle = computed(() => (todayIdx.value != null ? t('app.overview.nextUp') : t('app.overview.firstDay')))
+const nextEmpty = computed(() =>
+  todayIdx.value != null && nextActs.value.length ? t('app.overview.doneToday') : t('app.overview.noActs'),
+)
+const nextCta = computed(() =>
+  todayIdx.value != null ? t('app.overview.openToday') : t('app.overview.openDay', { n: nextDayIdx.value + 1 }),
+)
+
+/* ---- recent expenses: latest trip day first; within a day, the last one added first ---- */
+const recent = computed(() =>
+  lines.value
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => b.l.dayIdx - a.l.dayIdx || b.i - a.i)
+    .slice(0, 4)
+    .map(({ l }) => l),
+)
+
+/* ---- packing ---- */
+const packCopy = computed(() => {
+  const { total, done, reqLeft } = packing.value
+  if (!total) return t('app.overview.noItems')
+  if (reqLeft > 0) return t('app.overview.reqLeft', { n: reqLeft }, reqLeft)
+  if (done < total) return t('app.overview.left', { n: total - done }, total - done)
+  return t('app.overview.allPacked')
+})
+
 // every activity that has a location, for the overview map's deep-link chips
 const allPlaces = computed(() =>
   props.trip.days
@@ -26,129 +93,141 @@ const allPlaces = computed(() =>
   <div class="flex flex-wrap gap-5">
     <!-- main -->
     <div class="flex-1 min-w-0 flex flex-col gap-5">
-      <div class="card p-[20px_22px]">
-        <div class="flex items-start justify-between">
-          <div class="eyebrow">Terpakai sampai hari ini</div>
-          <span class="rounded-pill px-[11px] py-[5px] text-[12px] font-700" :style="{ background: budget.statusBg, color: budget.statusFg }">{{ budget.statusCopy }}</span>
+      <section class="card p-5" :aria-label="spentLabel">
+        <div class="flex items-start justify-between gap-3">
+          <div class="text-[14px] text-ink-2">{{ spentLabel }}</div>
+          <span class="rounded-pill px-3 py-1 text-[12px] font-600 money" :style="{ background: budget.statusBg, color: budget.statusFg }">{{ budget.statusCopy }}</span>
         </div>
         <div class="money text-[30px] sm:text-[34px] font-600 mt-1 leading-tight" :style="{ color: budget.statusFg }">{{ rp(budget.spent) }}</div>
         <div class="mt-3"><CoreBar :pct="budget.pct" :over="budget.over" /></div>
-        <div class="flex items-center justify-between mt-[6px] text-[12.5px]">
-          <span class="money" :style="{ color: budget.statusFg }">{{ Math.round(budget.pct) }}% terpakai</span>
-          <span v-if="budget.over" class="flex items-center gap-1 text-warn-fg font-600"><i class="i-lucide-alert-triangle text-[13px]" /> Lewat anggaran</span>
+        <div class="flex items-center justify-between mt-2 text-[13px]">
+          <span class="money" :style="{ color: budget.statusFg }">{{ $t('app.overview.used', { pct: Math.round(budget.pct) }) }}</span>
+          <span v-if="budget.over" class="flex items-center gap-1 text-warn-fg font-600">
+            <i class="i-lucide-alert-triangle text-[14px]" aria-hidden="true" /> {{ $t('app.overview.over') }}
+          </span>
         </div>
-        <div class="grid grid-cols-2 gap-2 mt-3">
-          <div class="bg-paper rounded-field p-[10px_12px]">
-            <div class="text-[11.5px] text-muted">Rencana</div>
-            <div class="money text-[15px] font-600 mt-[1px]">{{ rp(budget.plan) }}</div>
+        <div class="grid grid-cols-2 gap-2 mt-4">
+          <div class="bg-paper rounded-field px-3 py-[10px]">
+            <div class="text-[12px] text-muted">{{ $t('app.overview.plan') }}</div>
+            <div class="money text-[15px] font-600">{{ rp(budget.plan) }}</div>
           </div>
-          <div class="bg-paper rounded-field p-[10px_12px]">
-            <div class="text-[11.5px] text-muted">Per orang</div>
-            <div class="money text-[15px] font-600 mt-[1px]">{{ rp(budget.perPerson) }}</div>
+          <div class="bg-paper rounded-field px-3 py-[10px]">
+            <div class="text-[12px] text-muted">{{ $t('app.overview.perPerson') }}</div>
+            <div class="money text-[15px] font-600">{{ rp(budget.perPerson) }}</div>
           </div>
         </div>
 
-        <div class="grid gap-3 mt-4" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+        <div class="grid gap-2 mt-4" style="grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))">
           <NuxtLink
-            v-for="c in categories"
+            v-for="c in cats"
             :key="c.name"
             :to="{ path: `/trip/${trip.id}/budget`, query: { cat: c.name } }"
-            class="bg-paper rounded-field p-[12px_14px] hover:bg-sand-100 transition-colors block"
+            :title="catTitle(c)"
+            class="bg-paper rounded-field px-3 py-3 hover:bg-sand-100 transition-colors block"
           >
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[12.5px] text-muted truncate">{{ SHORT_CAT[c.name] || c.name }}</span>
-              <i v-if="c.alloc > 0 && c.spent > c.alloc" class="i-lucide-alert-triangle text-[13px] text-warn-fg shrink-0" />
+              <span class="text-[13px] text-muted truncate">{{ SHORT_CAT[c.name] || c.name }}</span>
+              <span class="money text-[12px]" :class="catOver(c) ? 'text-warn-fg font-600' : 'text-muted'">
+                {{ c.alloc > 0 ? Math.round(c.pct) + '%' : '' }}
+                <span class="sr-only">{{ catTitle(c) }}</span>
+              </span>
             </div>
-            <div class="flex items-baseline justify-between gap-1 mt-[2px]">
-              <span class="money text-[16px] font-600" :style="{ color: c.spentFg }">{{ c.spentShort }}</span>
-              <span class="money text-[11px]" :style="{ color: c.alloc > 0 && c.spent > c.alloc ? '#C85A28' : '#6C7C7D' }">{{ Math.round(c.pct) }}%</span>
-            </div>
+            <div class="money text-[15px] font-600 mt-1 truncate" :style="{ color: c.spent > 0 ? c.spentFg : undefined }" :class="c.spent > 0 ? '' : 'text-muted'">{{ rp(c.spent) }}</div>
             <div class="mt-2"><CoreBar :pct="c.pct" :color="c.barColor" :height="6" /></div>
           </NuxtLink>
         </div>
-      </div>
+      </section>
 
-      <div v-if="warnings.length" class="card p-[18px_20px]">
-        <div class="font-display text-[17px] font-600">Perlu diperhatikan</div>
+      <section v-if="warnings.length" class="card p-5" aria-labelledby="ov-attention">
+        <h2 id="ov-attention" class="font-display text-[18px] font-600">{{ $t('app.overview.attention') }}</h2>
         <ul class="flex flex-col gap-2 mt-3">
-          <li v-for="(w, i) in warnings" :key="i" class="flex items-start gap-2 text-[13.5px] text-ink-2">
-            <i class="i-lucide-alert-circle text-warn-fg text-[16px] mt-[1px] shrink-0" />
-            <span>{{ w }}</span>
+          <li v-for="(w, i) in warnings" :key="i" class="flex items-start gap-2 text-[14px] text-ink-2">
+            <i class="i-lucide-alert-circle text-warn-fg text-[16px] mt-[2px] shrink-0" aria-hidden="true" />
+            <!-- unsplit expenses: the fix is one tap away -->
+            <NuxtLink v-if="w.kind === 'unsplit' || w.kind === 'joinReview'" :to="`/trip/${trip.id}/expenses`" class="text-ink-2 underline decoration-sand-line3 underline-offset-2 hover:text-teal-700">{{ warnCopy(w) }}</NuxtLink>
+            <span v-else>{{ warnCopy(w) }}</span>
           </li>
         </ul>
-      </div>
+      </section>
 
-      <div class="card p-[18px_20px]">
-        <div class="flex items-center justify-between">
-          <div class="font-display text-[17px] font-600">Hari</div>
-          <NuxtLink :to="`/trip/${trip.id}/days`" class="text-[13px] font-600 text-teal-600">Buka perencana</NuxtLink>
+      <section class="card p-5" aria-labelledby="ov-days">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="ov-days" class="font-display text-[18px] font-600">{{ $t('app.overview.days') }}</h2>
+          <NuxtLink :to="`/trip/${trip.id}/days`" class="min-h-11 inline-flex items-center text-[14px] font-600 text-teal-700 hover:text-teal-600">{{ $t('app.overview.planDays') }}</NuxtLink>
         </div>
-        <div class="grid gap-2 mt-3" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+        <div class="grid gap-2 mt-2" style="grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))">
           <NuxtLink
             v-for="(d, i) in trip.days"
             :key="i"
             :to="`/trip/${trip.id}/days`"
-            class="rounded-field p-[10px_12px] border transition-colors"
-            :class="i === dayIdx ? 'border-teal-600' : 'border-sand-line hover:bg-sand-100'"
-            :style="i === dayIdx ? { background: '#DEEEEC' } : {}"
+            class="rounded-field px-3 py-[10px] border transition-colors"
+            :class="i === todayIdx ? 'border-teal-600 bg-teal-100' : 'border-sand-line hover:bg-sand-100'"
+            :aria-current="i === todayIdx ? 'date' : undefined"
             @click="ui.dayIdx = i"
           >
-            <div class="money text-[12px] text-muted">{{ d.date }}</div>
-            <div class="text-[13.5px] font-600 truncate mt-[2px]">{{ d.title || 'Belum diberi nama' }}</div>
-            <div class="text-[11.5px] text-muted mt-[2px]">{{ d.acts.length }} aktivitas</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="money text-[12px] text-muted">{{ d.date }}</span>
+              <span v-if="i === todayIdx" class="text-[12px] font-600 text-teal-700">{{ $t('app.overview.today') }}</span>
+            </div>
+            <div class="text-[14px] font-600 truncate mt-1">{{ d.title || $t('app.overview.untitled') }}</div>
+            <div class="text-[12px] text-muted mt-1">{{ $t('app.overview.acts', { n: d.acts.length }, d.acts.length) }}</div>
           </NuxtLink>
         </div>
-      </div>
-
+      </section>
     </div>
 
     <!-- rail -->
     <div class="w-full lg:w-[340px] lg:shrink-0 flex flex-col gap-4">
-      <div class="card p-[18px]">
-        <div class="font-display text-[17px] font-600">Berikutnya</div>
+      <section v-if="showNext" class="card p-5" aria-labelledby="ov-next">
+        <h2 id="ov-next" class="font-display text-[18px] font-600">{{ nextTitle }}</h2>
         <div v-if="nextAct" class="mt-2">
-          <div class="text-[14px] font-600">{{ nextAct.time }} · {{ nextAct.title }}</div>
-          <div class="text-[12.5px] text-muted mt-[2px] money">{{ nextAct.cost ? shortRp(nextAct.cost) + ' · ' : '' }}{{ nextAct.cat }}</div>
+          <div class="text-[15px] font-600">{{ [nextAct.time, nextAct.title].filter(Boolean).join(' · ') }}</div>
+          <div class="text-[13px] text-muted mt-1 money">{{ [nextAct.cost ? shortRp(nextAct.cost) : '', nextAct.place].filter(Boolean).join(' · ') }}</div>
         </div>
-        <div v-else class="text-[13px] text-muted mt-2">Belum ada aktivitas hari ini.</div>
-        <NuxtLink :to="`/trip/${trip.id}/days`">
-          <div class="mt-3 bg-teal-100 text-teal-700 rounded-field text-center py-[10px] text-[13.5px] font-600">Lihat hari ini</div>
+        <div v-else class="text-[14px] text-muted mt-2">{{ nextEmpty }}</div>
+        <NuxtLink
+          :to="`/trip/${trip.id}/days`"
+          class="mt-4 min-h-11 flex items-center justify-center bg-teal-100 text-teal-700 rounded-field text-[14px] font-600 transition-colors hover:bg-teal-deep"
+          @click="ui.dayIdx = nextDayIdx"
+        >
+          {{ nextCta }}
         </NuxtLink>
-      </div>
+      </section>
 
-      <div class="card p-[18px]">
-        <div class="flex items-center justify-between">
-          <div class="font-display text-[17px] font-600">Pengeluaran terakhir</div>
-          <NuxtLink :to="`/trip/${trip.id}/expenses`" class="text-[13px] font-600 text-teal-600">Semua</NuxtLink>
+      <section class="card p-5" aria-labelledby="ov-recent">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="ov-recent" class="font-display text-[18px] font-600">{{ $t('app.overview.recent') }}</h2>
+          <NuxtLink :to="`/trip/${trip.id}/expenses`" class="min-h-11 inline-flex items-center text-[14px] font-600 text-teal-700 hover:text-teal-600">{{ $t('app.overview.seeAll') }}</NuxtLink>
         </div>
-        <div class="flex flex-col gap-2 mt-3">
-          <div v-for="l in recent" :key="l.id" class="flex items-center gap-2">
-            <span class="w-[26px] h-[26px] rounded-[8px] flex items-center justify-center shrink-0" :style="{ background: tone(l.cat)[0], color: tone(l.cat)[1] }">
-              <i :class="iconFor(l.cat)" class="text-[13px]" />
-            </span>
-            <span class="text-[13px] text-ink-2 truncate flex-1">{{ l.title }}</span>
-            <span class="money text-[13px] font-600 shrink-0">{{ rp(l.amount) }}</span>
-          </div>
-          <div v-if="!recent.length" class="text-[13px] text-muted">Belum ada pengeluaran.</div>
-        </div>
-      </div>
+        <ul class="flex flex-col mt-1">
+          <li v-for="l in recent" :key="l.id">
+            <NuxtLink
+              :to="`/trip/${trip.id}/expenses`"
+              class="flex items-center gap-3 min-h-11 -mx-2 px-2 rounded-field hover:bg-paper transition-colors"
+            >
+              <i :class="iconFor(l.cat)" class="text-[16px] text-muted shrink-0" aria-hidden="true" />
+              <span class="text-[14px] text-ink-2 truncate flex-1">{{ l.title }}</span>
+              <span class="money text-[14px] font-600 shrink-0">{{ rp(l.amount) }}</span>
+            </NuxtLink>
+          </li>
+          <li v-if="!recent.length" class="text-[14px] text-muted py-2">{{ $t('app.overview.noExpenses') }}</li>
+        </ul>
+      </section>
 
-      <NuxtLink :to="`/trip/${trip.id}/packing`" class="card p-[18px] block hover:shadow-lift transition-shadow">
+      <NuxtLink :to="`/trip/${trip.id}/packing`" class="card p-5 block transition-colors hover:border-sand-line3">
         <div class="flex items-center justify-between">
-          <div class="font-display text-[17px] font-600">Barang bawaan</div>
-          <span class="flex items-center gap-1 money text-[13px] text-muted">{{ packing.done }} / {{ packing.total }} <i class="i-lucide-arrow-up-right text-[15px]" /></span>
+          <h2 class="font-display text-[18px] font-600">{{ $t('app.overview.packing') }}</h2>
+          <span class="flex items-center gap-1 money text-[13px] text-muted">{{ packing.done }} / {{ packing.total }} <i class="i-lucide-arrow-up-right text-[16px]" aria-hidden="true" /></span>
         </div>
-        <div class="mt-3"><CoreBar :pct="packing.total ? (packing.done / packing.total) * 100 : 0" :color="'#2F6B54'" /></div>
-        <div class="text-[12.5px] mt-2" :class="packing.reqLeft > 0 ? 'text-warn-fg font-600' : 'text-muted'">
-          {{ packing.reqLeft > 0 ? packing.reqLeft + ' wajib belum dicentang' : 'Semua wajib sudah dicentang' }}
-        </div>
+        <div class="mt-3"><CoreBar :pct="packing.total ? (packing.done / packing.total) * 100 : 0" :color="BAR_OK" /></div>
+        <div class="text-[13px] mt-2" :class="packing.reqLeft > 0 ? 'text-warn-fg font-600' : 'text-muted'">{{ packCopy }}</div>
       </NuxtLink>
     </div>
 
     <!-- map: full-width, below everything (on mobile it falls under "Berikutnya") -->
     <MapsPanel
       class="w-full"
-      heading="Peta trip"
+      :heading="$t('app.overview.map')"
       :single="{ name: trip.place, placeId: trip.placeId }"
       :stops="allPlaces"
       :context="trip.place"

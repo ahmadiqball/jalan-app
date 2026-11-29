@@ -1,5 +1,6 @@
 <template>
-  <div class="min-h-screen bg-paper">
+  <div class="min-h-[100dvh] bg-paper">
+    <CorePwaStatus />
     <slot />
     <CoreConfirm />
     <CoreAccountLoading />

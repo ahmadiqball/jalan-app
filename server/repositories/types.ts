@@ -50,6 +50,12 @@ export interface PackRecItem {
   mats?: string[]
   /** surface when the trip has activities in these categories (empty = any) */
   cats?: string[]
+  /** one per trip, brought by one person (P3K, speaker) */
+  shared?: boolean
+  /** part of the starter list a trip can start from (else only a suggestion) */
+  starter?: boolean
+  /** the recommended product, shown next to the buy link */
+  product?: string
 }
 export interface ContentDoc {
   recs: PackRecItem[]
@@ -62,7 +68,10 @@ export interface ContentRepository {
 
 /** Starter templates, one row per template (data = a full trip document). */
 export interface TemplateRepository {
+  /** published routes only (public catalog) */
   list(): Promise<TemplateTrip[]>
+  /** every route incl. drafts, with `published` on each document (admin) */
+  listAll(): Promise<TemplateTrip[]>
   get(id: string): Promise<TemplateTrip | null>
   upsert(tpl: TemplateTrip): Promise<TemplateTrip>
   remove(id: string): Promise<boolean>
