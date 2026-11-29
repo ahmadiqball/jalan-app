@@ -92,6 +92,14 @@ export async function runCase(meta, opts, fn) {
   // admin: reads mirror the public data, writes are captured
   await ctx.route('**/api/admin/templates', async (r) => r.fulfill({ response: await r.fetch({ url: BASE + '/api/templates' }) }))
   await ctx.route(/\/api\/admin\/templates\/[^/]+$/, (r) => { backend.contentPuts.push({ url: r.request().url(), body: r.request().postDataJSON() }); r.fulfill({ json: { ok: true } }) })
+  // admin Kurasi: reads mirror the public guide data, saves are captured
+  await ctx.route('**/api/admin/destinations', async (r) => r.fulfill({ response: await r.fetch({ url: BASE + '/api/guides' }) }))
+  await ctx.route(/\/api\/admin\/destinations\/[^/]+$/, async (r) => {
+    if (r.request().method() === 'PUT') { backend.contentPuts.push({ url: r.request().url(), body: r.request().postDataJSON() }); return r.fulfill({ json: r.request().postDataJSON() }) }
+    const slug = r.request().url().split('/').pop().replace(/^dest-/, '')
+    return r.fulfill({ response: await r.fetch({ url: BASE + '/api/guides/' + slug }) })
+  })
+  await ctx.route(/\/api\/admin\/places\/[^/]+$/, (r) => { backend.contentPuts.push({ url: r.request().url(), body: r.request().postDataJSON() }); r.fulfill({ json: r.request().postDataJSON() }) })
   await ctx.route('**/api/admin/clicks', (r) => r.fulfill({ json: { available: true, days: 30, counts: { 'r-powerbank': 12 } } }))
   await ctx.route('**/api/content', async (r) => {
     if (r.request().method() === 'PUT') { backend.contentPuts.push({ url: '/api/content', body: r.request().postDataJSON() }); return r.fulfill({ json: r.request().postDataJSON() }) }

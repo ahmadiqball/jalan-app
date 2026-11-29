@@ -8,7 +8,7 @@ import {
   looseCategories,
   tripWarnings,
 } from '~/utils/derive'
-import { packingProgress } from '~/utils/packing'
+import { personalPackProgress } from '~/utils/packing'
 import { defaultPayerId } from '#shared/utils/split'
 
 /** Reactive derived data for a trip. Pass a ref/getter that yields the trip. */
@@ -23,7 +23,7 @@ export function useDerived(trip: MaybeRefOrGetter<Trip>) {
     categories: computed(() => categoryRows(t())),
     donut: computed(() => donutStops(t())),
     loose: computed(() => looseCategories(t())),
-    packing: computed(() => packingProgress(t(), me())),
+    packing: computed(() => personalPackProgress(t(), me())),
     warnings: computed(() => tripWarnings(t(), me())),
   }
 }

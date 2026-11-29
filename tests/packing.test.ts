@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PackItem } from '~/types/domain'
-import { isPacked, needsBuy, packingProgress, toggleBuy, togglePacked } from '~/utils/packing'
+import { isPacked, needsBuy, personalPackProgress, toggleBuy, togglePacked } from '~/utils/packing'
 
 const item = (extra: Partial<PackItem> = {}): PackItem => ({ id: 'p1', label: 'Powerbank', req: true, done: false, ...extra })
 
@@ -35,7 +35,7 @@ describe('packing ticks', () => {
 
   it('progress counts my items and shared ones I bring', () => {
     const packing = [{ name: 'Umum', items: [item({ id: 'a' }), item({ id: 'b', shared: true, bringer: 'aldo' }), item({ id: 'c', shared: true, bringer: 'ridha', done: true })] }]
-    const p = packingProgress({ packing } as never, 'ridha')
+    const p = personalPackProgress({ packing } as never, 'ridha')
     expect(p.total).toBe(2)
     expect(p.done).toBe(1)
     expect(p.sharedAssigned).toBe(2)
