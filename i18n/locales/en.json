@@ -21,7 +21,8 @@
     "admin": "Admin",
     "logout": "Sign out",
     "language": "Language",
-    "subscription": "Subscription"
+    "subscription": "Subscription",
+    "account": "Account"
   },
   "login": {
     "title": "Sign in",
@@ -32,15 +33,19 @@
     "headline": "Your itinerary, budget, and packing in one place.",
     "blurb": "Log spending as you go, so you know what's left before the last day.",
     "googleError": "Google sign-in failed.",
-    "emailToggle": "Sign in with email",
     "emailLabel": "Email",
     "passwordLabel": "Password",
     "emailSubmit": "Sign in",
-    "emailHint": "For accounts set up by the Kelana team. New accounts sign up with Google.",
     "emailMissing": "Enter your email and password first.",
-    "emailInvalid": "That email or password isn't right.",
+    "emailInvalid": "That email or password isn't right. Never set a password? Sign in with Google first, then add one on your Account page.",
     "emailUnconfirmed": "This account isn't confirmed yet. Contact the Kelana team.",
-    "emailError": "Couldn't sign in. Try again in a moment."
+    "emailError": "Couldn't sign in. Try again in a moment.",
+    "or": "or sign in with email",
+    "emailForm": "Sign in with email",
+    "forgot": "Forgot password?",
+    "forgotBody": "Sign in with Google, then set a new password on your Account page.",
+    "noAccount": "Don't have an account?",
+    "signUpGoogle": "Sign up with Google"
   },
   "status": {
     "live": "In progress",
@@ -799,5 +804,34 @@
     "updateBody": "Reload to get the latest fixes.",
     "updateNow": "Reload",
     "later": "Later"
+  },
+  "account": {
+    "title": "Account",
+    "profile": "Profile",
+    "methodsTitle": "How you sign in",
+    "methodsSub": "Your account was made with Google. Add a password to also sign in with your email.",
+    "on": "On",
+    "off": "Not yet",
+    "emailPassword": "Email and password",
+    "setTitle": "Create a password",
+    "setSub": "Then you can sign in with {email} and this password, as well as with Google.",
+    "changeTitle": "Change password",
+    "changeSub": "You don't need the old password since you're signed in.",
+    "newPw": "New password",
+    "repeatPw": "Repeat password",
+    "showPw": "Show password",
+    "setCta": "Save password",
+    "changeCta": "Change password",
+    "pwShort": "At least {n} characters.",
+    "pwMismatch": "The passwords don't match yet.",
+    "pwSame": "That's your current password. Pick a different one.",
+    "pwWeak": "That password is too weak. Make it longer or mix letters and numbers.",
+    "pwReauth": "For security, sign in with Google again, then change your password.",
+    "reauthCta": "Sign in with Google again",
+    "pwError": "Couldn't save the password. Try again in a moment.",
+    "pwSet": "Password created. You can now sign in with your email too.",
+    "pwChanged": "Password changed",
+    "forgotNote": "Forgot your password? Sign in with Google, then create a new one here.",
+    "methodsSubTeam": "This account was set up by the Kelana team and signs in with email and password."
   }
 }

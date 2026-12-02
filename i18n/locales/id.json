@@ -21,7 +21,8 @@
     "admin": "Admin",
     "logout": "Keluar",
     "language": "Bahasa",
-    "subscription": "Langganan"
+    "subscription": "Langganan",
+    "account": "Akun"
   },
   "login": {
     "title": "Masuk",
@@ -32,15 +33,19 @@
     "headline": "Rencana jalan, anggaran, dan barang di satu tempat.",
     "blurb": "Catat pengeluaran sambil jalan, biar tahu sisa anggaran sebelum hari terakhir.",
     "googleError": "Gagal masuk dengan Google.",
-    "emailToggle": "Masuk dengan email",
     "emailLabel": "Email",
     "passwordLabel": "Kata sandi",
     "emailSubmit": "Masuk",
-    "emailHint": "Untuk akun yang dibuatkan tim Kelana. Akun baru dibuat lewat Google.",
     "emailMissing": "Isi email dan kata sandinya dulu.",
-    "emailInvalid": "Email atau kata sandi salah.",
+    "emailInvalid": "Email atau kata sandi salah. Belum pernah membuat kata sandi? Masuk dengan Google dulu, lalu buat di halaman Akun.",
     "emailUnconfirmed": "Akun ini belum dikonfirmasi. Hubungi tim Kelana.",
-    "emailError": "Gagal masuk. Coba lagi sebentar lagi."
+    "emailError": "Gagal masuk. Coba lagi sebentar lagi.",
+    "or": "atau masuk dengan email",
+    "emailForm": "Masuk dengan email",
+    "forgot": "Lupa kata sandi?",
+    "forgotBody": "Masuk dengan Google, lalu buat kata sandi baru di halaman Akun.",
+    "noAccount": "Belum punya akun?",
+    "signUpGoogle": "Daftar dengan Google"
   },
   "status": {
     "live": "Sedang jalan",
@@ -799,5 +804,34 @@
     "updateBody": "Muat ulang untuk memakai perbaikan terbaru.",
     "updateNow": "Muat ulang",
     "later": "Nanti"
+  },
+  "account": {
+    "title": "Akun",
+    "profile": "Profil",
+    "methodsTitle": "Cara masuk",
+    "methodsSub": "Akunmu dibuat dengan Google. Tambahkan kata sandi supaya bisa masuk juga dengan email.",
+    "on": "Aktif",
+    "off": "Belum",
+    "emailPassword": "Email dan kata sandi",
+    "setTitle": "Buat kata sandi",
+    "setSub": "Setelah ini kamu bisa masuk dengan {email} dan kata sandi ini, selain dengan Google.",
+    "changeTitle": "Ganti kata sandi",
+    "changeSub": "Kata sandi lama tidak perlu diisi karena kamu sudah masuk.",
+    "newPw": "Kata sandi baru",
+    "repeatPw": "Ulangi kata sandi",
+    "showPw": "Tampilkan kata sandi",
+    "setCta": "Simpan kata sandi",
+    "changeCta": "Ganti kata sandi",
+    "pwShort": "Minimal {n} karakter.",
+    "pwMismatch": "Kedua kata sandi belum sama.",
+    "pwSame": "Kata sandinya sama dengan yang lama. Pakai yang lain.",
+    "pwWeak": "Kata sandi terlalu lemah. Pakai yang lebih panjang atau campur huruf dan angka.",
+    "pwReauth": "Demi keamanan, masuk ulang dengan Google dulu, lalu ganti kata sandinya.",
+    "reauthCta": "Masuk ulang dengan Google",
+    "pwError": "Kata sandi gagal disimpan. Coba lagi sebentar lagi.",
+    "pwSet": "Kata sandi dibuat. Sekarang kamu bisa masuk dengan email juga.",
+    "pwChanged": "Kata sandi diganti",
+    "forgotNote": "Lupa kata sandi? Masuk dengan Google, lalu buat yang baru di sini.",
+    "methodsSubTeam": "Akun ini dibuat oleh tim Kelana dan masuk dengan email dan kata sandi."
   }
 }

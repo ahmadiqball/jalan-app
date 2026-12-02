@@ -33,8 +33,8 @@ async function google() {
   if (!r.ok) err.value = r.error || t('login.googleError')
 }
 
-// email + password: for accounts the team creates (reviewers), so it stays tucked away
-const emailOpen = ref(false)
+// email + password: the second way into an account made with Google
+const forgotOpen = ref(false)
 const email = ref('')
 const password = ref('')
 async function emailSignIn() {
@@ -85,30 +85,32 @@ async function emailSignIn() {
           <CoreButton variant="primary" block :disabled="busy" @click="google">
             <i class="i-lucide-chrome text-[16px]" /> {{ busy ? $t('login.busy') : $t('login.google') }}
           </CoreButton>
-          <button
-            v-if="!emailOpen"
-            type="button"
-            class="self-center min-h-11 px-3 rounded-pill text-[13.5px] font-600 text-ink-2 transition-colors hover:text-teal-700"
-            @click="emailOpen = true"
-          >
-            {{ $t('login.emailToggle') }}
-          </button>
-          <form v-else class="flex flex-col gap-3 pt-2" novalidate @submit.prevent="emailSignIn">
-            <label class="flex flex-col gap-2">
-              <span class="text-[13px] font-600 text-ink-2">{{ $t('login.emailLabel') }}</span>
-              <input v-model="email" type="email" name="email" autocomplete="username" inputmode="email" class="field" required>
-            </label>
-            <label class="flex flex-col gap-2">
-              <span class="text-[13px] font-600 text-ink-2">{{ $t('login.passwordLabel') }}</span>
-              <input v-model="password" type="password" name="password" autocomplete="current-password" class="field" required>
-            </label>
-            <CoreButton type="submit" variant="ghost" block :disabled="busy">{{ busy ? $t('login.busy') : $t('login.emailSubmit') }}</CoreButton>
-            <p class="text-[12.5px] text-muted">{{ $t('login.emailHint') }}</p>
-          </form>
         </div>
 
+        <!-- a second way in: the password set on /akun (or a team-made account) -->
+        <div class="flex items-center gap-3 text-[12.5px] text-muted" aria-hidden="true">
+          <span class="flex-1 h-px bg-sand-line" />{{ $t('login.or') }}<span class="flex-1 h-px bg-sand-line" />
+        </div>
+        <form class="flex flex-col gap-3" novalidate :aria-label="$t('login.emailForm')" @submit.prevent="emailSignIn">
+          <label class="flex flex-col gap-2">
+            <span class="text-[13px] font-600 text-ink-2">{{ $t('login.emailLabel') }}</span>
+            <input v-model="email" type="email" name="email" autocomplete="username" inputmode="email" class="field" required>
+          </label>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="login-password" class="text-[13px] font-600 text-ink-2">{{ $t('login.passwordLabel') }}</label>
+              <button type="button" class="min-h-8 text-[12.5px] font-600 text-teal-700 hover:underline" :aria-expanded="forgotOpen" @click="forgotOpen = !forgotOpen">{{ $t('login.forgot') }}</button>
+            </div>
+            <input id="login-password" v-model="password" type="password" name="password" autocomplete="current-password" class="field" required>
+          </div>
+          <p v-if="forgotOpen" class="text-[13px] text-ink-2 bg-sand-100 rounded-banner px-[14px] py-[10px] leading-[1.5]">{{ $t('login.forgotBody') }}</p>
+          <CoreButton type="submit" variant="ghost" block :disabled="busy">{{ busy ? $t('login.busy') : $t('login.emailSubmit') }}</CoreButton>
+        </form>
+
+
         <div class="border-t border-sand-line pt-4 text-[13px] text-muted">
-          {{ $t('login.cloudNote') }}
+          {{ $t('login.noAccount') }}
+          <button type="button" class="font-700 text-teal-700 hover:underline" @click="google">{{ $t('login.signUpGoogle') }}</button>
         </div>
       </div>
     </div>
