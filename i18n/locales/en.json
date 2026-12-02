@@ -31,7 +31,16 @@
     "busy": "One sec…",
     "headline": "Your itinerary, budget, and packing in one place.",
     "blurb": "Log spending as you go, so you know what's left before the last day.",
-    "googleError": "Google sign-in failed."
+    "googleError": "Google sign-in failed.",
+    "emailToggle": "Sign in with email",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "emailSubmit": "Sign in",
+    "emailHint": "For accounts set up by the Kelana team. New accounts sign up with Google.",
+    "emailMissing": "Enter your email and password first.",
+    "emailInvalid": "That email or password isn't right.",
+    "emailUnconfirmed": "This account isn't confirmed yet. Contact the Kelana team.",
+    "emailError": "Couldn't sign in. Try again in a moment."
   },
   "status": {
     "live": "In progress",

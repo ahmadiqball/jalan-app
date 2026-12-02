@@ -31,7 +31,16 @@
     "busy": "Sebentar…",
     "headline": "Rencana jalan, anggaran, dan barang di satu tempat.",
     "blurb": "Catat pengeluaran sambil jalan, biar tahu sisa anggaran sebelum hari terakhir.",
-    "googleError": "Gagal masuk dengan Google."
+    "googleError": "Gagal masuk dengan Google.",
+    "emailToggle": "Masuk dengan email",
+    "emailLabel": "Email",
+    "passwordLabel": "Kata sandi",
+    "emailSubmit": "Masuk",
+    "emailHint": "Untuk akun yang dibuatkan tim Kelana. Akun baru dibuat lewat Google.",
+    "emailMissing": "Isi email dan kata sandinya dulu.",
+    "emailInvalid": "Email atau kata sandi salah.",
+    "emailUnconfirmed": "Akun ini belum dikonfirmasi. Hubungi tim Kelana.",
+    "emailError": "Gagal masuk. Coba lagi sebentar lagi."
   },
   "status": {
     "live": "Sedang jalan",

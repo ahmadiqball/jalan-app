@@ -6,7 +6,7 @@ useHead({ title: () => t('login.title') + ' · Kelana' })
 const session = useSessionStore()
 const route = useRoute()
 const localePath = useLocalePath()
-const { signInGoogle } = useAuth()
+const { signInGoogle, signInPassword } = useAuth()
 
 const err = ref('')
 const busy = ref(false)
@@ -31,6 +31,20 @@ async function google() {
   const r = await signInGoogle(next.value)
   busy.value = false
   if (!r.ok) err.value = r.error || t('login.googleError')
+}
+
+// email + password: for accounts the team creates (reviewers), so it stays tucked away
+const emailOpen = ref(false)
+const email = ref('')
+const password = ref('')
+async function emailSignIn() {
+  if (busy.value) return
+  err.value = ''
+  if (!email.value.trim() || !password.value) { err.value = t('login.emailMissing'); return }
+  busy.value = true
+  const r = await signInPassword(email.value, password.value)
+  busy.value = false
+  if (!r.ok) err.value = r.error === 'invalid' ? t('login.emailInvalid') : r.error === 'unconfirmed' ? t('login.emailUnconfirmed') : t('login.emailError')
 }
 </script>
 
@@ -71,6 +85,26 @@ async function google() {
           <CoreButton variant="primary" block :disabled="busy" @click="google">
             <i class="i-lucide-chrome text-[16px]" /> {{ busy ? $t('login.busy') : $t('login.google') }}
           </CoreButton>
+          <button
+            v-if="!emailOpen"
+            type="button"
+            class="self-center min-h-11 px-3 rounded-pill text-[13.5px] font-600 text-ink-2 transition-colors hover:text-teal-700"
+            @click="emailOpen = true"
+          >
+            {{ $t('login.emailToggle') }}
+          </button>
+          <form v-else class="flex flex-col gap-3 pt-2" novalidate @submit.prevent="emailSignIn">
+            <label class="flex flex-col gap-2">
+              <span class="text-[13px] font-600 text-ink-2">{{ $t('login.emailLabel') }}</span>
+              <input v-model="email" type="email" name="email" autocomplete="username" inputmode="email" class="field" required>
+            </label>
+            <label class="flex flex-col gap-2">
+              <span class="text-[13px] font-600 text-ink-2">{{ $t('login.passwordLabel') }}</span>
+              <input v-model="password" type="password" name="password" autocomplete="current-password" class="field" required>
+            </label>
+            <CoreButton type="submit" variant="ghost" block :disabled="busy">{{ busy ? $t('login.busy') : $t('login.emailSubmit') }}</CoreButton>
+            <p class="text-[12.5px] text-muted">{{ $t('login.emailHint') }}</p>
+          </form>
         </div>
 
         <div class="border-t border-sand-line pt-4 text-[13px] text-muted">

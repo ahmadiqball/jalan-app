@@ -20,5 +20,16 @@ export function useAuth() {
     return { ok: true } // browser redirects to Google; session resolves on return
   }
 
-  return { signInGoogle, signOut }
+  /** Email + password, for accounts the team creates (e.g. a payment reviewer).
+   *  There is no sign-up form: new users join with Google. */
+  async function signInPassword(email: string, password: string): Promise<Result> {
+    if (!client) return { ok: false, error: 'Auth belum siap' }
+    const { error } = await client.auth.signInWithPassword({ email: email.trim(), password })
+    if (!error) return { ok: true } // onAuthStateChange takes it from here
+    if (/invalid login credentials/i.test(error.message)) return { ok: false, error: 'invalid' }
+    if (/email not confirmed/i.test(error.message)) return { ok: false, error: 'unconfirmed' }
+    return { ok: false, error: error.message }
+  }
+
+  return { signInGoogle, signInPassword, signOut }
 }
