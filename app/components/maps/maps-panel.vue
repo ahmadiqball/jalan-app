@@ -52,8 +52,8 @@ const openLabel = computed(() => (isRoute.value ? 'Buka rute di Maps' : 'Buka di
         <i class="i-lucide-map text-teal-600 text-[16px]" />
         <div class="font-display text-[16px] font-600">{{ heading }}</div>
       </div>
-      <a :href="openUrl" target="_blank" rel="noopener" class="text-[12.5px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 shrink-0">
-        {{ openLabel }} <i class="i-lucide-external-link text-[13px]" />
+      <a :href="openUrl" target="_blank" rel="noopener" class="text-[12px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 shrink-0">
+        {{ openLabel }} <i class="i-lucide-external-link text-[14px]" />
       </a>
     </div>
 
@@ -72,8 +72,8 @@ const openLabel = computed(() => (isRoute.value ? 'Buka rute di Maps' : 'Buka di
       class="mt-3 rounded-field border border-dashed border-sand-line3 bg-paper flex flex-col items-center justify-center text-center gap-1 p-4"
       :style="{ height: height + 'px' }"
     >
-      <i class="i-lucide-map-pin text-[22px] text-muted" />
-      <div class="text-[12.5px] text-muted max-w-[240px]">
+      <i class="i-lucide-map-pin text-[24px] text-muted" />
+      <div class="text-[12px] text-muted max-w-[240px]">
         Pratinjau peta muncul saat kunci Google Maps dipasang. Link di bawah tetap jalan tanpa kunci.
       </div>
     </div>
@@ -86,9 +86,9 @@ const openLabel = computed(() => (isRoute.value ? 'Buka rute di Maps' : 'Buka di
         :href="searchUrl(s, context)"
         target="_blank"
         rel="noopener"
-        class="flex items-center gap-1 rounded-pill border border-sand-line2 px-[11px] py-[6px] text-[12.5px] text-ink-2 hover:border-teal-600 hover:text-teal-700 transition-colors max-w-full"
+        class="flex items-center gap-1 rounded-pill border border-sand-line2 px-[11px] py-[6px] text-[12px] text-ink-2 hover:border-teal-600 hover:text-teal-700 transition-colors max-w-full"
       >
-        <i class="i-lucide-map-pin text-[13px] text-teal-600 shrink-0" />
+        <i class="i-lucide-map-pin text-[14px] text-teal-600 shrink-0" />
         <span class="truncate">{{ s.label }}</span>
       </a>
     </div>

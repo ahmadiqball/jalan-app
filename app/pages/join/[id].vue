@@ -31,13 +31,13 @@ onMounted(async () => {
     <div class="card p-[28px_30px] max-w-[380px] w-full text-center flex flex-col items-center gap-3">
       <CoreLogo :size="30" :text-size="20" />
       <template v-if="state === 'working'">
-        <i class="i-lucide-loader-circle animate-spin text-[22px] text-teal-600 mt-2" />
+        <i class="i-lucide-loader-circle animate-spin text-[24px] text-teal-600 mt-2" />
         <div class="text-[14px] text-ink-2">{{ message }}</div>
       </template>
       <template v-else>
         <i class="i-lucide-link-2-off text-[24px] text-warn-fg mt-2" />
-        <div class="text-[15px] font-600">Gagal gabung</div>
-        <div class="text-[13.5px] text-muted">{{ message }}</div>
+        <div class="text-[16px] font-600">Gagal gabung</div>
+        <div class="text-[14px] text-muted">{{ message }}</div>
         <NuxtLink to="/beranda" class="mt-2"><CoreButton variant="ghost">Ke beranda</CoreButton></NuxtLink>
       </template>
     </div>

@@ -90,15 +90,15 @@ function removeRow(r: PackRecItem) {
         <CoreSelect v-model="filterGroup" :options="[{ value: 'all', label: 'Semua' }, ...GROUPS.map((g) => ({ value: g, label: g }))]" />
       </label>
       <div class="ml-auto flex flex-wrap gap-2">
-        <CoreButton variant="ghost" @click="importOpen = true"><i class="i-lucide-sheet text-[15px]" aria-hidden="true" /> Impor dari spreadsheet</CoreButton>
+        <CoreButton variant="ghost" @click="importOpen = true"><i class="i-lucide-sheet text-[16px]" aria-hidden="true" /> Impor dari spreadsheet</CoreButton>
         <CoreButton variant="primary" @click="openAdd">+ Barang</CoreButton>
       </div>
     </div>
-    <p class="text-[13px] text-ink-2">
+    <p class="text-[14px] text-ink-2">
       {{ recs.length }} barang di katalog · {{ starterCount }} masuk daftar awal.
       <span class="text-muted">Daftar awal = yang ditawarkan saat tab Barang sebuah trip masih kosong, disaring per jenis trip.</span>
     </p>
-    <p v-if="clicks && !clicks.available" class="text-[12.5px] text-muted">Jumlah klik link belum aktif: jalankan migrasi <span class="money">0009_affiliate_clicks.sql</span> di Supabase.</p>
+    <p v-if="clicks && !clicks.available" class="text-[12px] text-muted">Jumlah klik link belum aktif: jalankan migrasi <span class="money">0009_affiliate_clicks.sql</span> di Supabase.</p>
 
     <!-- table -->
     <div class="card overflow-x-auto">
@@ -114,23 +114,23 @@ function removeRow(r: PackRecItem) {
         <div v-for="r in filtered" :key="r.id" class="flex items-center gap-4 px-[18px] py-[11px] border-b border-sand-100 last:border-0">
           <div class="flex-1 min-w-0">
             <div class="text-[14px] font-600 truncate">{{ r.label || '—' }}</div>
-            <div class="flex flex-wrap gap-x-2 gap-y-1 mt-[2px] text-[11.5px]">
+            <div class="flex flex-wrap gap-x-2 gap-y-1 mt-[2px] text-[12px]">
               <span v-if="r.starter" class="font-600 text-teal-700">Daftar awal</span>
               <span v-if="r.shared" class="text-ink-2">Bersama</span>
-              <a v-if="r.url" :href="r.url" target="_blank" rel="noopener" class="text-teal-600 inline-flex items-center gap-1">Link beli <i class="i-lucide-external-link text-[11px]" /></a>
+              <a v-if="r.url" :href="r.url" target="_blank" rel="noopener" class="text-teal-600 inline-flex items-center gap-1">Link beli <i class="i-lucide-external-link text-[12px]" /></a>
               <span v-if="r.product" class="text-muted truncate max-w-[220px]">{{ r.product }}</span>
               <span v-if="r.mats?.length" class="text-muted">jenis trip: {{ r.mats.join(', ') }}</span>
             </div>
           </div>
           <div class="w-[200px] flex flex-wrap gap-1">
-            <span v-for="g in r.groups" :key="g" class="rounded-pill bg-teal-100 text-teal-700 px-[9px] py-[3px] text-[11px] font-600">{{ g }}</span>
+            <span v-for="g in r.groups" :key="g" class="rounded-pill bg-teal-100 text-teal-700 px-[9px] py-[3px] text-[12px] font-600">{{ g }}</span>
           </div>
-          <div class="w-[180px] text-[12.5px] text-ink-2 truncate">{{ (r.cats || []).join(', ') || '—' }}</div>
+          <div class="w-[180px] text-[12px] text-ink-2 truncate">{{ (r.cats || []).join(', ') || '—' }}</div>
           <div class="w-[70px] text-center">
             <i v-if="r.req" class="i-lucide-check text-teal-600 text-[16px]" />
             <span v-else class="text-muted">–</span>
           </div>
-          <div class="w-[90px] text-center money text-[13px]" :class="clicks?.counts[r.id] ? 'font-600' : 'text-muted'">
+          <div class="w-[90px] text-center money text-[14px]" :class="clicks?.counts[r.id] ? 'font-600' : 'text-muted'">
             {{ r.url && clicks?.available ? (clicks.counts[r.id] || 0) : '–' }}
           </div>
           <div class="w-[70px] flex justify-end gap-1">
@@ -138,7 +138,7 @@ function removeRow(r: PackRecItem) {
             <button class="w-[30px] h-[30px] rounded-full text-muted hover:text-warn-fg hover:bg-warn-bg flex items-center justify-center" title="Hapus" @click="removeRow(r)"><i class="i-lucide-trash-2 text-[14px]" /></button>
           </div>
         </div>
-        <div v-if="!filtered.length" class="px-[18px] py-8 text-muted text-[13.5px]">Tidak ada barang untuk filter ini.</div>
+        <div v-if="!filtered.length" class="px-[18px] py-8 text-muted text-[14px]">Tidak ada barang untuk filter ini.</div>
       </div>
     </div>
 
@@ -150,19 +150,19 @@ function removeRow(r: PackRecItem) {
         <CoreInput v-model="draft.label" label="Nama barang" placeholder="mis. Dry bag" />
         <div class="flex flex-col gap-1">
           <CoreInput :model-value="draft.url || ''" label="Link beli / referral (opsional)" placeholder="https://s.shopee.co.id/…" @update:model-value="draft.url = $event" />
-          <span v-if="linkError" class="text-[12.5px] text-warn-fg" role="alert">Link harus diawali https://</span>
+          <span v-if="linkError" class="text-[12px] text-warn-fg" role="alert">Link harus diawali https://</span>
           <span v-else class="text-[12px] text-muted">User melihatnya lewat link Kelana (/go/…), jadi kalau link ini berubah cukup diganti di sini.</span>
         </div>
         <CoreInput :model-value="draft.product || ''" label="Nama produk yang direkomendasikan (opsional)" placeholder="mis. Powerbank 10.000 mAh fast charging" @update:model-value="draft.product = $event" />
 
         <div>
-          <span class="text-[12.5px] font-600 text-ink-2">Grup barang (boleh lebih dari satu)</span>
+          <span class="text-[12px] font-600 text-ink-2">Grup barang (boleh lebih dari satu)</span>
           <div class="flex flex-wrap gap-2 mt-2">
             <button
               v-for="g in GROUPS"
               :key="g"
               type="button"
-              class="rounded-pill px-[12px] py-[6px] text-[12.5px] font-600 border transition-colors"
+              class="rounded-pill px-[12px] py-[6px] text-[12px] font-600 border transition-colors"
               :class="draft.groups?.includes(g) ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'"
               @click="toggle('groups', g)"
             >
@@ -172,13 +172,13 @@ function removeRow(r: PackRecItem) {
         </div>
 
         <div>
-          <span class="text-[12.5px] font-600 text-ink-2">Muncul untuk kategori aktivitas (kosong = semua)</span>
+          <span class="text-[12px] font-600 text-ink-2">Muncul untuk kategori aktivitas (kosong = semua)</span>
           <div class="flex flex-wrap gap-2 mt-2">
             <button
               v-for="c in CATS"
               :key="c"
               type="button"
-              class="rounded-pill px-[12px] py-[6px] text-[12.5px] font-600 border transition-colors"
+              class="rounded-pill px-[12px] py-[6px] text-[12px] font-600 border transition-colors"
               :class="draft.cats?.includes(c) ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'"
               @click="toggle('cats', c)"
             >
@@ -188,13 +188,13 @@ function removeRow(r: PackRecItem) {
         </div>
 
         <div>
-          <span class="text-[12.5px] font-600 text-ink-2">Muncul untuk motif (kosong = semua)</span>
+          <span class="text-[12px] font-600 text-ink-2">Muncul untuk motif (kosong = semua)</span>
           <div class="flex flex-wrap gap-2 mt-2">
             <button
               v-for="m in MAT_KEYS"
               :key="m"
               type="button"
-              class="rounded-pill px-[12px] py-[6px] text-[12.5px] font-600 border transition-colors"
+              class="rounded-pill px-[12px] py-[6px] text-[12px] font-600 border transition-colors"
               :class="draft.mats?.includes(m) ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'"
               @click="toggle('mats', m)"
             >
@@ -203,20 +203,20 @@ function removeRow(r: PackRecItem) {
           </div>
         </div>
 
-        <label class="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer">
+        <label class="flex items-center gap-2 text-[14px] text-ink-2 cursor-pointer">
           <CoreCheckbox :model-value="!!draft.req" @update:model-value="draft.req = $event" /> Barang wajib
         </label>
-        <label class="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer">
+        <label class="flex items-center gap-2 text-[14px] text-ink-2 cursor-pointer">
           <CoreCheckbox :model-value="!!draft.starter" @update:model-value="draft.starter = $event" /> Masuk daftar awal (ditawarkan saat daftar trip masih kosong)
         </label>
-        <label class="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer">
+        <label class="flex items-center gap-2 text-[14px] text-ink-2 cursor-pointer">
           <CoreCheckbox :model-value="!!draft.shared" @update:model-value="draft.shared = $event" /> Barang bersama (cukup satu orang yang bawa)
         </label>
       </div>
       <template #footer>
         <div class="flex justify-end gap-3">
-          <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[13.5px]" @click="open = false">Batal</CoreButton>
-          <CoreButton variant="primary" class="!px-[18px] !py-[10px] !text-[13.5px]" @click="apply">{{ editIndex === null ? 'Tambah' : 'Simpan' }}</CoreButton>
+          <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[14px]" @click="open = false">Batal</CoreButton>
+          <CoreButton variant="primary" class="!px-[18px] !py-[10px] !text-[14px]" @click="apply">{{ editIndex === null ? 'Tambah' : 'Simpan' }}</CoreButton>
         </div>
       </template>
     </CoreDialog>

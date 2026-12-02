@@ -60,28 +60,28 @@ function apply() {
   <CoreDialog v-model:open="open" side="center" :width="720" title="Impor daftar barang">
     <div class="flex flex-col gap-4">
       <!-- 1. where the sheet comes from -->
-      <ol class="text-[13px] text-ink-2 leading-[1.6] list-decimal pl-5">
+      <ol class="text-[14px] text-ink-2 leading-[1.6] list-decimal pl-5">
         <li>Isi di Google Sheets atau Excel. Baris pertama judul kolom: <span class="font-600">barang, grup, wajib, bersama, daftar_awal, jenis_trip, aktivitas, link, produk</span>.</li>
         <li>Blok semua sel termasuk judulnya, salin, lalu tempel di bawah. Atau pilih file CSV.</li>
       </ol>
       <div class="flex flex-wrap gap-2">
-        <CoreButton variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[13px]" @click="download('contoh-daftar-barang.csv', packTemplateCsv())">
-          <i class="i-lucide-file-down text-[15px]" aria-hidden="true" /> Unduh contoh
+        <CoreButton variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[14px]" @click="download('contoh-daftar-barang.csv', packTemplateCsv())">
+          <i class="i-lucide-file-down text-[16px]" aria-hidden="true" /> Unduh contoh
         </CoreButton>
-        <CoreButton v-if="recs.length" variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[13px]" @click="download('daftar-barang-kelana.csv', toCsv(recs))">
-          <i class="i-lucide-download text-[15px]" aria-hidden="true" /> Unduh daftar sekarang ({{ recs.length }})
+        <CoreButton v-if="recs.length" variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[14px]" @click="download('daftar-barang-kelana.csv', toCsv(recs))">
+          <i class="i-lucide-download text-[16px]" aria-hidden="true" /> Unduh daftar sekarang ({{ recs.length }})
         </CoreButton>
-        <label class="inline-flex items-center gap-2 min-h-10 px-3 rounded-pill border border-sand-line2 text-[13px] font-600 text-ink-2 cursor-pointer transition-colors hover:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600">
-          <i class="i-lucide-upload text-[15px]" aria-hidden="true" /> {{ fileName || 'Pilih file CSV' }}
+        <label class="inline-flex items-center gap-2 min-h-10 px-3 rounded-btn border border-sand-line2 text-[14px] font-600 text-ink-2 cursor-pointer transition-colors hover:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600">
+          <i class="i-lucide-upload text-[16px]" aria-hidden="true" /> {{ fileName || 'Pilih file CSV' }}
           <input type="file" accept=".csv,.tsv,.txt,text/csv" class="sr-only" @change="pickFile">
         </label>
       </div>
       <label class="flex flex-col gap-2">
-        <span class="text-[13px] font-600 text-ink-2">Tempel dari spreadsheet</span>
+        <span class="text-[14px] font-600 text-ink-2">Tempel dari spreadsheet</span>
         <textarea
           v-model="text"
           rows="6"
-          class="field font-mono text-[12.5px] leading-[1.5] whitespace-pre overflow-x-auto"
+          class="field font-mono text-[12px] leading-[1.5] whitespace-pre overflow-x-auto"
           placeholder="barang&#9;grup&#9;wajib&#9;link&#10;Powerbank 10.000 mAh&#9;Elektronik&#9;&#9;https://s.shopee.co.id/…"
           spellcheck="false"
         />
@@ -89,15 +89,15 @@ function apply() {
 
       <!-- 2. what it will do -->
       <template v-if="result">
-        <p v-for="f in result.fatal" :key="f" class="text-[13px] text-warn-fg font-600" role="alert">{{ f }}</p>
+        <p v-for="f in result.fatal" :key="f" class="text-[14px] text-warn-fg font-600" role="alert">{{ f }}</p>
         <template v-if="result.rows.length">
-          <div class="flex flex-wrap gap-2 text-[13px] font-600" role="status">
+          <div class="flex flex-wrap gap-2 text-[14px] font-600" role="status">
             <span class="rounded-pill bg-teal-100 text-teal-700 px-3 py-1">{{ counts.fresh }} baru</span>
             <span class="rounded-pill bg-sand-100 text-ink px-3 py-1">{{ counts.updated }} diperbarui</span>
             <span v-if="counts.skipped" class="rounded-pill bg-warn-bg text-ink px-3 py-1">{{ counts.skipped }} dilewati</span>
           </div>
           <div class="card overflow-x-auto max-h-[38dvh] overflow-y-auto">
-            <table class="w-full min-w-[560px] text-[13px]">
+            <table class="w-full min-w-[560px] text-[14px]">
               <thead class="sticky top-0 bg-white">
                 <tr class="text-left text-[12px] text-muted border-b border-sand-line">
                   <th class="font-600 px-3 py-2 w-[52px]">Baris</th>
@@ -130,7 +130,7 @@ function apply() {
           </div>
 
           <fieldset class="flex flex-col gap-2">
-            <legend class="text-[13px] font-600 text-ink-2 mb-1">Cara menerapkan</legend>
+            <legend class="text-[14px] font-600 text-ink-2 mb-1">Cara menerapkan</legend>
             <label class="flex items-start gap-3 cursor-pointer text-[14px]">
               <input v-model="mode" type="radio" value="gabung" class="mt-1 accent-[var(--teal-600)]">
               <span>Gabungkan<span class="block text-[12px] text-muted">Yang namanya sama diperbarui, yang baru ditambahkan, sisanya tetap.</span></span>
@@ -139,7 +139,7 @@ function apply() {
               <input v-model="mode" type="radio" value="ganti" class="mt-1 accent-[var(--teal-600)]">
               <span>Ganti semua<span class="block text-[12px] text-muted">Katalog jadi persis isi sheet ini.</span></span>
             </label>
-            <p v-if="dropped" class="text-[13px] text-warn-fg font-600" role="alert">{{ dropped }} barang di katalog sekarang akan terhapus karena tidak ada di sheet.</p>
+            <p v-if="dropped" class="text-[14px] text-warn-fg font-600" role="alert">{{ dropped }} barang di katalog sekarang akan terhapus karena tidak ada di sheet.</p>
           </fieldset>
         </template>
       </template>

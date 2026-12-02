@@ -146,17 +146,17 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
         <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="fileInput?.click()">
           <i class="i-lucide-upload text-[16px]" aria-hidden="true" /> Unggah CSV
         </CoreButton>
-        <span v-if="fileName" class="text-[13px] text-muted truncate">{{ fileName }}</span>
+        <span v-if="fileName" class="text-[14px] text-muted truncate">{{ fileName }}</span>
         <input ref="fileInput" type="file" accept=".csv,.tsv,.txt,text/csv" class="hidden" @change="onPickFile">
       </div>
 
       <label class="flex flex-col gap-2">
-        <span class="text-[13px] font-600 text-ink-2">Atau tempel dari Excel / Google Sheets, termasuk baris judul kolom</span>
+        <span class="text-[14px] font-600 text-ink-2">Atau tempel dari Excel / Google Sheets, termasuk baris judul kolom</span>
         <textarea
           v-model="text"
           rows="9"
           spellcheck="false"
-          class="field font-mono text-[13px] resize-y"
+          class="field font-mono text-[14px] resize-y"
           :aria-invalid="!!problem || undefined"
           placeholder="nama&#9;jenis&#9;area&#9;harga&#9;tag …"
           @input="problem = ''"
@@ -164,7 +164,7 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
       </label>
       <p v-if="problem" class="text-[14px] text-warn-fg" role="alert">{{ problem }}</p>
 
-      <details class="text-[13px] text-ink-2">
+      <details class="text-[14px] text-ink-2">
         <summary class="cursor-pointer min-h-11 flex items-center font-600">Format kolom</summary>
         <ul class="flex flex-col gap-1 pb-2 pl-5 list-disc">
           <li>Hanya <span class="font-600">nama</span> yang wajib. Urutan kolom bebas, asal judulnya sama dengan templat.</li>
@@ -185,14 +185,14 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
         <span class="font-600">{{ rows.length }} baris:</span>
         {{ counts.fresh }} baru, {{ counts.update }} diperbarui<span v-if="counts.error" class="text-warn-fg font-600">, {{ counts.error }} bermasalah dan akan dilewati</span>
       </p>
-      <p v-if="plan.ignored.length" class="text-[13px] text-muted">Kolom yang diabaikan: {{ plan.ignored.join(', ') }}</p>
-      <ul v-if="enIncomplete || noPhoto" class="flex flex-col gap-1 text-[13px] text-ink-2" role="note">
+      <p v-if="plan.ignored.length" class="text-[14px] text-muted">Kolom yang diabaikan: {{ plan.ignored.join(', ') }}</p>
+      <ul v-if="enIncomplete || noPhoto" class="flex flex-col gap-1 text-[14px] text-ink-2" role="note">
         <li v-if="enIncomplete" class="flex items-start gap-2">
-          <i class="i-lucide-languages text-[15px] text-ink-2 mt-[2px] shrink-0" aria-hidden="true" />
+          <i class="i-lucide-languages text-[16px] text-ink-2 mt-[2px] shrink-0" aria-hidden="true" />
           <span>{{ enIncomplete }} tempat belum lengkap English-nya. Lengkapi lewat kolom <span class="font-600">_en</span> atau tab <span class="font-600">English</span> setelah impor.</span>
         </li>
         <li v-if="noPhoto" class="flex items-start gap-2">
-          <i class="i-lucide-image-off text-[15px] text-ink-2 mt-[2px] shrink-0" aria-hidden="true" />
+          <i class="i-lucide-image-off text-[16px] text-ink-2 mt-[2px] shrink-0" aria-hidden="true" />
           <span>{{ noPhoto }} tempat belum punya foto. Foto tidak ikut diimpor, tambahkan lewat kartu tempat.</span>
         </li>
       </ul>
@@ -202,7 +202,7 @@ const retryFailed = () => run(failed.value.map((f) => f.row))
       </p>
 
       <div class="max-h-[44dvh] overflow-auto border border-sand-line rounded-card bg-white">
-        <table class="w-full border-collapse text-[13px]">
+        <table class="w-full border-collapse text-[14px]">
           <thead class="sticky top-0 bg-paper text-muted text-left">
             <tr>
               <th scope="col" class="font-400 px-3 py-2 w-10">#</th>

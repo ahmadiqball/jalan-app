@@ -53,10 +53,10 @@ async function update() {
         v-if="!online || showBackOnline"
         role="status"
         aria-live="polite"
-        class="flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-600 text-center pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]"
+        class="flex items-center justify-center gap-2 px-4 py-2 text-[14px] font-600 text-center pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))]"
         :class="online ? 'bg-teal-100 text-teal-700' : 'bg-sand-100 text-ink-2'"
       >
-        <i :class="online ? 'i-lucide-wifi' : 'i-lucide-wifi-off'" class="text-[15px] shrink-0" aria-hidden="true" />
+        <i :class="online ? 'i-lucide-wifi' : 'i-lucide-wifi-off'" class="text-[16px] shrink-0" aria-hidden="true" />
         <span class="text-balance">{{ online ? $t('pwa.backOnline') : $t('pwa.offline') }}</span>
       </div>
     </Transition>
@@ -75,22 +75,22 @@ async function update() {
                bg-ink text-white rounded-card p-[14px_14px_14px_16px] shadow-[0_18px_40px_-20px_rgba(16,38,43,.6)]
                flex items-center gap-3"
       >
-        <i class="i-lucide-sparkles text-[18px] text-teal-soft shrink-0" aria-hidden="true" />
+        <i class="i-lucide-sparkles text-[20px] text-teal-soft shrink-0" aria-hidden="true" />
         <div class="flex-1 min-w-0">
           <div id="pwa-update-title" class="text-[14px] font-700 leading-snug">{{ $t('pwa.updateTitle') }}</div>
-          <div id="pwa-update-body" class="text-[12.5px] text-white/75 leading-snug">{{ $t('pwa.updateBody') }}</div>
+          <div id="pwa-update-body" class="text-[12px] text-white/75 leading-snug">{{ $t('pwa.updateBody') }}</div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button
             type="button"
-            class="pwa-btn min-h-11 px-3 rounded-pill text-[13px] font-600 text-white/80 active:bg-white/10"
+            class="pwa-btn min-h-11 px-3 rounded-btn text-[14px] font-600 text-white/80 active:bg-white/10"
             @click="$pwa?.cancelPrompt()"
           >
             {{ $t('pwa.later') }}
           </button>
           <button
             type="button"
-            class="pwa-btn min-h-11 px-4 rounded-pill text-[13px] font-700 bg-white text-ink active:scale-[.97] disabled:opacity-60"
+            class="pwa-btn min-h-11 px-4 rounded-btn text-[14px] font-700 bg-white text-ink active:scale-[.97] disabled:opacity-60"
             :disabled="updating"
             @click="update"
           >

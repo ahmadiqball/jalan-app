@@ -65,33 +65,33 @@ const loginLink = computed(() => localePath(`/masuk?next=${encodeURIComponent(ro
           <i v-if="!(place.gallery && place.gallery[0])" :class="placeTypeIcon(place.type)" class="text-[20px]" :style="{ color: tone(placeTypeToCat(place.type))[1] }" />
         </div>
         <div class="min-w-0">
-          <div class="font-600 text-[14.5px] truncate">{{ place.name }}</div>
-          <div class="text-[12.5px] text-muted truncate">{{ $t('app.kurasi.types.' + place.type, placeTypeLabel(place.type)) }}<span v-if="place.area"> · {{ place.area }}</span></div>
+          <div class="font-600 text-[14px] truncate">{{ place.name }}</div>
+          <div class="text-[12px] text-muted truncate">{{ $t('app.kurasi.types.' + place.type, placeTypeLabel(place.type)) }}<span v-if="place.area"> · {{ place.area }}</span></div>
         </div>
       </div>
 
       <!-- not signed in -->
       <div v-if="!session.authed" class="flex flex-col gap-3 items-center text-center py-2">
-        <div class="text-[13.5px] text-ink-2">{{ $t('app.kurasi.dlgLogin') }}</div>
+        <div class="text-[14px] text-ink-2">{{ $t('app.kurasi.dlgLogin') }}</div>
         <NuxtLink :to="loginLink" @click="close"><CoreButton variant="primary">{{ $t('app.kurasi.dlgLoginCta') }}</CoreButton></NuxtLink>
       </div>
 
       <!-- no editable trips -->
       <div v-else-if="!editableTrips.length" class="flex flex-col gap-3 items-center text-center py-2">
-        <div class="text-[13.5px] text-ink-2">{{ $t('app.kurasi.dlgNoTrips') }}</div>
+        <div class="text-[14px] text-ink-2">{{ $t('app.kurasi.dlgNoTrips') }}</div>
         <NuxtLink :to="localePath('/beranda')" @click="close"><CoreButton variant="primary">{{ $t('app.kurasi.dlgHome') }}</CoreButton></NuxtLink>
       </div>
 
       <template v-else>
         <!-- 1 · trip -->
         <label class="flex flex-col gap-[7px]">
-          <span class="text-[12.5px] font-600 text-ink-2">{{ $t('app.kurasi.dlgTrip') }}</span>
+          <span class="text-[12px] font-600 text-ink-2">{{ $t('app.kurasi.dlgTrip') }}</span>
           <CoreSelect v-model="selectedTripId" :options="tripOptions" />
         </label>
 
         <!-- 2 · day -->
         <fieldset v-if="selectedTrip" class="flex flex-col gap-[7px] border-0 p-0 m-0 min-w-0">
-          <legend class="text-[12.5px] font-600 text-ink-2 mb-[7px]">{{ $t('app.kurasi.dlgDay') }}</legend>
+          <legend class="text-[12px] font-600 text-ink-2 mb-[7px]">{{ $t('app.kurasi.dlgDay') }}</legend>
           <div class="flex flex-col gap-[6px] max-h-[220px] overflow-y-auto">
             <label
               v-for="(d, i) in selectedTrip.days"
@@ -105,33 +105,33 @@ const loginLink = computed(() => localePath(`/masuk?next=${encodeURIComponent(ro
               </span>
               <span class="flex-1 min-w-0">
                 <span class="block money text-[12px] text-muted leading-none">{{ d.date }}</span>
-                <span class="block text-[13.5px] font-600 truncate">{{ d.title && d.title !== 'Belum diberi nama' ? d.title : $t('app.kurasi.dlgDayN', { n: i + 1 }) }}</span>
+                <span class="block text-[14px] font-600 truncate">{{ d.title && d.title !== 'Belum diberi nama' ? d.title : $t('app.kurasi.dlgDayN', { n: i + 1 }) }}</span>
               </span>
               <span class="text-[12px] text-muted shrink-0">{{ $t('app.kurasi.dlgActs', { n: d.acts.length }, d.acts.length) }}</span>
             </label>
           </div>
-          <p v-if="alreadyOnDay" class="text-[12.5px] text-warn-fg flex items-center gap-[6px]" role="status">
+          <p v-if="alreadyOnDay" class="text-[12px] text-warn-fg flex items-center gap-[6px]" role="status">
             <i class="i-lucide-info text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.dlgAlready') }}
           </p>
         </fieldset>
 
         <!-- 3 · cost, time + note -->
         <label class="flex flex-col gap-[7px]">
-          <span class="text-[12.5px] font-600 text-ink-2">{{ $t('app.kurasi.dlgCost') }}</span>
+          <span class="text-[12px] font-600 text-ink-2">{{ $t('app.kurasi.dlgCost') }}</span>
           <CoreMoneyInput v-model="cost" input-class="field money !py-[9px]" />
           <span v-if="place.priceText" class="text-[12px] text-muted">{{ $t('app.kurasi.dlgCostFrom', { price: place.priceText }) }}</span>
         </label>
         <div class="grid grid-cols-2 gap-3 items-end">
-          <label class="flex flex-col gap-[7px]"><span class="text-[12.5px] font-600 text-ink-2">{{ $t('app.kurasi.dlgTime') }}</span><CoreTimeInput v-model="time" /></label>
-          <label class="flex flex-col gap-[7px]"><span class="text-[12.5px] font-600 text-ink-2">{{ $t('app.kurasi.dlgNote') }}</span><input v-model="note" :placeholder="$t('app.kurasi.dlgNotePh')" class="field !py-[9px]"></label>
+          <label class="flex flex-col gap-[7px]"><span class="text-[12px] font-600 text-ink-2">{{ $t('app.kurasi.dlgTime') }}</span><CoreTimeInput v-model="time" /></label>
+          <label class="flex flex-col gap-[7px]"><span class="text-[12px] font-600 text-ink-2">{{ $t('app.kurasi.dlgNote') }}</span><input v-model="note" :placeholder="$t('app.kurasi.dlgNotePh')" class="field !py-[9px]"></label>
         </div>
       </template>
     </div>
 
     <template v-if="session.authed && editableTrips.length" #footer>
       <div class="flex justify-end gap-3">
-        <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[13.5px]" @click="close">{{ $t('app.kurasi.dlgCancel') }}</CoreButton>
-        <CoreButton variant="primary" class="!px-[18px] !py-[10px] !text-[13.5px]" :disabled="!selectedTripId" @click="confirm">
+        <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[14px]" @click="close">{{ $t('app.kurasi.dlgCancel') }}</CoreButton>
+        <CoreButton variant="primary" class="!px-[18px] !py-[10px] !text-[14px]" :disabled="!selectedTripId" @click="confirm">
           {{ $t('app.kurasi.dlgAdd') }}
         </CoreButton>
       </div>

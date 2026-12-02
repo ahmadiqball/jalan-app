@@ -125,7 +125,7 @@ const legend = computed(() => categories.value.filter((c) => c.spent > 0))
     </div>
 
     <!-- summary -->
-    <div v-if="template" class="card p-5 flex items-center justify-between gap-4 flex-wrap">
+    <div v-if="template" class="flat flex items-center justify-between gap-4 flex-wrap">
       <div class="flex items-center gap-3">
         <input
           :value="activeName"
@@ -135,17 +135,17 @@ const legend = computed(() => categories.value.filter((c) => c.spent > 0))
         >
         <span class="rounded-pill px-[10px] py-1 text-[12px] font-600 bg-teal-100 text-teal-700">{{ $t('app.budget.routeBudget') }}</span>
       </div>
-      <div class="money text-[22px] font-600">{{ rp(budget.allocTotal) }} <span class="text-muted text-[13px] font-400">{{ $t('app.budget.totalPlan') }}</span></div>
+      <div class="money text-[24px] font-600">{{ rp(budget.allocTotal) }} <span class="text-muted text-[14px] font-400">{{ $t('app.budget.totalPlan') }}</span></div>
     </div>
-    <div v-else class="card p-5 flex items-center gap-[14px] min-[360px]:gap-5 sm:gap-6 flex-wrap">
+    <div v-else class="flat flex items-center gap-[14px] min-[360px]:gap-5 sm:gap-6 flex-wrap">
       <div
         class="w-[76px] h-[76px] min-[360px]:w-[92px] min-[360px]:h-[92px] sm:w-[112px] sm:h-[112px] rounded-full shrink-0 flex items-center justify-center"
         :style="{ background: `conic-gradient(${donut})` }"
         aria-hidden="true"
       >
         <div class="w-[56px] h-[56px] min-[360px]:w-[64px] min-[360px]:h-[64px] sm:w-[76px] sm:h-[76px] rounded-full bg-white flex flex-col items-center justify-center">
-          <span class="money text-[16px] sm:text-[18px] font-600">{{ shortRp(budget.spent) }}</span>
-          <span class="text-[11px] text-muted">{{ $t('app.budget.spentShort') }}</span>
+          <span class="money text-[16px] sm:text-[20px] font-600">{{ shortRp(budget.spent) }}</span>
+          <span class="text-[12px] text-muted">{{ $t('app.budget.spentShort') }}</span>
         </div>
       </div>
       <div class="flex-1 min-w-0 sm:min-w-[260px]">
@@ -154,16 +154,16 @@ const legend = computed(() => categories.value.filter((c) => c.spent > 0))
             v-if="!locked"
             :value="activeName"
             :aria-label="$t('app.budget.versionName')"
-            class="font-display text-[18px] sm:text-[20px] font-600 bg-white border border-sand-line2 rounded-[8px] px-3 py-1 outline-none focus:border-teal-600 min-w-0 w-full max-w-[240px]"
+            class="font-display text-[20px] sm:text-[20px] font-600 bg-white border border-sand-line2 rounded-[8px] px-3 py-1 outline-none focus:border-teal-600 min-w-0 w-full max-w-[240px]"
             @change="renameVersion"
           >
           <template v-else>
-            <span class="font-display text-[18px] sm:text-[20px] font-600">{{ activeName }}</span>
+            <span class="font-display text-[20px] sm:text-[20px] font-600">{{ activeName }}</span>
             <span class="rounded-pill px-[10px] py-1 text-[12px] font-600 shrink-0 bg-sand-100 text-warn-fg2">{{ $t('app.budget.lockedPill') }}</span>
           </template>
         </div>
         <div class="mt-2 font-600 flex items-baseline flex-wrap gap-x-2">
-          <span class="money text-[22px] sm:text-[24px]">{{ rp(budget.spent) }}</span>
+          <span class="money text-[24px] sm:text-[24px]">{{ rp(budget.spent) }}</span>
           <span class="money text-muted text-[14px] sm:text-[16px] font-400">/ {{ rp(budget.allocTotal) }}</span>
         </div>
         <ul v-if="legend.length" class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
@@ -176,8 +176,8 @@ const legend = computed(() => categories.value.filter((c) => c.spent > 0))
     </div>
 
     <!-- category table -->
-    <div class="card px-5 py-4">
-      <div class="hidden sm:flex items-center gap-3 pb-2 border-b border-sand-line text-[13px] text-muted">
+    <div class="flat">
+      <div class="hidden sm:flex items-center gap-3 pb-2 border-b border-sand-line text-[14px] text-muted">
         <!-- dot + icon column -->
         <span class="w-14 shrink-0" aria-hidden="true" />
         <span class="flex-1">{{ $t('app.budget.cat') }}</span>
@@ -210,7 +210,7 @@ const legend = computed(() => categories.value.filter((c) => c.spent > 0))
           />
           <CoreButton variant="teal" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="addCategory">{{ $t('app.budget.add') }}</CoreButton>
         </div>
-        <p v-if="newCatError" id="new-cat-error" class="text-[13px] text-warn-fg mt-2" role="alert">{{ newCatError }}</p>
+        <p v-if="newCatError" id="new-cat-error" class="text-[14px] text-warn-fg mt-2" role="alert">{{ newCatError }}</p>
       </div>
     </div>
 

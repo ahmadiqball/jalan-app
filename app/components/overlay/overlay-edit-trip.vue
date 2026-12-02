@@ -97,7 +97,7 @@ async function del() {
           class="mt-2 h-[132px] rounded-card overflow-hidden flex items-center justify-center bg-cover bg-center"
           :style="{ backgroundImage: cover ? `url('${cover}')` : undefined, backgroundColor: MATS[matKey(mat)]?.bg }"
         >
-          <span v-if="!cover" class="text-[13px] text-teal-700">{{ $t('cat.' + matKey(mat)) }}</span>
+          <span v-if="!cover" class="text-[14px] text-teal-700">{{ $t('cat.' + matKey(mat)) }}</span>
         </div>
       </div>
 
@@ -119,9 +119,9 @@ async function del() {
         <label class="flex flex-col gap-[6px]"><span class="eyebrow">Tanggal mulai</span><CoreDatePicker v-model="startIso" /></label>
         <label class="flex flex-col gap-[6px]"><span class="eyebrow">Jumlah hari</span><input v-model.number="len" type="number" min="1" class="field money"></label>
       </div>
-      <div class="text-[13px] text-ink-2 -mt-2">Rentang: <span class="money font-600">{{ dateLabel }}</span></div>
+      <div class="text-[14px] text-ink-2 -mt-2">Rentang: <span class="money font-600">{{ dateLabel }}</span></div>
 
-      <div v-if="reduceWarn" class="bg-warn-bg text-warn-fg rounded-banner p-[10px_14px] text-[13px]">
+      <div v-if="reduceWarn" class="bg-warn-bg text-warn-fg rounded-banner p-[10px_14px] text-[14px]">
         {{ daysWithActs }} hari sudah punya aktivitas. Mengurangi jadi {{ len }} hari akan menghapus hari terakhir beserta isinya.
       </div>
     </div>
@@ -130,15 +130,15 @@ async function del() {
       <div class="flex items-center justify-between gap-3">
         <button
           v-if="canDelete"
-          class="text-warn-fg text-[13.5px] font-600 flex items-center gap-2 hover:underline"
+          class="text-warn-fg text-[14px] font-600 flex items-center gap-2 hover:underline"
           @click="del"
         >
-          <i class="i-lucide-trash-2 text-[15px]" /> Hapus trip
+          <i class="i-lucide-trash-2 text-[16px]" /> Hapus trip
         </button>
         <span v-else />
         <div class="flex gap-3">
-          <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[13.5px]" @click="ui.editOpen = false">Batal</CoreButton>
-          <CoreButton variant="primary" class="!px-[18px] !py-[10px] !text-[13.5px]" @click="save">Simpan</CoreButton>
+          <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[14px]" @click="ui.editOpen = false">Batal</CoreButton>
+          <CoreButton variant="primary" class="!px-[18px] !py-[10px] !text-[14px]" @click="save">Simpan</CoreButton>
         </div>
       </div>
     </template>

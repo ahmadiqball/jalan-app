@@ -57,54 +57,54 @@ const reauth = () => signInGoogle('/akun')
 
     <section class="card p-5 flex flex-col gap-4" aria-labelledby="methods-h">
       <div>
-        <h2 id="methods-h" class="font-display text-[18px] font-600">{{ $t('account.methodsTitle') }}</h2>
-        <p class="text-[13.5px] text-ink-2 mt-1">{{ methods && !methods.google ? $t('account.methodsSubTeam') : $t('account.methodsSub') }}</p>
+        <h2 id="methods-h" class="font-display text-[20px] font-600">{{ $t('account.methodsTitle') }}</h2>
+        <p class="text-[14px] text-ink-2 mt-1">{{ methods && !methods.google ? $t('account.methodsSubTeam') : $t('account.methodsSub') }}</p>
       </div>
       <ul class="flex flex-col" :aria-busy="!methods">
         <li class="flex items-center gap-3 py-3 border-t border-sand-line">
-          <i class="i-lucide-chrome text-[18px] text-ink-2 shrink-0" aria-hidden="true" />
+          <i class="i-lucide-chrome text-[20px] text-ink-2 shrink-0" aria-hidden="true" />
           <span class="flex-1 text-[14px] font-600">Google</span>
-          <span v-if="methods" class="text-[13px]" :class="methods.google ? 'text-teal-700 font-600' : 'text-muted'">{{ methods.google ? $t('account.on') : $t('account.off') }}</span>
+          <span v-if="methods" class="text-[14px]" :class="methods.google ? 'text-teal-700 font-600' : 'text-muted'">{{ methods.google ? $t('account.on') : $t('account.off') }}</span>
         </li>
         <li class="flex items-center gap-3 py-3 border-t border-sand-line">
-          <i class="i-lucide-key-round text-[18px] text-ink-2 shrink-0" aria-hidden="true" />
+          <i class="i-lucide-key-round text-[20px] text-ink-2 shrink-0" aria-hidden="true" />
           <span class="flex-1 min-w-0">
             <span class="block text-[14px] font-600">{{ $t('account.emailPassword') }}</span>
-            <span class="block text-[12.5px] text-muted truncate">{{ methods?.email }}</span>
+            <span class="block text-[12px] text-muted truncate">{{ methods?.email }}</span>
           </span>
-          <span v-if="methods" class="text-[13px]" :class="methods.password ? 'text-teal-700 font-600' : 'text-muted'">{{ methods.password ? $t('account.on') : $t('account.off') }}</span>
+          <span v-if="methods" class="text-[14px]" :class="methods.password ? 'text-teal-700 font-600' : 'text-muted'">{{ methods.password ? $t('account.on') : $t('account.off') }}</span>
         </li>
       </ul>
     </section>
 
     <section class="card p-5 flex flex-col gap-3" aria-labelledby="pw-h">
       <div>
-        <h2 id="pw-h" class="font-display text-[18px] font-600">{{ methods?.password ? $t('account.changeTitle') : $t('account.setTitle') }}</h2>
-        <p class="text-[13.5px] text-ink-2 mt-1">{{ methods?.password ? $t('account.changeSub') : $t('account.setSub', { email: methods?.email || session.email }) }}</p>
+        <h2 id="pw-h" class="font-display text-[20px] font-600">{{ methods?.password ? $t('account.changeTitle') : $t('account.setTitle') }}</h2>
+        <p class="text-[14px] text-ink-2 mt-1">{{ methods?.password ? $t('account.changeSub') : $t('account.setSub', { email: methods?.email || session.email }) }}</p>
       </div>
       <form class="flex flex-col gap-3" novalidate @submit.prevent="save">
         <!-- lets password managers save the pair under the right account -->
         <input type="email" :value="methods?.email || session.email" autocomplete="username" class="sr-only" tabindex="-1" aria-hidden="true" readonly>
         <label class="flex flex-col gap-2">
-          <span class="text-[13px] font-600 text-ink-2">{{ $t('account.newPw') }}</span>
+          <span class="text-[14px] font-600 text-ink-2">{{ $t('account.newPw') }}</span>
           <input v-model="pw" :type="show ? 'text' : 'password'" autocomplete="new-password" class="field" :aria-invalid="tooShort || undefined" minlength="8">
-          <span v-if="tooShort" class="text-[12.5px] text-warn-fg">{{ $t('account.pwShort', { n: MIN }) }}</span>
+          <span v-if="tooShort" class="text-[12px] text-warn-fg">{{ $t('account.pwShort', { n: MIN }) }}</span>
         </label>
         <label class="flex flex-col gap-2">
-          <span class="text-[13px] font-600 text-ink-2">{{ $t('account.repeatPw') }}</span>
+          <span class="text-[14px] font-600 text-ink-2">{{ $t('account.repeatPw') }}</span>
           <input v-model="pw2" :type="show ? 'text' : 'password'" autocomplete="new-password" class="field" :aria-invalid="mismatch || undefined">
-          <span v-if="mismatch" class="text-[12.5px] text-warn-fg">{{ $t('account.pwMismatch') }}</span>
+          <span v-if="mismatch" class="text-[12px] text-warn-fg">{{ $t('account.pwMismatch') }}</span>
         </label>
-        <label class="flex items-center gap-2 text-[13px] text-ink-2 cursor-pointer self-start">
+        <label class="flex items-center gap-2 text-[14px] text-ink-2 cursor-pointer self-start">
           <input v-model="show" type="checkbox" class="w-4 h-4 accent-teal-600"> {{ $t('account.showPw') }}
         </label>
-        <div v-if="err" class="bg-warn-bg text-warn-fg rounded-banner px-[14px] py-[10px] text-[13px] font-600" role="alert">
+        <div v-if="err" class="bg-warn-bg text-warn-fg rounded-banner px-[14px] py-[10px] text-[14px] font-600" role="alert">
           {{ err }}
           <button v-if="err === $t('account.pwReauth')" type="button" class="block mt-2 underline font-700" @click="reauth">{{ $t('account.reauthCta') }}</button>
         </div>
         <CoreButton type="submit" variant="primary" class="self-start" :disabled="busy">{{ busy ? $t('login.busy') : methods?.password ? $t('account.changeCta') : $t('account.setCta') }}</CoreButton>
       </form>
-      <p class="text-[12.5px] text-muted leading-[1.5] border-t border-sand-line pt-3">{{ $t('account.forgotNote') }}</p>
+      <p class="text-[12px] text-muted leading-[1.5] border-t border-sand-line pt-3">{{ $t('account.forgotNote') }}</p>
     </section>
   </div>
 </template>

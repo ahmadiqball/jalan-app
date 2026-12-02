@@ -151,7 +151,7 @@ async function del() {
         <div class="w-[42px] h-[42px] rounded-[12px] flex items-center justify-center shrink-0" :style="{ background: t[0], color: t[1] }">
           <i :class="iconFor(found.act.cat)" class="text-[20px]" />
         </div>
-        <div class="text-[12.5px] text-muted">{{ found.day.long }}</div>
+        <div class="text-[12px] text-muted">{{ found.day.long }}</div>
       </div>
 
       <label class="flex flex-col gap-[6px]">
@@ -180,11 +180,11 @@ async function del() {
           <CoreMoneyInput :model-value="found.act.cost" @update:model-value="set('cost', $event)" />
         </label>
       </div>
-      <div class="text-[12.5px] text-muted -mt-2">{{ costSub }}</div>
+      <div class="text-[12px] text-muted -mt-2">{{ costSub }}</div>
 
       <label v-if="found.act.cost > 0" class="flex items-center justify-between gap-3 bg-paper rounded-field px-[13px] py-[11px] cursor-pointer">
         <div>
-          <div class="text-[13.5px] font-600">Sudah dibayar</div>
+          <div class="text-[14px] font-600">Sudah dibayar</div>
           <div class="text-[12px] text-muted">{{ paid ? 'Dihitung sebagai pengeluaran' : 'Masih rencana — belum masuk terpakai' }}</div>
         </div>
         <CoreCheckbox :model-value="paid" @update:model-value="paid = $event" />
@@ -200,7 +200,7 @@ async function del() {
             rel="noopener"
             class="text-[12px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1"
           >
-            <i class="i-lucide-map-pin text-[13px]" /> Buka di Maps
+            <i class="i-lucide-map-pin text-[14px]" /> Buka di Maps
           </a>
         </div>
         <CorePlaceInput
@@ -222,12 +222,12 @@ async function del() {
             :class="selected.includes(m.id) ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'"
             @click="toggleParticipant(m.id)"
           >
-            <span class="w-[22px] h-[22px] rounded-full bg-white/70 flex items-center justify-center text-[10px] font-700">{{ initials(m.name) }}</span>
-            <span class="text-[12.5px] font-600">{{ m.name.split(' ')[0] }}</span>
+            <span class="w-[22px] h-[22px] rounded-full bg-white/70 flex items-center justify-center text-[12px] font-700">{{ initials(m.name) }}</span>
+            <span class="text-[12px] font-600">{{ m.name.split(' ')[0] }}</span>
           </button>
           <button
             v-if="!addingPerson"
-            class="flex items-center gap-1 rounded-pill px-[12px] py-[6px] border border-dashed border-sand-line3 text-muted text-[12.5px] font-600 hover:border-teal-600 hover:text-teal-700 transition-colors"
+            class="flex items-center gap-1 rounded-pill px-[12px] py-[6px] border border-dashed border-sand-line3 text-muted text-[12px] font-600 hover:border-teal-600 hover:text-teal-700 transition-colors"
             @click="addingPerson = true"
           >
             <i class="i-lucide-user-plus text-[14px]" /> Tambah nama
@@ -236,10 +236,10 @@ async function del() {
 
         <div v-if="addingPerson" class="mt-3 flex items-center gap-2">
           <input v-model="newName" placeholder="Nama peserta" class="field !py-[9px] flex-1" @keydown.enter="addPerson">
-          <CoreButton variant="teal" class="!px-[14px] !py-[9px] !text-[12.5px]" @click="addPerson">Tambah</CoreButton>
-          <button class="text-[12.5px] font-600 text-muted px-1 hover:text-ink" @click="addingPerson = false">Batal</button>
+          <CoreButton variant="teal" class="!px-[14px] !py-[9px] !text-[12px]" @click="addPerson">Tambah</CoreButton>
+          <button class="text-[12px] font-600 text-muted px-1 hover:text-ink" @click="addingPerson = false">Batal</button>
         </div>
-        <div v-if="addingPerson" class="text-[11.5px] text-muted mt-2">Cukup nama buat bagi biaya. Undang lewat link di tab Anggota.</div>
+        <div v-if="addingPerson" class="text-[12px] text-muted mt-2">Cukup nama buat bagi biaya. Undang lewat link di tab Anggota.</div>
       </div>
 
       <label class="flex flex-col gap-[6px]">
@@ -258,7 +258,7 @@ async function del() {
         <div v-if="found.act.photo" class="grid gap-2 sm:grid-cols-2 -mt-1">
           <input
             :value="found.act.photoCredit || ''"
-            class="field !py-[8px] !text-[12.5px] bg-white"
+            class="field !py-[8px] !text-[12px] bg-white"
             :class="!found.act.photoCredit?.trim() && '!border-warn-fg'"
             placeholder="Kredit foto, mis. Nama, CC BY-SA 4.0"
             aria-label="Kredit foto"
@@ -266,9 +266,9 @@ async function del() {
             aria-describedby="act-credit-hint"
             @input="set('photoCredit', ($event.target as HTMLInputElement).value)"
           >
-          <input :value="found.act.photoSource || ''" class="field !py-[8px] !text-[12.5px] bg-white money" placeholder="Link sumber foto (opsional)" aria-label="Link sumber foto" @input="set('photoSource', ($event.target as HTMLInputElement).value)">
+          <input :value="found.act.photoSource || ''" class="field !py-[8px] !text-[12px] bg-white money" placeholder="Link sumber foto (opsional)" aria-label="Link sumber foto" @input="set('photoSource', ($event.target as HTMLInputElement).value)">
           <p v-if="!found.act.photoCredit?.trim()" id="act-credit-hint" class="sm:col-span-2 text-[12px] font-600 text-warn-fg flex items-start gap-1">
-            <i class="i-lucide-image-off text-[13px] mt-[1px] shrink-0" aria-hidden="true" />
+            <i class="i-lucide-image-off text-[14px] mt-[1px] shrink-0" aria-hidden="true" />
             <span>Kredit foto belum diisi. Tanpa kredit, foto tetap tampil di halaman rute tapi tanpa atribusi.</span>
           </p>
         </div>
@@ -288,16 +288,16 @@ async function del() {
       <div v-else-if="found.act.what || found.act.why || found.act.tip || found.act.photo" class="bg-teal-100/60 rounded-card p-[14px_16px] flex flex-col gap-2">
         <div class="text-[12px] text-teal-700 font-600 flex items-center gap-[6px]"><i class="i-lucide-route text-[14px]" aria-hidden="true" /> Dari Rute Kelana</div>
         <img v-if="found.act.photo" :src="found.act.photo" :alt="found.act.place || found.act.title" class="w-full h-[140px] object-cover rounded-[12px]">
-        <p v-if="found.act.what" class="text-[13.5px] text-ink-2 leading-[1.55]">{{ found.act.what }}</p>
-        <p v-if="found.act.why" class="text-[13.5px] text-ink-2 leading-[1.55]">{{ found.act.why }}</p>
-        <p v-if="found.act.tip" class="text-[13px] text-ink-2 flex gap-2"><i class="i-lucide-lightbulb text-[15px] text-warn-fg2 shrink-0 mt-[2px]" aria-hidden="true" /><span>{{ found.act.tip }}</span></p>
+        <p v-if="found.act.what" class="text-[14px] text-ink-2 leading-[1.55]">{{ found.act.what }}</p>
+        <p v-if="found.act.why" class="text-[14px] text-ink-2 leading-[1.55]">{{ found.act.why }}</p>
+        <p v-if="found.act.tip" class="text-[14px] text-ink-2 flex gap-2"><i class="i-lucide-lightbulb text-[16px] text-warn-fg2 shrink-0 mt-[2px]" aria-hidden="true" /><span>{{ found.act.tip }}</span></p>
       </div>
 
       <!-- outfit (editable) -->
       <div class="bg-paper rounded-card p-[14px_16px]">
         <div class="flex items-center justify-between mb-2">
           <span class="eyebrow">Outfit</span>
-          <span class="rounded-pill px-[9px] py-[3px] text-[11px] font-700" :class="ownSet ? 'bg-sand-100 text-warn-fg2' : 'bg-teal-100 text-teal-700'">
+          <span class="rounded-pill px-[9px] py-[3px] text-[12px] font-700" :class="ownSet ? 'bg-sand-100 text-warn-fg2' : 'bg-teal-100 text-teal-700'">
             {{ ownSet ? 'Khusus aktivitas' : (ofText(daySet) ? 'Ikut outfit hari ini' : 'Belum diisi') }}
           </span>
         </div>
@@ -305,23 +305,23 @@ async function del() {
         <template v-if="ownSet">
           <div class="flex flex-col gap-2">
             <label v-for="[k, label, ph, icon] in OF_SLOTS" :key="k" class="flex items-center gap-2 bg-white rounded-field px-[12px] py-[8px]">
-              <i :class="icon" class="text-[15px] text-teal-700 shrink-0" />
-              <input :value="ownSet[k]" :placeholder="label + ', mis. ' + ph" class="flex-1 bg-transparent outline-none text-[13.5px] min-w-0" @input="setOutfitSlot(k, ($event.target as HTMLInputElement).value)">
+              <i :class="icon" class="text-[16px] text-teal-700 shrink-0" />
+              <input :value="ownSet[k]" :placeholder="label + ', mis. ' + ph" class="flex-1 bg-transparent outline-none text-[14px] min-w-0" @input="setOutfitSlot(k, ($event.target as HTMLInputElement).value)">
             </label>
           </div>
-          <button class="text-[12.5px] font-600 text-muted mt-2 hover:text-warn-fg" @click="dropOwnOutfit">Ikut outfit hari ini lagi</button>
+          <button class="text-[12px] font-600 text-muted mt-2 hover:text-warn-fg" @click="dropOwnOutfit">Ikut outfit hari ini lagi</button>
         </template>
         <template v-else>
-          <div v-if="ofText(daySet)" class="text-[13.5px] text-ink-2">{{ ofText(daySet) }}</div>
-          <div v-else class="text-[13px] text-muted">Outfit hari ini belum diisi.</div>
-          <button class="text-[12.5px] font-600 text-teal-600 mt-2" @click="makeOwnOutfit">+ Outfit khusus aktivitas</button>
+          <div v-if="ofText(daySet)" class="text-[14px] text-ink-2">{{ ofText(daySet) }}</div>
+          <div v-else class="text-[14px] text-muted">Outfit hari ini belum diisi.</div>
+          <button class="text-[12px] font-600 text-teal-600 mt-2" @click="makeOwnOutfit">+ Outfit khusus aktivitas</button>
         </template>
       </div>
     </div>
 
     <template #footer>
-      <button class="text-warn-fg text-[13.5px] font-600 flex items-center gap-2 hover:underline" @click="del">
-        <i class="i-lucide-trash-2 text-[15px]" /> Hapus aktivitas
+      <button class="text-warn-fg text-[14px] font-600 flex items-center gap-2 hover:underline" @click="del">
+        <i class="i-lucide-trash-2 text-[16px]" /> Hapus aktivitas
       </button>
     </template>
   </CoreDialog>

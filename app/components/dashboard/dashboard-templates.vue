@@ -51,7 +51,7 @@ watch(picks, () => nextTick(update))
         <h2 id="home-routes-title" class="font-display text-[20px] font-600">{{ $t('app.templates.startTitle') }}</h2>
         <p class="text-[14px] text-muted mt-1">{{ $t('app.templates.startSub') }}</p>
       </div>
-      <NuxtLink :to="localePath('/rute')" class="min-h-11 inline-flex items-center gap-1 text-[14px] font-600 text-teal-700 hover:text-teal-600 shrink-0 transition-colors">{{ $t('app.templates.seeAll') }} <i class="i-lucide-arrow-right text-[15px]" aria-hidden="true" /></NuxtLink>
+      <NuxtLink :to="localePath('/rute')" class="min-h-11 inline-flex items-center gap-1 text-[14px] font-600 text-teal-700 hover:text-teal-600 shrink-0 transition-colors">{{ $t('app.templates.seeAll') }} <i class="i-lucide-arrow-right text-[16px]" aria-hidden="true" /></NuxtLink>
     </div>
 
     <!-- -m/p of 6px leaves room for the focus outline without clipping -->
@@ -99,7 +99,7 @@ watch(picks, () => nextTick(update))
           :disabled="atStart"
           @click="go(active - 1)"
         >
-          <i class="i-lucide-chevron-left text-[18px]" aria-hidden="true" />
+          <i class="i-lucide-chevron-left text-[20px]" aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -108,7 +108,7 @@ watch(picks, () => nextTick(update))
           :disabled="atEnd"
           @click="go(active + 1)"
         >
-          <i class="i-lucide-chevron-right text-[18px]" aria-hidden="true" />
+          <i class="i-lucide-chevron-right text-[20px]" aria-hidden="true" />
         </button>
       </div>
     </div>

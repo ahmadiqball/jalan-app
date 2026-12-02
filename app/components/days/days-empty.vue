@@ -6,7 +6,7 @@ defineEmits<{ add: []; kurasi: [] }>()
 
 <template>
   <div class="border border-dashed border-sand-line3 rounded-card p-9 flex flex-col items-center gap-3 text-center">
-    <div class="w-[52px] h-[52px] rounded-full bg-teal-100 flex items-center justify-center text-teal-700" aria-hidden="true">
+    <div class="w-[52px] h-[52px] rounded-full flex items-center justify-center text-teal-700" aria-hidden="true">
       <i class="i-lucide-calendar-plus text-[24px]" />
     </div>
     <div class="text-[14px] text-ink-2 max-w-[280px]">Belum ada aktivitas di hari ini</div>
@@ -16,7 +16,7 @@ defineEmits<{ add: []; kurasi: [] }>()
       </CoreButton>
       <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="$emit('add')">Isi manual</CoreButton>
     </div>
-    <CoreButton v-else variant="teal" class="!bg-teal-100 !text-teal-700 !px-[18px] !py-[10px] !text-[13.5px] hover:!bg-teal-deep" @click="$emit('add')">
+    <CoreButton v-else variant="teal" class="!bg-teal-100 !text-teal-700 !px-[18px] !py-[10px] !text-[14px] hover:!bg-teal-deep" @click="$emit('add')">
       Tambah aktivitas
     </CoreButton>
   </div>

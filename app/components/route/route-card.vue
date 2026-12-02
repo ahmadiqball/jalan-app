@@ -32,21 +32,21 @@ const to = computed(() => localePath(`/rute/${routeSlug(props.route)}`))
     <div class="absolute inset-0 z-[1]" style="background:linear-gradient(180deg,rgba(16,38,43,0) 28%,rgba(16,38,43,.55) 55%,rgba(16,38,43,.92) 100%)" aria-hidden="true" />
 
     <div class="relative z-[2] flex flex-col p-[18px] pt-0" :class="compact ? '' : 'md:p-[26px] md:pt-0'">
-      <h3 class="font-display font-600 leading-[1.1] tracking-[-.01em]" :class="compact ? 'text-[20px]' : 'text-[24px] md:text-[30px]'">{{ route.name }}</h3>
-      <div class="text-[13px] text-white/80 mt-[5px] flex items-center gap-[5px] min-w-0">
-        <i class="i-lucide-map-pin text-[13px] shrink-0" aria-hidden="true" />
+      <h3 class="font-display font-600 leading-[1.1] tracking-[-.01em]" :class="compact ? 'text-[20px]' : 'text-[24px] md:text-[32px]'">{{ route.name }}</h3>
+      <div class="text-[14px] text-white/80 mt-[5px] flex items-center gap-[5px] min-w-0">
+        <i class="i-lucide-map-pin text-[14px] shrink-0" aria-hidden="true" />
         <span class="truncate">{{ route.place || $t('app.templates.noDest') }}</span>
       </div>
-      <p v-if="route.story?.intro && !compact" class="text-[13.5px] md:text-[14.5px] text-white/85 leading-[1.5] line-clamp-2 mt-[10px] max-w-[56ch]">{{ route.story.intro }}</p>
+      <p v-if="route.story?.intro && !compact" class="text-[14px] md:text-[14px] text-white/85 leading-[1.5] line-clamp-2 mt-[10px] max-w-[56ch]">{{ route.story.intro }}</p>
 
       <!-- wide screens: chips and button share one row -->
       <div class="flex flex-col" :class="compact ? '' : 'md:flex-row md:items-center md:justify-between md:gap-4 md:mt-[16px]'">
       <div class="flex flex-wrap gap-[6px] mt-[12px]" :class="compact ? '' : 'md:mt-0'">
         <span class="inline-flex items-center gap-[5px] rounded-pill bg-white/16 backdrop-blur-sm border border-white/20 px-[10px] py-[5px] text-[12px] font-600 money">
-          <i class="i-lucide-calendar-days text-[13px]" aria-hidden="true" /> {{ routeLength(route, locale) }}
+          <i class="i-lucide-calendar-days text-[14px]" aria-hidden="true" /> {{ routeLength(route, locale) }}
         </span>
         <span class="inline-flex items-center gap-[5px] rounded-pill bg-white/16 backdrop-blur-sm border border-white/20 px-[10px] py-[5px] text-[12px] font-600 money">
-          <i class="i-lucide-wallet text-[13px]" aria-hidden="true" /> ± {{ rp(routePerPerson(route)) }}{{ $t('app.route.perPersonShort') }}
+          <i class="i-lucide-wallet text-[14px]" aria-hidden="true" /> ± {{ rp(routePerPerson(route)) }}{{ $t('app.route.perPersonShort') }}
         </span>
       </div>
 
@@ -55,7 +55,7 @@ const to = computed(() => localePath(`/rute/${routeSlug(props.route)}`))
         :class="compact ? '' : 'md:mt-0 md:w-auto md:px-[26px] md:shrink-0'"
       >
         {{ $t('app.templates.read') }}
-        <i class="i-lucide-arrow-right text-[15px] transition-transform duration-300 group-hover:translate-x-[3px]" aria-hidden="true" />
+        <i class="i-lucide-arrow-right text-[16px] transition-transform duration-300 group-hover:translate-x-[3px]" aria-hidden="true" />
       </span>
       </div>
     </div>

@@ -10,7 +10,7 @@ const { templates } = useTemplatesList()
   <div class="flex-1 w-full max-w-[1400px] mx-auto p-[30px_20px_60px] md:p-[30px_32px_60px] flex flex-col gap-5 anim-rise">
     <div>
       <h1 class="font-display text-[32px] font-600">{{ $t('app.templates.pageTitle') }}</h1>
-      <p class="text-[15px] text-ink-2 mt-[5px] max-w-[62ch]">
+      <p class="text-[16px] text-ink-2 mt-[5px] max-w-[62ch]">
         {{ $t('app.templates.pageSub') }}
       </p>
     </div>

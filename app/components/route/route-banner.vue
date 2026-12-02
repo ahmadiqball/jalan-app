@@ -36,7 +36,7 @@ const blurb = computed(() => props.route.story?.intro || routeLength(props.route
 
     <div class="relative z-[2] flex flex-col h-full p-[18px] md:p-[24px]">
       <span class="text-[12px] font-600 text-white/85 flex items-center gap-[5px] min-w-0">
-        <i class="i-lucide-map-pin text-[13px] shrink-0" aria-hidden="true" />
+        <i class="i-lucide-map-pin text-[14px] shrink-0" aria-hidden="true" />
         <span class="truncate">{{ route.place || $t('app.templates.noDest') }}</span>
       </span>
 
@@ -48,13 +48,13 @@ const blurb = computed(() => props.route.story?.intro || routeLength(props.route
       <div class="flex flex-col gap-[14px] sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <div class="min-w-0 max-w-[52ch]">
           <p class="font-display text-[20px] md:text-[24px] font-600 leading-[1.15] money">{{ $t('app.templates.perPerson', { price: rp(routePerPerson(route)) }) }}</p>
-          <p class="text-[13px] md:text-[14px] text-white/85 leading-[1.5] mt-[6px] line-clamp-2">{{ blurb }}</p>
+          <p class="text-[14px] md:text-[14px] text-white/85 leading-[1.5] mt-[6px] line-clamp-2">{{ blurb }}</p>
         </div>
         <span
           class="shrink-0 rounded-pill bg-white text-ink text-[14px] font-700 px-[22px] min-h-[44px] inline-flex items-center justify-center gap-[6px] transition-colors duration-300 group-hover:bg-primary group-hover:text-white group-focus-visible:bg-primary group-focus-visible:text-white"
         >
           {{ $t('app.templates.read') }}
-          <i class="i-lucide-arrow-right text-[15px] transition-transform duration-300 group-hover:translate-x-[3px] motion-reduce:group-hover:translate-x-0" aria-hidden="true" />
+          <i class="i-lucide-arrow-right text-[16px] transition-transform duration-300 group-hover:translate-x-[3px] motion-reduce:group-hover:translate-x-0" aria-hidden="true" />
         </span>
       </div>
     </div>

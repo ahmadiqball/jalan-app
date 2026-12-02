@@ -141,7 +141,7 @@ function add() {
       </p>
       <template v-else>
         <label class="flex flex-col gap-2">
-          <span class="text-[13px] font-600 text-ink-2">Destinasi</span>
+          <span class="text-[14px] font-600 text-ink-2">Destinasi</span>
           <CoreSelect v-model="destId" :options="destOptions" />
         </label>
         <input v-model="q" type="search" class="field" placeholder="Cari nama, area, atau tag" aria-label="Cari tempat">
@@ -188,7 +188,7 @@ function add() {
 
     <template #footer>
       <div class="flex items-center justify-between gap-3 flex-wrap">
-        <span class="text-[13px] text-muted" aria-live="polite">
+        <span class="text-[14px] text-muted" aria-live="polite">
           <template v-if="picked.length">{{ picked.length }} dipilih<template v-if="startTime">, mulai {{ startTime }}, 1 jam per tempat</template></template>
           <template v-else>Pilih satu atau beberapa tempat</template>
         </span>

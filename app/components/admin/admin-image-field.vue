@@ -14,7 +14,7 @@ async function onPick(e: Event) {
 
 <template>
   <div class="flex flex-col gap-[6px]">
-    <div class="text-[11.5px] text-muted font-600 flex items-center justify-between">
+    <div class="text-[12px] text-muted font-600 flex items-center justify-between">
       <span>{{ label }}</span>
       <button type="button" class="text-teal-700 font-600 flex items-center gap-1 disabled:opacity-50" :disabled="uploading" @click="input?.click()"><i class="i-lucide-upload text-[12px]" /> {{ uploading ? 'Mengunggah…' : 'Unggah' }}</button>
     </div>
@@ -26,7 +26,7 @@ async function onPick(e: Event) {
         v-else type="button" class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted hover:text-teal-700 hover:bg-sand-100 transition-colors disabled:opacity-60"
         :disabled="uploading" @click="input?.click()"
       >
-        <i class="i-lucide-image-plus text-[26px]" />
+        <i class="i-lucide-image-plus text-[24px]" />
         <span class="text-[12px] font-600">Unggah gambar</span>
       </button>
       <button
@@ -40,7 +40,7 @@ async function onPick(e: Event) {
       :value="modelValue" class="field !py-[8px] !text-[12px] money" placeholder="https://… atau unggah di atas"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     >
-    <div v-if="hint" class="text-[11px] text-muted leading-snug">{{ hint }}</div>
+    <div v-if="hint" class="text-[12px] text-muted leading-snug">{{ hint }}</div>
 
     <input ref="input" type="file" accept="image/*" class="hidden" @change="onPick">
   </div>

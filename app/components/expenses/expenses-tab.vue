@@ -332,7 +332,7 @@ onMounted(() => {
 
       <!-- view -->
       <div class="flex items-center gap-2 flex-wrap" role="group" :aria-label="$t('app.expenses.show')">
-        <span class="text-[13px] text-muted mr-1" aria-hidden="true">{{ $t('app.expenses.show') }}</span>
+        <span class="text-[14px] text-muted mr-1" aria-hidden="true">{{ $t('app.expenses.show') }}</span>
         <button
           v-for="m in visibleModes"
           :key="m.v"
@@ -346,7 +346,7 @@ onMounted(() => {
           <!-- Orang carries the count of expenses still waiting to be split -->
           <span
             v-if="m.v === 'person' && pending.length"
-            class="min-w-5 h-5 px-[6px] rounded-full bg-ink text-white text-[11px] font-700 leading-5 text-center"
+            class="min-w-5 h-5 px-[6px] rounded-full bg-ink text-white text-[12px] font-700 leading-5 text-center"
             :aria-label="$t('app.expenses.pendingBadge', { n: pending.length }, pending.length)"
           >{{ pending.length }}</span>
         </button>
@@ -359,12 +359,12 @@ onMounted(() => {
         class="card border-warn-fg/40 bg-warn-bg px-4 py-3 flex items-center gap-3 text-left transition-colors hover:border-warn-fg"
         @click="mode = 'person'"
       >
-        <i class="i-lucide-split text-warn-fg text-[18px] shrink-0" aria-hidden="true" />
+        <i class="i-lucide-split text-warn-fg text-[20px] shrink-0" aria-hidden="true" />
         <span class="flex-1 min-w-0">
           <span class="block text-[14px] font-600 leading-tight">{{ $t('app.expenses.pendingTitle', { n: pending.length }, pending.length) }}</span>
-          <span class="block text-[13px] text-ink-2 mt-1">{{ $t('app.expenses.pendingShort', { amount: rp(pendingTotal) }) }}</span>
+          <span class="block text-[14px] text-ink-2 mt-1">{{ $t('app.expenses.pendingShort', { amount: rp(pendingTotal) }) }}</span>
         </span>
-        <span class="rounded-pill bg-white text-ink px-3 py-[6px] text-[13px] font-600 shrink-0" aria-hidden="true">{{ $t('app.expenses.pendingCta') }}</span>
+        <span class="rounded-pill bg-white text-ink px-3 py-[6px] text-[14px] font-600 shrink-0" aria-hidden="true">{{ $t('app.expenses.pendingCta') }}</span>
       </button>
 
       <!-- planned costs waiting to be recorded as spent: the list lives in a popup -->
@@ -374,12 +374,12 @@ onMounted(() => {
         class="card border-dashed px-4 py-3 flex items-center gap-3 text-left transition-colors hover:border-teal-600"
         @click="planOpen = true"
       >
-        <i class="i-lucide-clock text-ink-2 text-[18px] shrink-0" aria-hidden="true" />
+        <i class="i-lucide-clock text-ink-2 text-[20px] shrink-0" aria-hidden="true" />
         <span class="flex-1 min-w-0">
           <span class="block text-[14px] font-600 leading-tight">{{ $t('app.expenses.unpaid', { n: unpaidPlanned.length }, unpaidPlanned.length) }}</span>
-          <span class="block money text-[13px] text-muted mt-1">{{ rp(plannedTotal) }}</span>
+          <span class="block money text-[14px] text-muted mt-1">{{ rp(plannedTotal) }}</span>
         </span>
-        <span class="rounded-pill bg-teal-100 text-teal-700 px-3 py-[6px] text-[13px] font-600 shrink-0" aria-hidden="true">{{ $t('app.expenses.recordCta') }}</span>
+        <span class="rounded-pill bg-teal-100 text-teal-700 px-3 py-[6px] text-[14px] font-600 shrink-0" aria-hidden="true">{{ $t('app.expenses.recordCta') }}</span>
       </button>
 
       <!-- by person: balances and paybacks -->
@@ -387,7 +387,7 @@ onMounted(() => {
 
       <!-- by day / category -->
       <template v-else>
-        <section v-for="(g, gi) in groups" :key="g.key" class="card overflow-hidden" :aria-label="g.label">
+        <section v-for="(g, gi) in groups" :key="g.key" class="flat overflow-hidden" :aria-label="g.label">
           <button
             type="button"
             class="w-full flex flex-col gap-2 px-4 py-4 md:px-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600"
@@ -399,7 +399,7 @@ onMounted(() => {
               <span v-if="mode === 'cat'" class="w-2 h-2 rounded-full shrink-0" :style="{ background: colors[g.key] }" aria-hidden="true" />
               <span class="flex-1 min-w-0">
                 <span class="block text-[14px] font-600 leading-tight truncate">{{ g.label }}</span>
-                <span class="block text-[13px] text-muted leading-tight truncate mt-1">{{ g.sub }}</span>
+                <span class="block text-[14px] text-muted leading-tight truncate mt-1">{{ g.sub }}</span>
               </span>
               <span class="money text-[14px] font-600 shrink-0">{{ rp(g.total) }}</span>
               <i class="i-lucide-chevron-down text-[16px] text-muted shrink-0 transition-transform duration-200 motion-reduce:transition-none" :class="openGroups.has(g.key) ? 'rotate-180' : ''" aria-hidden="true" />
@@ -459,14 +459,14 @@ onMounted(() => {
         </section>
       </template>
 
-      <div v-if="!lines.length && mode !== 'person'" class="card p-8 flex flex-col items-center gap-3 text-center">
+      <div v-if="!lines.length && mode !== 'person'" class="flat flex flex-col items-center gap-3 text-center">
         <p class="text-[14px] text-muted">{{ $t('app.expenses.empty') }}</p>
         <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="logOpen = true">{{ $t('app.expenses.emptyCta') }}</CoreButton>
       </div>
     </div>
 
     <div class="w-full lg:w-[340px] lg:shrink-0 flex flex-col gap-4">
-      <div class="card p-5 text-[13px] text-ink-2 leading-[1.5]">
+      <div class="flat text-[14px] text-ink-2 leading-[1.5]">
         <h3 class="text-[14px] font-600 text-ink mb-1">{{ $t('app.expenses.howTitle') }}</h3>
         <p>{{ isGroup ? $t('app.expenses.how') : $t('app.expenses.howSolo') }}</p>
       </div>
@@ -475,7 +475,7 @@ onMounted(() => {
 
     <!-- planned costs: record as planned, or expand a row for a different amount -->
     <CoreDialog v-model:open="planOpen" side="center" :width="520" :title="$t('app.expenses.planTitle')">
-      <p class="text-[13px] text-muted mb-1">{{ $t('app.expenses.planHint') }}</p>
+      <p class="text-[14px] text-muted mb-1">{{ $t('app.expenses.planHint') }}</p>
       <ul>
         <li v-for="a in unpaidPlanned" :key="a.id" class="py-2 border-b border-sand-line last:border-0">
           <div class="flex items-center gap-3">
@@ -495,7 +495,7 @@ onMounted(() => {
             </button>
             <button
               type="button"
-              class="min-h-10 rounded-pill bg-teal-100 text-teal-700 px-4 text-[13px] font-600 shrink-0 transition-colors hover:bg-teal-deep"
+              class="min-h-10 rounded-btn bg-teal-100 text-teal-700 px-4 text-[14px] font-600 shrink-0 transition-colors hover:bg-teal-deep"
               :aria-label="$t('app.expenses.recordOne', { title: a.title })"
               @click="record(a.id)"
             >
@@ -503,10 +503,10 @@ onMounted(() => {
             </button>
           </div>
           <div v-if="recordId === a.id" class="mt-3 flex flex-col gap-2">
-            <label class="flex flex-col gap-2"><span class="text-[13px] font-600 text-ink-2">{{ $t('app.expenses.actual') }}</span><CoreMoneyInput :model-value="recordAmount" @update:model-value="recordAmount = $event" @keydown.enter="confirmRecord" /></label>
+            <label class="flex flex-col gap-2"><span class="text-[14px] font-600 text-ink-2">{{ $t('app.expenses.actual') }}</span><CoreMoneyInput :model-value="recordAmount" @update:model-value="recordAmount = $event" @keydown.enter="confirmRecord" /></label>
             <ExpensesSplitFields v-if="isGroup" v-model:payers="recordPayers" v-model:share="recordShare" :members="trip.members" :total="recordAmount" :me-id="meId" />
             <div class="flex items-center justify-between gap-2">
-              <span v-if="recordDelta !== 0" class="text-[13px] font-600 money" :class="recordDelta > 0 ? 'text-warn-fg' : 'text-teal-700'">
+              <span v-if="recordDelta !== 0" class="text-[14px] font-600 money" :class="recordDelta > 0 ? 'text-warn-fg' : 'text-teal-700'">
                 {{ $t('app.expenses.fromPlan', { delta: signed(recordDelta) }) }}
               </span>
               <CoreButton variant="primary" class="ml-auto !min-h-10 !px-4 !py-2 !text-[14px]" :disabled="!recordOk" @click="confirmRecord">{{ $t('app.expenses.save') }}</CoreButton>
@@ -520,8 +520,8 @@ onMounted(() => {
     <CoreDialog v-if="actualLine" v-model:open="actualOpen" side="center" :width="420" :title="$t('app.expenses.editTitle')">
       <div class="flex flex-col gap-3">
         <div class="text-[14px] font-600">{{ actualLine.title }}</div>
-        <label class="flex flex-col gap-2"><span class="text-[13px] font-600 text-ink-2">{{ $t('app.expenses.actual') }}</span><CoreMoneyInput :model-value="actualAmount" @update:model-value="actualAmount = $event" @keydown.enter="saveActual" /></label>
-        <div class="flex items-center gap-2 text-[13px] money">
+        <label class="flex flex-col gap-2"><span class="text-[14px] font-600 text-ink-2">{{ $t('app.expenses.actual') }}</span><CoreMoneyInput :model-value="actualAmount" @update:model-value="actualAmount = $event" @keydown.enter="saveActual" /></label>
+        <div class="flex items-center gap-2 text-[14px] money">
           <span class="text-muted">{{ $t('app.expenses.plan', { amount: rp(actualLine.planned ?? 0) }) }}</span>
           <span v-if="actualDelta !== 0" class="font-600" :class="actualDelta > 0 ? 'text-warn-fg' : 'text-teal-700'">{{ signed(actualDelta) }}</span>
         </div>
@@ -539,7 +539,7 @@ onMounted(() => {
     <CoreDialog v-model:open="logOpen" side="center" :width="440" :title="$t('app.expenses.logTitle')">
       <div class="flex flex-col gap-3">
         <label class="flex flex-col gap-2">
-          <span class="text-[13px] font-600 text-ink-2">{{ $t('app.expenses.amount') }}</span>
+          <span class="text-[14px] font-600 text-ink-2">{{ $t('app.expenses.amount') }}</span>
           <CoreMoneyInput
             :model-value="amount"
             :aria-invalid="amountError || undefined"
@@ -547,11 +547,11 @@ onMounted(() => {
             @update:model-value="amount = $event"
             @keydown.enter="log"
           />
-          <span v-if="amountError" id="log-amount-error" class="text-[13px] text-warn-fg" role="alert">{{ $t('app.expenses.amountError') }}</span>
+          <span v-if="amountError" id="log-amount-error" class="text-[14px] text-warn-fg" role="alert">{{ $t('app.expenses.amountError') }}</span>
         </label>
         <ExpensesSplitFields v-if="isGroup" v-model:payers="logPayers" v-model:share="logShare" :members="trip.members" :total="amount" :me-id="meId" />
-        <label class="flex flex-col gap-2"><span class="text-[13px] font-600 text-ink-2">{{ $t('app.expenses.cat') }}</span><CoreSelect v-model="cat" :options="catOptions" /></label>
-        <label class="flex flex-col gap-2"><span class="text-[13px] font-600 text-ink-2">{{ $t('app.expenses.day') }}</span><CoreSelect v-model="dayIdx" :options="dayOptions" /></label>
+        <label class="flex flex-col gap-2"><span class="text-[14px] font-600 text-ink-2">{{ $t('app.expenses.cat') }}</span><CoreSelect v-model="cat" :options="catOptions" /></label>
+        <label class="flex flex-col gap-2"><span class="text-[14px] font-600 text-ink-2">{{ $t('app.expenses.day') }}</span><CoreSelect v-model="dayIdx" :options="dayOptions" /></label>
         <CoreInput v-model="note" :label="$t('app.expenses.note')" :placeholder="$t('app.expenses.notePh')" @keydown.enter="log" />
       </div>
       <template #footer>
@@ -567,13 +567,13 @@ onMounted(() => {
       <div class="flex flex-col gap-3">
         <CoreInput v-model="editing.title" :label="$t('app.expenses.titleLabel')" :placeholder="$t('app.expenses.notePh')" />
         <label class="flex flex-col gap-2">
-          <span class="text-[13px] font-600 text-ink-2">{{ $t('app.expenses.amount') }}</span>
+          <span class="text-[14px] font-600 text-ink-2">{{ $t('app.expenses.amount') }}</span>
           <CoreMoneyInput :model-value="editAmount" :aria-invalid="editError || undefined" @update:model-value="editAmount = $event; editError = false" />
-          <span v-if="editError" class="text-[13px] text-warn-fg" role="alert">{{ $t('app.expenses.amountError') }}</span>
+          <span v-if="editError" class="text-[14px] text-warn-fg" role="alert">{{ $t('app.expenses.amountError') }}</span>
         </label>
         <ExpensesSplitFields v-if="isGroup" v-model:payers="editPayers" v-model:share="editShare" :open-share="openShare" :members="trip.members" :total="editAmount" :me-id="meId" />
-        <label class="flex flex-col gap-2"><span class="text-[13px] font-600 text-ink-2">{{ $t('app.expenses.cat') }}</span><CoreSelect v-model="editing.cat" :options="editCatOptions" /></label>
-        <label class="flex flex-col gap-2"><span class="text-[13px] font-600 text-ink-2">{{ $t('app.expenses.day') }}</span><CoreSelect :model-value="String(editing.dayIdx)" :options="dayOptions" @update:model-value="editing.dayIdx = parseInt($event, 10)" /></label>
+        <label class="flex flex-col gap-2"><span class="text-[14px] font-600 text-ink-2">{{ $t('app.expenses.cat') }}</span><CoreSelect v-model="editing.cat" :options="editCatOptions" /></label>
+        <label class="flex flex-col gap-2"><span class="text-[14px] font-600 text-ink-2">{{ $t('app.expenses.day') }}</span><CoreSelect :model-value="String(editing.dayIdx)" :options="dayOptions" @update:model-value="editing.dayIdx = parseInt($event, 10)" /></label>
         <CoreInput v-model="editing.note" :label="$t('app.expenses.note')" />
       </div>
       <template #footer>

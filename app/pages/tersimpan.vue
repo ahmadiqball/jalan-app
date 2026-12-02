@@ -11,14 +11,14 @@ const empty = computed(() => !data.value.guides.length && !data.value.places.len
   <div class="flex-1 w-full max-w-[1100px] mx-auto p-[30px_20px_64px] md:p-[30px_32px_72px] flex flex-col gap-7 anim-rise">
     <div>
       <div class="font-display text-[clamp(26px,5vw,34px)] font-700">Tersimpan</div>
-      <div class="text-[13.5px] text-muted mt-[4px]">Destinasi dan tempat dari Kurasi Kelana yang kamu simpan.</div>
+      <div class="text-[14px] text-muted mt-[4px]">Destinasi dan tempat dari Kurasi Kelana yang kamu simpan.</div>
     </div>
 
     <ClientOnly>
       <div v-if="empty" class="card p-12 text-center flex flex-col items-center gap-3">
-        <div class="w-[48px] h-[48px] rounded-full bg-sand-100 flex items-center justify-center"><i class="i-lucide-bookmark text-[22px] text-muted" /></div>
-        <div class="text-[14.5px] font-600">Belum ada yang disimpan</div>
-        <div class="text-[13px] text-muted max-w-[340px]">Ketuk “Simpan” di destinasi atau tempat untuk menyimpannya di sini.</div>
+        <div class="w-[48px] h-[48px] rounded-full bg-sand-100 flex items-center justify-center"><i class="i-lucide-bookmark text-[24px] text-muted" /></div>
+        <div class="text-[14px] font-600">Belum ada yang disimpan</div>
+        <div class="text-[14px] text-muted max-w-[340px]">Ketuk “Simpan” di destinasi atau tempat untuk menyimpannya di sini.</div>
         <NuxtLink :to="localePath('/kurasi')" class="mt-1"><CoreButton variant="primary">Jelajahi Kurasi Kelana</CoreButton></NuxtLink>
       </div>
 

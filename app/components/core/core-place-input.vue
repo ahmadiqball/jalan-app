@@ -70,7 +70,7 @@ function onBlur() {
       @focus="items.length && (open = true)"
       @blur="onBlur"
     >
-    <i v-if="loading" class="i-lucide-loader-circle animate-spin absolute right-[12px] top-1/2 -translate-y-1/2 text-[15px] text-muted" />
+    <i v-if="loading" class="i-lucide-loader-circle animate-spin absolute right-[12px] top-1/2 -translate-y-1/2 text-[16px] text-muted" />
 
     <div
       v-if="open && items.length"
@@ -83,14 +83,14 @@ function onBlur() {
         @mousedown.prevent="choose(it)"
       >
         <i class="i-lucide-map-pin text-[14px] text-teal-600 shrink-0" />
-        <span class="text-[13.5px] truncate">{{ it.name }}</span>
+        <span class="text-[14px] truncate">{{ it.name }}</span>
       </button>
     </div>
 
-    <div v-if="enabled && placeId" class="text-[11.5px] text-teal-700 mt-1 flex items-center gap-1">
+    <div v-if="enabled && placeId" class="text-[12px] text-teal-700 mt-1 flex items-center gap-1">
       <i class="i-lucide-check text-[12px]" /> Lokasi terpilih
     </div>
-    <div v-else-if="enabled && modelValue.trim()" class="text-[11.5px] text-muted mt-1">
+    <div v-else-if="enabled && modelValue.trim()" class="text-[12px] text-muted mt-1">
       Pilih dari daftar biar lokasinya pasti di peta.
     </div>
   </div>

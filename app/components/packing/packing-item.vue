@@ -47,7 +47,7 @@ const uid = useId()
         class="w-11 h-11 -my-2 rounded-full text-muted flex items-center justify-center shrink-0 outline-none transition-colors hover:text-ink hover:bg-sand-100 focus-visible:ring-2 focus-visible:ring-teal-600 data-[state=open]:bg-sand-100"
         :aria-label="`Pilihan untuk ${item.label}`"
       >
-        <i class="i-lucide-ellipsis text-[18px]" aria-hidden="true" />
+        <i class="i-lucide-ellipsis text-[20px]" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuContent align="end" :side-offset="4" class="z-[80] min-w-[220px] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px]">

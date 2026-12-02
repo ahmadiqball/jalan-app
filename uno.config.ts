@@ -41,7 +41,7 @@ export default defineConfig({
       // #B8521F keeps white button text at 4.9:1 (WCAG AA); #C85A28 was 4.25:1
       primary: { DEFAULT: '#B8521F', hover: '#9A4318' },
       ink: { DEFAULT: '#10262B', 2: '#33474C' },
-      muted: '#5E6E6F',
+      muted: '#566669',
       teal: {
         700: '#0A4F55',
         600: '#0E6E76',
@@ -65,11 +65,12 @@ export default defineConfig({
       cb: '6px',
       xs: '11px',
       banner: '12px',
-      field: '14px',
-      card: '18px',
+      field: '12px',
+      btn: '12px',
+      card: '14px',
       lg2: '20px',
       xl2: '22px',
-      hero: '26px',
+      hero: '18px',
       pill: '999px',
     },
     boxShadow: {
@@ -85,17 +86,19 @@ export default defineConfig({
     // typography helpers
     'font-display': 'font-display tracking-[-.02em]',
     'money': 'tabular-nums whitespace-nowrap',
-    'eyebrow': 'text-[12px] font-700 tracking-[.08em] uppercase text-muted',
+    'eyebrow': 'text-[12px] font-700 text-muted',
 
     // surfaces
-    'card': 'bg-white border border-sand-line rounded-card shadow-card',
+    // one object = one card, with no drop shadow; trip-tab sections use `flat` instead
+    'card': 'bg-white border border-sand-line rounded-card',
+    'flat': 'border-t border-sand-line2 pt-5',
     'field': 'w-full border border-sand-line2 bg-white rounded-field px-[14px] py-[12px] text-[14px] text-ink placeholder-muted outline-none',
 
     // buttons
     // press feedback on pointer-down (active:), so taps feel instant on touch
-    'btn': 'inline-flex items-center justify-center gap-2 rounded-pill font-700 cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[.97]',
-    'btn-primary': 'btn bg-primary text-white px-[22px] py-[13px] text-[14.5px] shadow-[0_8px_18px_-10px_rgba(16,38,43,.28)] hover:bg-primary-hover',
-    'btn-teal': 'btn bg-teal-600 text-white px-[22px] py-[13px] text-[14.5px] hover:bg-teal-700',
+    'btn': 'inline-flex items-center justify-center gap-2 rounded-btn font-700 cursor-pointer select-none transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[.97]',
+    'btn-primary': 'btn bg-primary text-white px-[22px] py-[13px] text-[14px] hover:bg-primary-hover',
+    'btn-teal': 'btn bg-teal-600 text-white px-[22px] py-[13px] text-[14px] hover:bg-teal-700',
     'btn-ghost': 'btn bg-white border border-sand-line2 text-ink-2 px-[20px] py-[12px] text-[14px] hover:border-sand-line3',
 
     // chips / pills

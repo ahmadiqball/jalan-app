@@ -13,7 +13,7 @@ const emit = defineEmits<{ 'update:modelValue': [boolean] }>()
     @update:model-value="emit('update:modelValue', $event === true)"
   >
     <CheckboxIndicator>
-      <i class="i-lucide-check text-[13px] text-white" />
+      <i class="i-lucide-check text-[14px] text-white" />
     </CheckboxIndicator>
   </CheckboxRoot>
 </template>

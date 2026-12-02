@@ -78,23 +78,23 @@ async function del() {
     />
 
     <div class="z-[2] flex flex-col p-4 md:p-5">
-      <h3 class="font-display text-[22px] font-600 leading-[1.12] tracking-[-.01em] line-clamp-2 [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">
+      <h3 class="font-display text-[24px] font-600 leading-[1.12] tracking-[-.01em] line-clamp-2 [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">
         <NuxtLink
           :to="to"
           class="trip-card-link text-white hover:text-white outline-none after:absolute after:inset-0 after:z-[3] after:rounded-[20px]"
         >{{ trip.name }}</NuxtLink>
       </h3>
-      <p class="text-[13px] text-white/90 mt-1 money [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">{{ dateLine }}</p>
+      <p class="text-[14px] text-white/90 mt-1 money [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">{{ dateLine }}</p>
 
       <div class="flex items-end justify-between gap-3 mt-3">
         <div class="min-w-0 [text-shadow:0_1px_10px_rgba(16,38,43,.65)]">
           <div class="text-[12px] text-white/85">{{ $t('app.card.plan') }}</div>
-          <div class="money text-[18px] font-600 leading-tight truncate">{{ budget }}</div>
+          <div class="money text-[20px] font-600 leading-tight truncate">{{ budget }}</div>
         </div>
         <!-- when it starts; a pill only for the trip that is on right now -->
         <span
           v-if="when"
-          class="shrink-0 text-[13px] font-600 tabular-nums"
+          class="shrink-0 text-[14px] font-600 tabular-nums"
           :class="live ? 'bg-white text-teal-700 rounded-pill px-3 py-1' : 'text-white/90 [text-shadow:0_1px_10px_rgba(16,38,43,.65)]'"
         >{{ when }}</span>
       </div>
@@ -107,7 +107,7 @@ async function del() {
         :aria-label="`${$t('app.card.menu')}: ${trip.name}`"
       >
         <span class="w-8 h-8 rounded-full bg-ink/35 backdrop-blur-sm text-white flex items-center justify-center transition-colors duration-200 group-hover/menu:bg-ink/60 group-focus-visible/menu:ring-2 group-focus-visible/menu:ring-white group-data-[state=open]/menu:bg-ink/70">
-          <i class="i-lucide-ellipsis text-[18px]" aria-hidden="true" />
+          <i class="i-lucide-ellipsis text-[20px]" aria-hidden="true" />
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuPortal>

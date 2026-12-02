@@ -33,21 +33,21 @@ onMounted(() => {
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-[560px]">
         <div class="font-display text-[32px] font-600">{{ $t('billing.title') }}</div>
-        <p class="text-[15px] text-ink-2 mt-[5px]">{{ $t('billing.subtitle') }}</p>
+        <p class="text-[16px] text-ink-2 mt-[5px]">{{ $t('billing.subtitle') }}</p>
       </div>
       <BillingPeriodSwitch v-model="period" />
     </div>
 
     <!-- session comes from localStorage, so this can only render on the client -->
     <ClientOnly>
-      <div v-if="sub.status === 'active'" class="card p-[14px_18px] text-[13.5px] text-ink-2">
+      <div v-if="sub.status === 'active'" class="card p-[14px_18px] text-[14px] text-ink-2">
         {{ $t('billing.currentUntil', { plan: planName, date: until }) }}
       </div>
-      <div v-else-if="sub.status === 'unlimited' && session.authed" class="card p-[14px_18px] text-[13.5px] text-ink-2">{{ $t('billing.unlimited') }}</div>
+      <div v-else-if="sub.status === 'unlimited' && session.authed" class="card p-[14px_18px] text-[14px] text-ink-2">{{ $t('billing.unlimited') }}</div>
     </ClientOnly>
 
     <BillingPlanCards :period="period" :current="sub.plan" :busy="busy" @select="start($event, period)" />
 
-    <div class="text-[12.5px] text-ink-2 leading-[1.6]">{{ $t('billing.fineprint') }}</div>
+    <div class="text-[12px] text-ink-2 leading-[1.6]">{{ $t('billing.fineprint') }}</div>
   </div>
 </template>

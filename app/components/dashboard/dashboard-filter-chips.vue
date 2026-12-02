@@ -9,7 +9,7 @@ const filters = [
 </script>
 
 <template>
-  <div role="group" :aria-label="$t('app.filter.label')" class="flex gap-2 text-[13px] font-600 flex-wrap">
+  <div role="group" :aria-label="$t('app.filter.label')" class="flex gap-2 text-[14px] font-600 flex-wrap">
     <button
       v-for="f in filters"
       :key="f.v"

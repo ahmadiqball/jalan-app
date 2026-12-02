@@ -32,7 +32,7 @@ const shown = computed(() => {
       <div class="max-w-[1240px] mx-auto px-[20px] md:px-[32px] flex flex-col md:flex-row md:items-center">
         <div class="relative z-[2] md:w-[40%] md:shrink-0 py-[36px] md:py-[76px]">
           <h1 class="font-display text-[clamp(40px,8vw,68px)] font-700 text-ink leading-[0.96]">{{ $t('app.kurasi.title') }}</h1>
-          <p class="text-[15.5px] md:text-[18px] text-ink-2 mt-4 max-w-[42ch] leading-snug">
+          <p class="text-[16px] md:text-[20px] text-ink-2 mt-4 max-w-[42ch] leading-snug">
             {{ $t('app.kurasi.sub') }}
           </p>
         </div>
@@ -51,7 +51,7 @@ const shown = computed(() => {
             :key="r"
             type="button"
             :aria-pressed="region === r"
-            class="rounded-pill px-[14px] py-[8px] text-[13px] font-600 border transition-colors"
+            class="rounded-pill px-[14px] py-[8px] text-[14px] font-600 border transition-colors"
             :class="region === r ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'"
             @click="region = r"
           >{{ r || $t('app.kurasi.all') }}</button>

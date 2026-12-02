@@ -93,14 +93,14 @@ const allPlaces = computed(() =>
   <div class="flex flex-wrap gap-5">
     <!-- main -->
     <div class="flex-1 min-w-0 flex flex-col gap-5">
-      <section class="card p-5" :aria-label="spentLabel">
+      <section class="flat" :aria-label="spentLabel">
         <div class="flex items-start justify-between gap-3">
           <div class="text-[14px] text-ink-2">{{ spentLabel }}</div>
           <span class="rounded-pill px-3 py-1 text-[12px] font-600 money" :style="{ background: budget.statusBg, color: budget.statusFg }">{{ budget.statusCopy }}</span>
         </div>
-        <div class="money text-[30px] sm:text-[34px] font-600 mt-1 leading-tight" :style="{ color: budget.statusFg }">{{ rp(budget.spent) }}</div>
+        <div class="money text-[32px] sm:text-[32px] font-600 mt-1 leading-tight" :style="{ color: budget.statusFg }">{{ rp(budget.spent) }}</div>
         <div class="mt-3"><CoreBar :pct="budget.pct" :over="budget.over" /></div>
-        <div class="flex items-center justify-between mt-2 text-[13px]">
+        <div class="flex items-center justify-between mt-2 text-[14px]">
           <span class="money" :style="{ color: budget.statusFg }">{{ $t('app.overview.used', { pct: Math.round(budget.pct) }) }}</span>
           <span v-if="budget.over" class="flex items-center gap-1 text-warn-fg font-600">
             <i class="i-lucide-alert-triangle text-[14px]" aria-hidden="true" /> {{ $t('app.overview.over') }}
@@ -109,11 +109,11 @@ const allPlaces = computed(() =>
         <div class="grid grid-cols-2 gap-2 mt-4">
           <div class="bg-paper rounded-field px-3 py-[10px]">
             <div class="text-[12px] text-muted">{{ $t('app.overview.plan') }}</div>
-            <div class="money text-[15px] font-600">{{ rp(budget.plan) }}</div>
+            <div class="money text-[16px] font-600">{{ rp(budget.plan) }}</div>
           </div>
           <div class="bg-paper rounded-field px-3 py-[10px]">
             <div class="text-[12px] text-muted">{{ $t('app.overview.perPerson') }}</div>
-            <div class="money text-[15px] font-600">{{ rp(budget.perPerson) }}</div>
+            <div class="money text-[16px] font-600">{{ rp(budget.perPerson) }}</div>
           </div>
         </div>
 
@@ -126,20 +126,20 @@ const allPlaces = computed(() =>
             class="bg-paper rounded-field px-3 py-3 hover:bg-sand-100 transition-colors block"
           >
             <div class="flex items-center justify-between gap-1">
-              <span class="text-[13px] text-muted truncate">{{ SHORT_CAT[c.name] || c.name }}</span>
+              <span class="text-[14px] text-muted truncate">{{ SHORT_CAT[c.name] || c.name }}</span>
               <span class="money text-[12px]" :class="catOver(c) ? 'text-warn-fg font-600' : 'text-muted'">
                 {{ c.alloc > 0 ? Math.round(c.pct) + '%' : '' }}
                 <span class="sr-only">{{ catTitle(c) }}</span>
               </span>
             </div>
-            <div class="money text-[15px] font-600 mt-1 truncate" :style="{ color: c.spent > 0 ? c.spentFg : undefined }" :class="c.spent > 0 ? '' : 'text-muted'">{{ rp(c.spent) }}</div>
+            <div class="money text-[16px] font-600 mt-1 truncate" :style="{ color: c.spent > 0 ? c.spentFg : undefined }" :class="c.spent > 0 ? '' : 'text-muted'">{{ rp(c.spent) }}</div>
             <div class="mt-2"><CoreBar :pct="c.pct" :color="c.barColor" :height="6" /></div>
           </NuxtLink>
         </div>
       </section>
 
-      <section v-if="warnings.length" class="card p-5" aria-labelledby="ov-attention">
-        <h2 id="ov-attention" class="font-display text-[18px] font-600">{{ $t('app.overview.attention') }}</h2>
+      <section v-if="warnings.length" class="flat" aria-labelledby="ov-attention">
+        <h2 id="ov-attention" class="font-display text-[20px] font-600">{{ $t('app.overview.attention') }}</h2>
         <ul class="flex flex-col gap-2 mt-3">
           <li v-for="(w, i) in warnings" :key="i" class="flex items-start gap-2 text-[14px] text-ink-2">
             <i class="i-lucide-alert-circle text-warn-fg text-[16px] mt-[2px] shrink-0" aria-hidden="true" />
@@ -150,9 +150,9 @@ const allPlaces = computed(() =>
         </ul>
       </section>
 
-      <section class="card p-5" aria-labelledby="ov-days">
+      <section class="flat" aria-labelledby="ov-days">
         <div class="flex items-center justify-between gap-3">
-          <h2 id="ov-days" class="font-display text-[18px] font-600">{{ $t('app.overview.days') }}</h2>
+          <h2 id="ov-days" class="font-display text-[20px] font-600">{{ $t('app.overview.days') }}</h2>
           <NuxtLink :to="`/trip/${trip.id}/days`" class="min-h-11 inline-flex items-center text-[14px] font-600 text-teal-700 hover:text-teal-600">{{ $t('app.overview.planDays') }}</NuxtLink>
         </div>
         <div class="grid gap-2 mt-2" style="grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr))">
@@ -178,11 +178,11 @@ const allPlaces = computed(() =>
 
     <!-- rail -->
     <div class="w-full lg:w-[340px] lg:shrink-0 flex flex-col gap-4">
-      <section v-if="showNext" class="card p-5" aria-labelledby="ov-next">
-        <h2 id="ov-next" class="font-display text-[18px] font-600">{{ nextTitle }}</h2>
+      <section v-if="showNext" class="flat" aria-labelledby="ov-next">
+        <h2 id="ov-next" class="font-display text-[20px] font-600">{{ nextTitle }}</h2>
         <div v-if="nextAct" class="mt-2">
-          <div class="text-[15px] font-600">{{ [nextAct.time, nextAct.title].filter(Boolean).join(' · ') }}</div>
-          <div class="text-[13px] text-muted mt-1 money">{{ [nextAct.cost ? shortRp(nextAct.cost) : '', nextAct.place].filter(Boolean).join(' · ') }}</div>
+          <div class="text-[16px] font-600">{{ [nextAct.time, nextAct.title].filter(Boolean).join(' · ') }}</div>
+          <div class="text-[14px] text-muted mt-1 money">{{ [nextAct.cost ? shortRp(nextAct.cost) : '', nextAct.place].filter(Boolean).join(' · ') }}</div>
         </div>
         <div v-else class="text-[14px] text-muted mt-2">{{ nextEmpty }}</div>
         <NuxtLink
@@ -194,9 +194,9 @@ const allPlaces = computed(() =>
         </NuxtLink>
       </section>
 
-      <section class="card p-5" aria-labelledby="ov-recent">
+      <section class="flat" aria-labelledby="ov-recent">
         <div class="flex items-center justify-between gap-3">
-          <h2 id="ov-recent" class="font-display text-[18px] font-600">{{ $t('app.overview.recent') }}</h2>
+          <h2 id="ov-recent" class="font-display text-[20px] font-600">{{ $t('app.overview.recent') }}</h2>
           <NuxtLink :to="`/trip/${trip.id}/expenses`" class="min-h-11 inline-flex items-center text-[14px] font-600 text-teal-700 hover:text-teal-600">{{ $t('app.overview.seeAll') }}</NuxtLink>
         </div>
         <ul class="flex flex-col mt-1">
@@ -216,11 +216,11 @@ const allPlaces = computed(() =>
 
       <NuxtLink :to="`/trip/${trip.id}/packing`" class="card p-5 block transition-colors hover:border-sand-line3">
         <div class="flex items-center justify-between">
-          <h2 class="font-display text-[18px] font-600">{{ $t('app.overview.packing') }}</h2>
-          <span class="flex items-center gap-1 money text-[13px] text-muted">{{ packing.done }} / {{ packing.total }} <i class="i-lucide-arrow-up-right text-[16px]" aria-hidden="true" /></span>
+          <h2 class="font-display text-[20px] font-600">{{ $t('app.overview.packing') }}</h2>
+          <span class="flex items-center gap-1 money text-[14px] text-muted">{{ packing.done }} / {{ packing.total }} <i class="i-lucide-arrow-up-right text-[16px]" aria-hidden="true" /></span>
         </div>
         <div class="mt-3"><CoreBar :pct="packing.total ? (packing.done / packing.total) * 100 : 0" :color="BAR_OK" /></div>
-        <div class="text-[13px] mt-2" :class="packing.reqLeft > 0 ? 'text-warn-fg font-600' : 'text-muted'">{{ packCopy }}</div>
+        <div class="text-[14px] mt-2" :class="packing.reqLeft > 0 ? 'text-warn-fg font-600' : 'text-muted'">{{ packCopy }}</div>
       </NuxtLink>
     </div>
 

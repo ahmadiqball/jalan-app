@@ -45,10 +45,10 @@ function answerJoin(include: string[], msg: string) {
 <template>
   <section v-if="review" v-bind="$attrs" class="card border-teal-600/40 bg-teal-100/40 px-4 md:px-5 py-4" aria-labelledby="join-h">
     <div class="flex items-start gap-3">
-      <i class="i-lucide-user-plus text-teal-700 text-[18px] shrink-0 mt-[2px]" aria-hidden="true" />
+      <i class="i-lucide-user-plus text-teal-700 text-[20px] shrink-0 mt-[2px]" aria-hidden="true" />
       <div class="min-w-0 flex-1">
-        <h3 id="join-h" class="text-[15px] font-700 leading-snug">{{ iJoined ? $t('app.expenses.joinTitleMe') : $t('app.expenses.joinTitle', { names: joinNames }) }}</h3>
-        <p class="text-[13px] text-ink-2 leading-[1.5] mt-1">
+        <h3 id="join-h" class="text-[16px] font-700 leading-snug">{{ iJoined ? $t('app.expenses.joinTitleMe') : $t('app.expenses.joinTitle', { names: joinNames }) }}</h3>
+        <p class="text-[14px] text-ink-2 leading-[1.5] mt-1">
           <template v-if="canAnswer">{{ $t('app.expenses.joinBody', { n: review.lines.length, names: joinNames, amount: rp(review.total) }, review.lines.length) }}</template>
           <template v-else-if="iJoined">{{ $t('app.expenses.joinWaitMe', { n: review.lines.length, owner: ownerFirst }, review.lines.length) }}</template>
           <template v-else>{{ $t('app.expenses.joinWait', { owner: ownerFirst }) }}</template>
@@ -58,13 +58,13 @@ function answerJoin(include: string[], msg: string) {
     <div v-if="canAnswer" class="flex flex-wrap items-center gap-2 mt-3 pl-[30px]">
       <CoreButton variant="primary" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="answerJoin(review.lines.map((l) => l.id), 'app.expenses.joinDoneAll')">{{ $t('app.expenses.joinAll') }}</CoreButton>
       <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="openPick">{{ $t('app.expenses.joinPick') }}</CoreButton>
-      <button type="button" class="min-h-11 px-3 rounded-pill text-[14px] font-600 text-ink-2 transition-colors hover:bg-sand-100" @click="answerJoin([], 'app.expenses.joinDoneNone')">{{ $t('app.expenses.joinNone') }}</button>
+      <button type="button" class="min-h-11 px-3 rounded-btn text-[14px] font-600 text-ink-2 transition-colors hover:bg-sand-100" @click="answerJoin([], 'app.expenses.joinDoneNone')">{{ $t('app.expenses.joinNone') }}</button>
     </div>
   </section>
 
   <!-- pick which older expenses the newcomers share -->
   <CoreDialog v-if="review" v-model:open="pickOpen" side="center" :width="460" :title="$t('app.expenses.joinPickTitle')">
-    <p class="text-[13px] text-muted mb-1">{{ $t('app.expenses.joinPickHint', { names: joinNames }) }}</p>
+    <p class="text-[14px] text-muted mb-1">{{ $t('app.expenses.joinPickHint', { names: joinNames }) }}</p>
     <ul>
       <li v-for="l in review.lines" :key="l.id" class="border-b border-sand-line last:border-0">
         <label class="flex items-center gap-3 min-h-14 py-2 cursor-pointer">

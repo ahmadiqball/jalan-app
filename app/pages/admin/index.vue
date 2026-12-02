@@ -149,7 +149,7 @@ async function removeTemplate(id: string, name: string) {
       <!-- TEMPLATES: grid of trip-shaped templates -->
       <template v-if="menu === 'templates'">
         <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="text-[13.5px] text-ink-2 max-w-[560px]">Tiap rute dibuat seperti trip biasa, dengan hari, anggaran, dan barang. Rute baru berstatus Draf dan baru terlihat pengguna setelah ditayangkan.</div>
+          <div class="text-[14px] text-ink-2 max-w-[560px]">Tiap rute dibuat seperti trip biasa, dengan hari, anggaran, dan barang. Rute baru berstatus Draf dan baru terlihat pengguna setelah ditayangkan.</div>
           <CoreButton variant="primary" @click="newTemplate">+ Rute baru</CoreButton>
         </div>
         <ClientOnly>
@@ -162,19 +162,19 @@ async function removeTemplate(id: string, name: string) {
               </div>
               <NuxtLink :to="`/admin/template/${tp.id}`" class="p-[14px_16px] flex flex-col gap-[9px] flex-1 hover:bg-sand-100 transition-colors">
                 <div>
-                  <div class="font-display text-[17px] font-600">{{ tp.name || 'Rute baru' }}</div>
-                  <div class="text-[12.5px] text-muted mt-[2px]">{{ tp.place || 'Belum ada destinasi' }}</div>
+                  <div class="font-display text-[16px] font-600">{{ tp.name || 'Rute baru' }}</div>
+                  <div class="text-[12px] text-muted mt-[2px]">{{ tp.place || 'Belum ada destinasi' }}</div>
                 </div>
                 <div class="flex gap-[6px] text-[12px] font-600 flex-wrap">
                   <span class="bg-paper rounded-pill px-[10px] py-[5px] text-ink-2 money">{{ tp.days.length }} hari</span>
                   <span class="bg-paper rounded-pill px-[10px] py-[5px] text-ink-2 money">{{ rp(templateTotal(tp)) }}</span>
                 </div>
-                <div class="mt-auto text-[12.5px] font-600 text-teal-600 flex items-center gap-1">Atur rute <i class="i-lucide-arrow-up-right text-[14px]" /></div>
+                <div class="mt-auto text-[12px] font-600 text-teal-600 flex items-center gap-1">Atur rute <i class="i-lucide-arrow-up-right text-[14px]" /></div>
               </NuxtLink>
             </div>
             <button class="border border-dashed border-sand-line3 rounded-[20px] min-h-[200px] flex flex-col items-center justify-center gap-2 text-muted hover:border-teal-600 hover:text-teal-700" @click="newTemplate">
               <i class="i-lucide-plus text-[24px]" />
-              <span class="text-[13px] font-600">Rute baru</span>
+              <span class="text-[14px] font-600">Rute baru</span>
             </button>
           </div>
           <template #fallback><SkeletonCards :count="4" /></template>
@@ -196,15 +196,15 @@ async function removeTemplate(id: string, name: string) {
       <!-- GUIDES (destinations + places catalog) -->
       <template v-else>
         <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="text-[13.5px] text-ink-2 max-w-[560px]">Destinasi dengan rekomendasi tempat (hotel, makan, aktivitas, hidden gem) yang tampil di <span class="money">/kurasi</span>.</div>
+          <div class="text-[14px] text-ink-2 max-w-[560px]">Destinasi dengan rekomendasi tempat (hotel, makan, aktivitas, hidden gem) yang tampil di <span class="money">/kurasi</span>.</div>
           <div class="flex items-center gap-2 shrink-0 flex-wrap">
             <CoreButton v-if="!destinations.length" variant="ghost" :disabled="seeding" @click="seedExamples">{{ seeding ? 'Mengisi…' : 'Isi contoh (Bali & Banda Neira)' }}</CoreButton>
             <CoreButton variant="primary" @click="newGuide">+ Destinasi baru</CoreButton>
           </div>
         </div>
         <ClientOnly>
-          <p v-if="photoGaps.destinations" class="card border-warn-fg/40 bg-warn-bg p-[12px_16px] flex items-start gap-3 text-[13.5px] text-ink-2" role="note">
-            <i class="i-lucide-image-off text-[17px] text-warn-fg shrink-0 mt-[1px]" aria-hidden="true" />
+          <p v-if="photoGaps.destinations" class="card border-warn-fg/40 bg-warn-bg p-[12px_16px] flex items-start gap-3 text-[14px] text-ink-2" role="note">
+            <i class="i-lucide-image-off text-[16px] text-warn-fg shrink-0 mt-[1px]" aria-hidden="true" />
             <span>
               <span class="font-700 text-ink">Foto belum lengkap di {{ photoGaps.destinations }} destinasi</span><template v-if="photoGaps.places">: {{ photoGaps.places }} tempat belum punya foto</template>.
               Buka destinasinya untuk menambah foto. Foto tidak ikut lewat impor.
@@ -218,19 +218,19 @@ async function removeTemplate(id: string, name: string) {
               </div>
               <NuxtLink :to="`/admin/guide/${d.id}`" class="p-[14px_16px] flex flex-col gap-[7px] flex-1 hover:bg-sand-100 transition-colors">
                 <div>
-                  <div class="font-display text-[17px] font-600">{{ d.name || 'Destinasi baru' }}</div>
-                  <div class="text-[12.5px] text-muted mt-[2px]">{{ d.region || 'Belum ada region' }}<template v-if="d.stats"> · {{ d.stats.places }} tempat</template></div>
+                  <div class="font-display text-[16px] font-600">{{ d.name || 'Destinasi baru' }}</div>
+                  <div class="text-[12px] text-muted mt-[2px]">{{ d.region || 'Belum ada region' }}<template v-if="d.stats"> · {{ d.stats.places }} tempat</template></div>
                 </div>
                 <div v-if="d.stats?.noPhoto || !d.cardImage" class="flex flex-wrap gap-1">
                   <span v-if="d.stats?.noPhoto" class="inline-flex items-center gap-1 rounded-pill bg-warn-bg text-ink text-[12px] font-600 px-2 py-[2px]"><i class="i-lucide-image-off text-[12px]" aria-hidden="true" /> {{ d.stats.noPhoto }} tempat tanpa foto</span>
                   <span v-if="!d.cardImage" class="inline-flex items-center gap-1 rounded-pill bg-warn-bg text-ink text-[12px] font-600 px-2 py-[2px]"><i class="i-lucide-image-off text-[12px]" aria-hidden="true" /> Belum ada gambar kartu</span>
                 </div>
-                <div class="mt-auto text-[12.5px] font-600 text-teal-600 flex items-center gap-1">Atur destinasi <i class="i-lucide-arrow-up-right text-[14px]" /></div>
+                <div class="mt-auto text-[12px] font-600 text-teal-600 flex items-center gap-1">Atur destinasi <i class="i-lucide-arrow-up-right text-[14px]" /></div>
               </NuxtLink>
             </div>
             <button class="border border-dashed border-sand-line3 rounded-[20px] min-h-[160px] flex flex-col items-center justify-center gap-2 text-muted hover:border-teal-600 hover:text-teal-700" @click="newGuide">
               <i class="i-lucide-plus text-[24px]" />
-              <span class="text-[13px] font-600">Destinasi baru</span>
+              <span class="text-[14px] font-600">Destinasi baru</span>
             </button>
           </div>
           <template #fallback><SkeletonCards :count="4" /></template>

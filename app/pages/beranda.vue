@@ -46,9 +46,9 @@ const emptyCopy = computed(() => {
   <div class="flex-1 w-full max-w-[1400px] mx-auto p-[32px_20px_64px] md:p-[32px_32px_64px] flex flex-col gap-6 anim-rise">
     <header class="flex justify-between items-end gap-4 flex-wrap">
       <div>
-        <h1 class="font-display text-[28px] sm:text-[34px] font-600 leading-[1.15]">{{ greeting }}</h1>
+        <h1 class="font-display text-[28px] sm:text-[32px] font-600 leading-[1.15]">{{ greeting }}</h1>
         <ClientOnly>
-          <p class="text-[15px] text-ink-2 mt-1">{{ homeSub }}</p>
+          <p class="text-[16px] text-ink-2 mt-1">{{ homeSub }}</p>
           <template #fallback><p class="h-[24px] mt-1" /></template>
         </ClientOnly>
       </div>
@@ -63,7 +63,7 @@ const emptyCopy = computed(() => {
       <section v-if="showList" aria-labelledby="home-list-title" class="flex flex-col gap-5">
         <div class="flex justify-between items-baseline mt-1">
           <h2 id="home-list-title" class="font-display text-[20px] font-600">{{ listTitle }}</h2>
-          <span class="text-[13px] text-muted tabular-nums">{{ listCount }}</span>
+          <span class="text-[14px] text-muted tabular-nums">{{ listCount }}</span>
         </div>
 
         <p v-if="emptyCopy" class="text-[14px] text-ink-2 bg-paper border border-sand-line rounded-card px-5 py-4" role="status">
@@ -78,10 +78,10 @@ const emptyCopy = computed(() => {
             @click="ui.showNewTrip = true"
           >
             <span class="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center text-teal-700" aria-hidden="true">
-              <i class="i-lucide-plus text-[22px]" />
+              <i class="i-lucide-plus text-[24px]" />
             </span>
-            <span class="text-[15px] font-600">{{ $t('app.home.newTrip') }}</span>
-            <span class="text-[13px] text-muted max-w-[224px] text-center leading-[1.5]">{{ $t('app.home.newTripHint') }}</span>
+            <span class="text-[16px] font-600">{{ $t('app.home.newTrip') }}</span>
+            <span class="text-[14px] text-muted max-w-[224px] text-center leading-[1.5]">{{ $t('app.home.newTripHint') }}</span>
           </button>
         </div>
       </section>

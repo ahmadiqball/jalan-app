@@ -47,7 +47,7 @@ async function logout() {
 <template>
   <DropdownMenuRoot>
     <DropdownMenuTrigger
-      class="relative w-9 h-9 rounded-full bg-sand-100 hover:bg-sand-line flex items-center justify-center text-[13px] font-700 text-ink-2 transition-colors shrink-0 outline-none data-[state=open]:ring-2 data-[state=open]:ring-teal-600"
+      class="relative w-9 h-9 rounded-full bg-sand-100 hover:bg-sand-line flex items-center justify-center text-[14px] font-700 text-ink-2 transition-colors shrink-0 outline-none data-[state=open]:ring-2 data-[state=open]:ring-teal-600"
       :title="session.name"
     >
       {{ session.initials }}
@@ -60,9 +60,9 @@ async function logout() {
         class="z-[80] min-w-[220px] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px]"
       >
         <DropdownMenuLabel class="px-[10px] py-[8px]">
-          <div class="text-[13.5px] font-700 text-ink truncate">{{ session.name }}</div>
+          <div class="text-[14px] font-700 text-ink truncate">{{ session.name }}</div>
           <div class="text-[12px] text-muted truncate">{{ session.email }}</div>
-          <span v-if="planName" class="inline-block mt-[6px] rounded-pill bg-teal-100 text-teal-700 px-[9px] py-[3px] text-[11px] font-700">{{ planName }}</span>
+          <span v-if="planName" class="inline-block mt-[6px] rounded-pill bg-teal-100 text-teal-700 px-[9px] py-[3px] text-[12px] font-700">{{ planName }}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator class="h-px bg-sand-line my-[5px]" />
 
@@ -77,54 +77,54 @@ async function logout() {
           <DropdownMenuItem
             v-for="n in nav"
             :key="n.to"
-            class="flex items-center justify-between px-[10px] py-[9px] rounded-[9px] text-[13.5px] cursor-pointer outline-none data-[highlighted]:bg-sand-100"
+            class="flex items-center justify-between px-[10px] py-[9px] rounded-[9px] text-[14px] cursor-pointer outline-none data-[highlighted]:bg-sand-100"
             :class="isActive(n.to) ? 'text-teal-700 font-700' : 'text-ink'"
             @select="navigateTo(localePath(n.to))"
           >
             {{ $t('nav.' + n.key) }}
-            <i v-if="isActive(n.to)" class="i-lucide-check text-[15px] text-teal-600" />
+            <i v-if="isActive(n.to)" class="i-lucide-check text-[16px] text-teal-600" />
           </DropdownMenuItem>
           <DropdownMenuSeparator class="h-px bg-sand-line my-[5px]" />
         </div>
 
         <DropdownMenuItem
-          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[13.5px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
+          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[14px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
           @select="navigateTo(localePath('/tersimpan'))"
         >
-          <i class="i-lucide-bookmark text-[15px] text-teal-600" /> Tersimpan
+          <i class="i-lucide-bookmark text-[16px] text-teal-600" /> Tersimpan
         </DropdownMenuItem>
         <DropdownMenuItem
-          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[13.5px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
+          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[14px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
           @select="navigateTo(localePath('/langganan/saya'))"
         >
-          <i class="i-lucide-crown text-[15px] text-teal-600" /> {{ $t('menu.subscription') }}
+          <i class="i-lucide-crown text-[16px] text-teal-600" /> {{ $t('menu.subscription') }}
         </DropdownMenuItem>
         <DropdownMenuItem
-          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[13.5px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
+          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[14px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
           @select="navigateTo(localePath('/akun'))"
         >
-          <i class="i-lucide-user-round text-[15px] text-teal-600" /> {{ $t('menu.account') }}
+          <i class="i-lucide-user-round text-[16px] text-teal-600" /> {{ $t('menu.account') }}
         </DropdownMenuItem>
         <DropdownMenuItem
           v-if="showAdmin"
-          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[13.5px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
+          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[14px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
           @select="navigateTo(localePath('/admin'))"
         >
-          <i class="i-lucide-shield text-[15px] text-teal-600" /> {{ $t('menu.admin') }}
+          <i class="i-lucide-shield text-[16px] text-teal-600" /> {{ $t('menu.admin') }}
         </DropdownMenuItem>
         <!-- mobile-only: language -->
         <div class="lg:hidden px-[10px] py-[8px]">
-          <div class="text-[11.5px] text-muted font-600 mb-[6px]">{{ $t('menu.language') }}</div>
+          <div class="text-[12px] text-muted font-600 mb-[6px]">{{ $t('menu.language') }}</div>
           <div class="flex items-center gap-[3px] bg-sand-100 rounded-pill p-[3px]">
             <button
-              class="flex-1 flex items-center justify-center gap-[6px] rounded-pill px-[9px] py-[7px] text-[12.5px] font-700 transition-colors"
+              class="flex-1 flex items-center justify-center gap-[6px] rounded-pill px-[9px] py-[7px] text-[12px] font-700 transition-colors"
               :class="locale === 'id' ? 'bg-white text-ink shadow-[0_1px_3px_rgba(16,38,43,.14)]' : 'text-muted'"
               @click="setLocale('id')"
             >
               <i class="i-circle-flags-id text-[16px]" /> ID
             </button>
             <button
-              class="flex-1 flex items-center justify-center gap-[6px] rounded-pill px-[9px] py-[7px] text-[12.5px] font-700 transition-colors"
+              class="flex-1 flex items-center justify-center gap-[6px] rounded-pill px-[9px] py-[7px] text-[12px] font-700 transition-colors"
               :class="locale === 'en' ? 'bg-white text-ink shadow-[0_1px_3px_rgba(16,38,43,.14)]' : 'text-muted'"
               @click="setLocale('en')"
             >
@@ -135,10 +135,10 @@ async function logout() {
         <DropdownMenuSeparator class="lg:hidden h-px bg-sand-line my-[5px]" />
 
         <DropdownMenuItem
-          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[13.5px] text-warn-fg cursor-pointer outline-none data-[highlighted]:bg-warn-bg"
+          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[14px] text-warn-fg cursor-pointer outline-none data-[highlighted]:bg-warn-bg"
           @select="logout"
         >
-          <i class="i-lucide-log-out text-[15px]" /> {{ $t('menu.logout') }}
+          <i class="i-lucide-log-out text-[16px]" /> {{ $t('menu.logout') }}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenuPortal>

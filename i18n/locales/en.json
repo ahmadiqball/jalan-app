@@ -5,7 +5,9 @@
     "templates": "Rute Kelana",
     "archive": "Archive",
     "newTrip": "New trip",
-    "search": "Search trips or places"
+    "search": "Search trips or places",
+    "plans": "Plans",
+    "signIn": "Sign in"
   },
   "tabs": {
     "overview": "Overview",
@@ -833,5 +835,15 @@
     "pwChanged": "Password changed",
     "forgotNote": "Forgot your password? Sign in with Google, then create a new one here.",
     "methodsSubTeam": "This account was set up by the Kelana team and signs in with email and password."
+  },
+  "demo": {
+    "title": "Sample trip",
+    "note": "This is a sample trip. You can see everything in it, and you need a plan to edit it or make your own.",
+    "cta": "Choose a plan",
+    "days": "Schedule",
+    "budget": "Budget",
+    "packing": "Packing",
+    "total": "Planned",
+    "noActs": "No activities yet."
   }
 }

@@ -179,7 +179,7 @@ const MODES: { v: ShareMode; k: string }[] = [
       <i class="i-lucide-chevron-down text-[16px] text-muted shrink-0 transition-transform duration-200 motion-reduce:transition-none" :class="panel === 'pay' ? 'rotate-180' : ''" aria-hidden="true" />
     </button>
     <div v-if="panel === 'pay'" :id="uid + '-pay'" class="px-3 pb-3 border-t border-sand-line">
-      <p class="text-[13px] font-600 text-ink-2 pt-3">{{ $t('app.expenses.whoPaid') }}</p>
+      <p class="text-[14px] font-600 text-ink-2 pt-3">{{ $t('app.expenses.whoPaid') }}</p>
       <p v-if="payerIds.length > 1" class="text-[12px] text-muted mt-1">{{ $t('app.expenses.payHint') }}</p>
       <ul class="mt-1">
         <li v-for="m in members" :key="m.id" class="flex items-center gap-3 min-h-12">
@@ -201,7 +201,7 @@ const MODES: { v: ShareMode; k: string }[] = [
         <div class="flex h-2 rounded-full overflow-hidden bg-sand-100 mt-2" aria-hidden="true">
           <span v-for="(id, i) in payerIds" :key="id" class="h-full" :class="SEG[i % SEG.length]" :style="{ width: Math.min(100, pct(amountOf(id))) + '%' }" />
         </div>
-        <p class="flex items-center gap-1 text-[13px] font-600 mt-2 money" :class="status.ok ? 'text-teal-700' : 'text-warn-fg'" role="status">
+        <p class="flex items-center gap-1 text-[14px] font-600 mt-2 money" :class="status.ok ? 'text-teal-700' : 'text-warn-fg'" role="status">
           <i :class="status.ok ? 'i-lucide-check' : 'i-lucide-alert-circle'" class="text-[14px]" aria-hidden="true" />
           {{ status.text }}
         </p>
@@ -222,7 +222,7 @@ const MODES: { v: ShareMode; k: string }[] = [
         :class="mode === 'later' ? 'bg-sand-100 text-ink-2' : 'bg-teal-100 text-teal-700'"
         aria-hidden="true"
       >
-        <i :class="mode === 'later' ? 'i-lucide-clock' : 'i-lucide-users'" class="text-[15px]" />
+        <i :class="mode === 'later' ? 'i-lucide-clock' : 'i-lucide-users'" class="text-[16px]" />
       </span>
       <span class="flex-1 min-w-0">
         <span class="block text-[14px] font-600 leading-tight truncate">{{ shareLabel }}</span>
@@ -234,7 +234,7 @@ const MODES: { v: ShareMode; k: string }[] = [
       <i class="i-lucide-chevron-down text-[16px] text-muted shrink-0 transition-transform duration-200 motion-reduce:transition-none" :class="panel === 'share' ? 'rotate-180' : ''" aria-hidden="true" />
     </button>
     <div v-if="panel === 'share'" :id="uid + '-share'" class="px-3 pb-3 border-t border-sand-line">
-      <p :id="uid + '-mode'" class="text-[13px] font-600 text-ink-2 pt-3">{{ $t('app.expenses.howSplit') }}</p>
+      <p :id="uid + '-mode'" class="text-[14px] font-600 text-ink-2 pt-3">{{ $t('app.expenses.howSplit') }}</p>
       <!-- three ways to split, as one segmented control -->
       <div class="grid grid-cols-3 gap-1 p-1 mt-2 rounded-pill bg-sand-100" role="radiogroup" :aria-labelledby="uid + '-mode'">
         <button
@@ -243,7 +243,7 @@ const MODES: { v: ShareMode; k: string }[] = [
           type="button"
           role="radio"
           :aria-checked="mode === o.v"
-          class="min-h-10 px-1 rounded-pill text-[13px] font-600 leading-tight whitespace-nowrap transition-colors"
+          class="min-h-10 px-1 rounded-pill text-[14px] font-600 leading-tight whitespace-nowrap transition-colors"
           :class="mode === o.v ? 'bg-white text-ink shadow-[0_1px_2px_rgba(16,38,43,.12)]' : 'text-ink-2 hover:text-ink'"
           @click="setMode(o.v)"
         >
@@ -251,7 +251,7 @@ const MODES: { v: ShareMode; k: string }[] = [
         </button>
       </div>
 
-      <p v-if="mode === 'later'" class="text-[13px] text-ink-2 leading-[1.5] mt-3">{{ $t('app.expenses.laterHint') }}</p>
+      <p v-if="mode === 'later'" class="text-[14px] text-ink-2 leading-[1.5] mt-3">{{ $t('app.expenses.laterHint') }}</p>
       <template v-else>
         <p class="text-[12px] text-muted mt-3">{{ mode === 'custom' ? $t('app.expenses.customHint') : $t('app.expenses.forWhom') }}</p>
         <ul class="mt-1">
@@ -271,22 +271,22 @@ const MODES: { v: ShareMode; k: string }[] = [
                 :aria-label="$t('app.expenses.shareAmountFor', { name: m.name })"
                 @update:model-value="setShare(m.id, $event)"
               />
-              <span v-else class="money text-[13px] text-muted shrink-0">{{ rp(Math.round(total / sharerIds.length)) }}</span>
+              <span v-else class="money text-[14px] text-muted shrink-0">{{ rp(Math.round(total / sharerIds.length)) }}</span>
             </template>
           </li>
         </ul>
         <p v-if="sharerIds.length === 1 && mode === 'even'" class="text-[12px] text-muted pb-1">{{ $t('app.expenses.pickOne') }}</p>
         <template v-if="mode === 'custom'">
-          <p class="flex items-center gap-1 text-[13px] font-600 mt-2 money" :class="shareStatus.ok ? 'text-teal-700' : 'text-warn-fg'" role="status">
+          <p class="flex items-center gap-1 text-[14px] font-600 mt-2 money" :class="shareStatus.ok ? 'text-teal-700' : 'text-warn-fg'" role="status">
             <i :class="shareStatus.ok ? 'i-lucide-check' : 'i-lucide-alert-circle'" class="text-[14px]" aria-hidden="true" />
             {{ shareStatus.text }}
           </p>
           <!-- everyone typed a menu price and the bill is higher: usually tax + service -->
           <div v-if="!shareStatus.ok && allTyped && shareSum > 0" class="mt-2 rounded-field bg-sand-100 p-3">
-            <p class="text-[13px] text-ink-2 leading-[1.5]">{{ shareGap > 0 ? $t('app.expenses.gapTaxHint') : $t('app.expenses.gapOverHint') }}</p>
+            <p class="text-[14px] text-ink-2 leading-[1.5]">{{ shareGap > 0 ? $t('app.expenses.gapTaxHint') : $t('app.expenses.gapOverHint') }}</p>
             <button
               type="button"
-              class="mt-2 min-h-10 px-4 rounded-pill bg-white border border-sand-line2 text-[13px] font-600 text-teal-700 transition-colors hover:border-teal-600"
+              class="mt-2 min-h-10 px-4 rounded-btn bg-white border border-sand-line2 text-[14px] font-600 text-teal-700 transition-colors hover:border-teal-600"
               @click="fitToTotal"
             >
               {{ $t('app.expenses.gapFit') }}

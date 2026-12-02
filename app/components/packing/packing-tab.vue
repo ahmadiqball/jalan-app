@@ -113,10 +113,10 @@ function add() {
       </div>
       <div class="flex-1 min-w-[180px]">
         <div class="text-[14px] font-700">{{ isGroup ? 'Barangmu' : 'Barang' }}: {{ packing.done }} dari {{ packing.total }} sudah dikemas</div>
-        <div class="text-[13px] mt-1" :class="packing.reqLeft > 0 ? 'text-warn-fg font-600' : 'text-ink-2'">
+        <div class="text-[14px] mt-1" :class="packing.reqLeft > 0 ? 'text-warn-fg font-600' : 'text-ink-2'">
           {{ packing.reqLeft > 0 ? packing.reqLeft + ' barang wajib belum dikemas' : 'Semua barang wajib sudah dikemas' }}
         </div>
-        <div v-if="isGroup && packing.shared" class="text-[13px] text-ink-2 mt-1">
+        <div v-if="isGroup && packing.shared" class="text-[14px] text-ink-2 mt-1">
           Barang bersama: {{ packing.sharedAssigned }} dari {{ packing.shared }} sudah ada yang bawa
         </div>
       </div>
@@ -124,9 +124,9 @@ function add() {
     </section>
 
     <!-- perlu beli: what's still to buy, with Kelana's pick -->
-    <section v-if="toBuy.length" class="card p-4 md:p-5" aria-labelledby="buy-h">
+    <section v-if="toBuy.length" class="flat" aria-labelledby="buy-h">
       <div class="flex items-center gap-2">
-        <i class="i-lucide-shopping-bag text-[18px] text-ink-2" aria-hidden="true" />
+        <i class="i-lucide-shopping-bag text-[20px] text-ink-2" aria-hidden="true" />
         <h3 id="buy-h" class="font-display text-[16px] font-600">Perlu dibeli ({{ toBuy.length }})</h3>
       </div>
       <ul class="mt-2">
@@ -141,14 +141,14 @@ function add() {
             :href="buyLink(i)!.href"
             target="_blank"
             :rel="buyLink(i)!.affiliate ? 'sponsored nofollow noopener' : 'noopener'"
-            class="min-h-11 inline-flex items-center gap-1 rounded-pill bg-teal-100 text-teal-700 px-4 text-[13px] font-600 shrink-0 transition-colors hover:bg-teal-deep"
+            class="min-h-11 inline-flex items-center gap-1 rounded-btn bg-teal-100 text-teal-700 px-4 text-[14px] font-600 shrink-0 transition-colors hover:bg-teal-deep"
             :aria-label="`Lihat rekomendasi untuk ${i.label} (tab baru)`"
           >
             Lihat <i class="i-lucide-arrow-up-right text-[14px]" aria-hidden="true" />
           </a>
           <button
             type="button"
-            class="min-h-11 px-3 rounded-pill text-[13px] font-600 text-ink-2 shrink-0 transition-colors hover:bg-sand-100"
+            class="min-h-11 px-3 rounded-btn text-[14px] font-600 text-ink-2 shrink-0 transition-colors hover:bg-sand-100"
             :aria-label="`${i.label} sudah dibeli`"
             @click="buy(i)"
           >
@@ -172,17 +172,17 @@ function add() {
     </div>
 
     <!-- empty: start from Kelana's list for this kind of trip -->
-    <section v-if="!items.length && starter.length" class="card p-5" aria-labelledby="starter-h">
+    <section v-if="!items.length && starter.length" class="flat" aria-labelledby="starter-h">
       <div class="flex items-start gap-3">
         <span class="w-10 h-10 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0" aria-hidden="true"><i class="i-lucide-list-checks text-[20px]" /></span>
         <div class="min-w-0">
           <h3 id="starter-h" class="text-[16px] font-700 leading-snug">Mulai dari daftar Kelana</h3>
-          <p class="text-[13px] text-ink-2 leading-[1.5] mt-1">{{ starter.length }} barang untuk trip {{ tripKind }}, disusun tim Kelana. Bisa diubah kapan saja.</p>
+          <p class="text-[14px] text-ink-2 leading-[1.5] mt-1">{{ starter.length }} barang untuk trip {{ tripKind }}, disusun tim Kelana. Bisa diubah kapan saja.</p>
         </div>
       </div>
       <ul class="flex flex-wrap gap-2 mt-3" aria-label="Isi daftar">
-        <li v-for="r in starter.slice(0, 8)" :key="r.id" class="rounded-pill bg-sand-100 px-3 py-1 text-[13px] text-ink-2">{{ r.label }}</li>
-        <li v-if="starter.length > 8" class="rounded-pill px-2 py-1 text-[13px] text-muted">+{{ starter.length - 8 }} lainnya</li>
+        <li v-for="r in starter.slice(0, 8)" :key="r.id" class="rounded-pill bg-sand-100 px-3 py-1 text-[14px] text-ink-2">{{ r.label }}</li>
+        <li v-if="starter.length > 8" class="rounded-pill px-2 py-1 text-[14px] text-muted">+{{ starter.length - 8 }} lainnya</li>
       </ul>
       <div class="flex flex-wrap gap-2 mt-4">
         <CoreButton variant="primary" class="!min-h-11 !px-4 !py-2 !text-[14px]" @click="useStarter">Pakai daftar ini</CoreButton>
@@ -195,12 +195,12 @@ function add() {
       class="border border-dashed border-sand-line3 rounded-card min-h-[180px] flex flex-col items-center justify-center gap-2 text-muted transition-colors hover:border-teal-600 hover:text-teal-700"
       @click="addOpen = true"
     >
-      <i class="i-lucide-luggage text-[26px]" aria-hidden="true" />
+      <i class="i-lucide-luggage text-[24px]" aria-hidden="true" />
       <span class="text-[14px] font-600">Belum ada barang</span>
     </button>
 
     <!-- shared: once per trip, one person brings it -->
-    <section v-if="sharedItems.length" class="card p-2" aria-labelledby="shared-h">
+    <section v-if="sharedItems.length" class="flat" aria-labelledby="shared-h">
       <div class="px-3 pt-2 pb-1">
         <h3 id="shared-h" class="text-[14px] font-700">Barang bersama</h3>
         <p class="text-[12px] text-muted mt-1">Cukup satu orang yang bawa. Atur siapa lewat ⋯</p>
@@ -214,10 +214,10 @@ function add() {
     </section>
 
     <!-- personal: each person ticks their own -->
-    <section v-if="groups.length" class="card p-2" :aria-label="isGroup ? 'Barang pribadi' : 'Daftar barang'">
+    <section v-if="groups.length" class="flat" :aria-label="isGroup ? 'Barang pribadi' : 'Daftar barang'">
       <p v-if="isGroup" class="px-3 pt-2 text-[12px] text-muted">Barang pribadi: centangmu hanya untukmu, teman mencentang punya mereka sendiri.</p>
       <div v-for="g in groups" :key="g.name" class="py-1 border-b border-sand-100 last:border-0">
-        <h3 class="text-[13px] font-700 text-ink-2 px-3 pt-2 pb-1">{{ g.name }}</h3>
+        <h3 class="text-[14px] font-700 text-ink-2 px-3 pt-2 pb-1">{{ g.name }}</h3>
         <ul>
           <PackingItem
             v-for="i in g.items" :key="i.id" :item="i" :me="me" :members="trip.members" :is-group="isGroup"
@@ -228,25 +228,25 @@ function add() {
     </section>
 
     <!-- more from Kelana -->
-    <section v-if="items.length && suggestions.length" class="card p-4 md:p-5" aria-labelledby="sugg-h">
+    <section v-if="items.length && suggestions.length" class="flat" aria-labelledby="sugg-h">
       <div class="flex items-center gap-2">
         <i class="i-lucide-list-plus text-teal-700 text-[16px]" aria-hidden="true" />
         <h3 id="sugg-h" class="font-display text-[16px] font-600">Tambahan dari Kelana</h3>
       </div>
-      <p class="text-[13px] text-muted mt-1">Cocok untuk trip {{ tripKind }}. Ketuk untuk menambah.</p>
+      <p class="text-[14px] text-muted mt-1">Cocok untuk trip {{ tripKind }}. Ketuk untuk menambah.</p>
       <div class="flex flex-wrap gap-2 mt-3">
         <button
           v-for="r in suggestions"
           :key="r.id"
           type="button"
-          class="min-h-10 flex items-center gap-2 rounded-pill border border-sand-line2 px-3 py-2 text-[13px] text-ink-2 transition-colors hover:border-teal-600 hover:text-teal-700"
+          class="min-h-10 flex items-center gap-2 rounded-btn border border-sand-line2 px-3 py-2 text-[14px] text-ink-2 transition-colors hover:border-teal-600 hover:text-teal-700"
           :aria-label="`Tambah ${r.label}`"
           @click="addRec(r)"
         >
           <i class="i-lucide-plus text-[14px] text-teal-700" aria-hidden="true" />
           {{ r.label }}
-          <span v-if="r.req" class="text-[11px] font-700 text-warn-fg">wajib</span>
-          <span v-if="r.shared && isGroup" class="text-[11px] font-600 text-muted">bersama</span>
+          <span v-if="r.req" class="text-[12px] font-700 text-warn-fg">wajib</span>
+          <span v-if="r.shared && isGroup" class="text-[12px] font-600 text-muted">bersama</span>
           <span class="sr-only">, grup {{ recGroup(r) }}</span>
         </button>
       </div>
@@ -256,7 +256,7 @@ function add() {
     <CoreDialog v-model:open="addOpen" side="center" :width="420" title="Tambah barang">
       <div class="flex flex-col gap-3">
         <CoreInput v-model="newItem" label="Barang baru" placeholder="mis. Sunblock" @keydown.enter="add" />
-        <label class="flex flex-col gap-2"><span class="text-[13px] font-600 text-ink-2">Grup</span><CoreSelect v-model="newGroup" :options="groupOptions" /></label>
+        <label class="flex flex-col gap-2"><span class="text-[14px] font-600 text-ink-2">Grup</span><CoreSelect v-model="newGroup" :options="groupOptions" /></label>
         <label class="flex items-center gap-3 min-h-11 text-[14px] text-ink-2 cursor-pointer">
           <CoreCheckbox :model-value="newReq" @update:model-value="newReq = $event" /> Barang wajib
         </label>

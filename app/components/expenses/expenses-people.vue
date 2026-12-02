@@ -54,15 +54,15 @@ async function copySummary() {
 </script>
 
 <template>
-  <p v-if="!isGroup" class="card p-5 text-[14px] text-muted leading-[1.5]">{{ $t('app.expenses.soloNote') }}</p>
+  <p v-if="!isGroup" class="flat text-[14px] text-muted leading-[1.5]">{{ $t('app.expenses.soloNote') }}</p>
   <template v-else>
     <!-- "bagi nanti" expenses: listed first, because the numbers below wait on them -->
     <section v-if="pending.length" class="card border-warn-fg/40 bg-warn-bg px-4 md:px-5 py-4" aria-labelledby="pend-h">
       <div class="flex items-start gap-3">
-        <i class="i-lucide-split text-warn-fg text-[18px] shrink-0 mt-[2px]" aria-hidden="true" />
+        <i class="i-lucide-split text-warn-fg text-[20px] shrink-0 mt-[2px]" aria-hidden="true" />
         <div class="min-w-0">
-          <h3 id="pend-h" class="text-[15px] font-700 leading-snug">{{ $t('app.expenses.pendingTitle', { n: pending.length }, pending.length) }}</h3>
-          <p class="text-[13px] text-ink-2 leading-[1.5] mt-1">{{ $t('app.expenses.pendingBody', { amount: rp(pendingTotal) }) }}</p>
+          <h3 id="pend-h" class="text-[16px] font-700 leading-snug">{{ $t('app.expenses.pendingTitle', { n: pending.length }, pending.length) }}</h3>
+          <p class="text-[14px] text-ink-2 leading-[1.5] mt-1">{{ $t('app.expenses.pendingBody', { amount: rp(pendingTotal) }) }}</p>
         </div>
       </div>
       <ul class="mt-3 rounded-field bg-white border border-sand-line">
@@ -74,7 +74,7 @@ async function copySummary() {
           </div>
           <button
             type="button"
-            class="min-h-10 rounded-pill bg-teal-100 text-teal-700 px-4 text-[13px] font-600 shrink-0 transition-colors hover:bg-teal-deep"
+            class="min-h-10 rounded-btn bg-teal-100 text-teal-700 px-4 text-[14px] font-600 shrink-0 transition-colors hover:bg-teal-deep"
             :aria-label="$t('app.expenses.splitNowAria', { title: l.title })"
             @click="emit('split', l)"
           >
@@ -84,9 +84,9 @@ async function copySummary() {
       </ul>
     </section>
 
-    <section class="card px-4 md:px-5 pt-4 pb-1" :aria-labelledby="'bal-h'">
+    <section class="flat" :aria-labelledby="'bal-h'">
       <h3 id="bal-h" class="font-display text-[16px] font-600">{{ $t('app.expenses.balTitle') }}</h3>
-      <p class="text-[13px] text-muted mt-1">{{ $t('app.expenses.balSub') }}</p>
+      <p class="text-[14px] text-muted mt-1">{{ $t('app.expenses.balSub') }}</p>
       <ul class="mt-2">
         <li v-for="b in bal" :key="b.member.id" class="border-b border-sand-line last:border-0">
           <!-- the whole row opens "why this number": what they paid and what they owe -->
@@ -116,19 +116,19 @@ async function copySummary() {
       </ul>
     </section>
 
-    <section v-if="lines.length" class="card px-4 md:px-5 py-4" :aria-labelledby="'settle-h'">
+    <section v-if="lines.length" class="flat" :aria-labelledby="'settle-h'">
       <div class="flex items-center justify-between gap-3">
         <h3 id="settle-h" class="font-display text-[16px] font-600 min-w-0">{{ $t('app.expenses.settleTitle') }}</h3>
         <button
           v-if="transfers.length"
           type="button"
-          class="min-h-11 px-3 -mr-2 rounded-pill text-[13px] font-600 text-teal-700 flex items-center gap-1 shrink-0 transition-colors hover:bg-teal-100"
+          class="min-h-11 px-3 -mr-2 rounded-btn text-[14px] font-600 text-teal-700 flex items-center gap-1 shrink-0 transition-colors hover:bg-teal-100"
           @click="copySummary"
         >
-          <i class="i-lucide-copy text-[15px]" aria-hidden="true" /> {{ $t('app.expenses.copyCta') }}
+          <i class="i-lucide-copy text-[16px]" aria-hidden="true" /> {{ $t('app.expenses.copyCta') }}
         </button>
       </div>
-      <p v-if="transfers.length" class="text-[13px] text-muted mt-1">{{ pending.length ? $t('app.expenses.settleNotFinal') : $t('app.expenses.settleHint') }}</p>
+      <p v-if="transfers.length" class="text-[14px] text-muted mt-1">{{ pending.length ? $t('app.expenses.settleNotFinal') : $t('app.expenses.settleHint') }}</p>
       <ul v-if="transfers.length" class="mt-2">
         <li v-for="x in transfers" :key="x.from + x.to" class="flex items-center gap-3 py-3 border-b border-sand-line last:border-0">
           <!-- tapping the transfer explains it from the payer's side -->
@@ -146,7 +146,7 @@ async function copySummary() {
             </span>
             <span class="flex-1 min-w-0">
               <span class="block text-[14px] font-600 truncate">{{ firstName(x.from) }} → {{ firstName(x.to) }}</span>
-              <span class="flex items-center gap-1 text-[13px] mt-1 whitespace-nowrap">
+              <span class="flex items-center gap-1 text-[14px] mt-1 whitespace-nowrap">
                 <span class="money text-ink-2">{{ rp(x.amount) }}</span>
                 <span class="text-muted" aria-hidden="true">·</span>
                 <span class="font-600 text-teal-700">{{ $t('app.expenses.detailCta') }}</span>
@@ -155,33 +155,33 @@ async function copySummary() {
           </button>
           <button
             type="button"
-            class="min-h-11 rounded-pill bg-teal-100 text-teal-700 px-4 text-[13px] font-600 flex items-center gap-1 shrink-0 transition-colors hover:bg-teal-deep"
+            class="min-h-11 rounded-btn bg-teal-100 text-teal-700 px-4 text-[14px] font-600 flex items-center gap-1 shrink-0 transition-colors hover:bg-teal-deep"
             :aria-label="$t('app.expenses.settleAria', { from: memberName(x.from), to: memberName(x.to), amount: rp(x.amount) })"
             @click="settle(x)"
           >
-            <i class="i-lucide-check text-[15px]" aria-hidden="true" /> {{ $t('app.expenses.settleCta') }}
+            <i class="i-lucide-check text-[16px]" aria-hidden="true" /> {{ $t('app.expenses.settleCta') }}
           </button>
         </li>
       </ul>
       <!-- nothing to transfer yet, but not "all settled" while something waits to be split -->
-      <p v-else-if="pending.length" class="text-[13px] text-ink-2 leading-[1.5] mt-2">{{ $t('app.expenses.settleWait') }}</p>
+      <p v-else-if="pending.length" class="text-[14px] text-ink-2 leading-[1.5] mt-2">{{ $t('app.expenses.settleWait') }}</p>
       <div v-else class="flex items-center gap-3 mt-3">
-        <span class="w-9 h-9 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0" aria-hidden="true"><i class="i-lucide-check-check text-[18px]" /></span>
+        <span class="w-9 h-9 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0" aria-hidden="true"><i class="i-lucide-check-check text-[20px]" /></span>
         <div>
           <div class="text-[14px] font-600">{{ $t('app.expenses.allSettled') }}</div>
-          <div class="text-[13px] text-muted">{{ $t('app.expenses.allSettledSub') }}</div>
+          <div class="text-[14px] text-muted">{{ $t('app.expenses.allSettledSub') }}</div>
         </div>
       </div>
 
       <template v-if="history.length">
-        <h4 class="text-[13px] font-600 text-ink-2 mt-4">{{ $t('app.expenses.historyTitle') }}</h4>
+        <h4 class="text-[14px] font-600 text-ink-2 mt-4">{{ $t('app.expenses.historyTitle') }}</h4>
         <ul class="mt-1">
           <li v-for="h in history" :key="h.id" class="flex items-center gap-3 py-2 border-b border-sand-line last:border-0">
             <i class="i-lucide-circle-check text-[16px] text-teal-700 shrink-0" aria-hidden="true" />
-            <span class="flex-1 min-w-0 text-[13px] text-ink-2 truncate">{{ firstName(h.from) }} → {{ firstName(h.to) }} · <span class="money">{{ rp(h.amount) }}</span></span>
+            <span class="flex-1 min-w-0 text-[14px] text-ink-2 truncate">{{ firstName(h.from) }} → {{ firstName(h.to) }} · <span class="money">{{ rp(h.amount) }}</span></span>
             <button
               type="button"
-              class="min-h-11 px-3 -mr-2 rounded-pill text-[13px] font-600 text-muted shrink-0 transition-colors hover:text-warn-fg hover:bg-warn-bg"
+              class="min-h-11 px-3 -mr-2 rounded-btn text-[14px] font-600 text-muted shrink-0 transition-colors hover:text-warn-fg hover:bg-warn-bg"
               :aria-label="$t('app.expenses.undoAria', { from: memberName(h.from), to: memberName(h.to) })"
               @click="unsettle(h.id)"
             >

@@ -18,13 +18,13 @@ const currentDay = computed(() => props.days[props.selected] || props.days[0])
     <DropdownMenuRoot>
       <DropdownMenuTrigger class="w-full flex items-center justify-between gap-2 bg-white border border-sand-line2 rounded-field px-[14px] py-[10px] outline-none data-[state=open]:border-teal-600">
         <span class="flex items-center gap-[10px] min-w-0 text-left">
-          <i class="i-lucide-calendar-days text-[17px] text-teal-700 shrink-0" />
+          <i class="i-lucide-calendar-days text-[16px] text-teal-700 shrink-0" />
           <span class="min-w-0">
-            <span class="block money text-[11.5px] text-muted leading-none">{{ currentDay?.date }}</span>
-            <span class="block text-[14.5px] font-700 truncate leading-tight">{{ dayName(currentDay, selected) }}</span>
+            <span class="block money text-[12px] text-muted leading-none">{{ currentDay?.date }}</span>
+            <span class="block text-[14px] font-700 truncate leading-tight">{{ dayName(currentDay, selected) }}</span>
           </span>
         </span>
-        <i class="i-lucide-chevron-down text-[18px] text-muted transition-transform data-[state=open]:rotate-180" />
+        <i class="i-lucide-chevron-down text-[20px] text-muted transition-transform data-[state=open]:rotate-180" />
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuContent
@@ -41,15 +41,15 @@ const currentDay = computed(() => props.days[props.selected] || props.days[0])
             @select="emit('select', i)"
           >
             <span class="flex-1 min-w-0">
-              <span class="block money text-[11px]" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ d.date }}</span>
+              <span class="block money text-[12px]" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ d.date }}</span>
               <span class="block text-[14px] truncate" :class="i === selected ? 'text-teal-700 font-700' : 'text-ink font-500'">{{ dayName(d, i) }}</span>
             </span>
-            <span v-if="total(d)" class="money text-[11px] shrink-0" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ shortRp(total(d)) }}</span>
-            <i v-if="i === selected" class="i-lucide-check text-[15px] text-teal-700 shrink-0" />
+            <span v-if="total(d)" class="money text-[12px] shrink-0" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ shortRp(total(d)) }}</span>
+            <i v-if="i === selected" class="i-lucide-check text-[16px] text-teal-700 shrink-0" />
           </DropdownMenuItem>
           <DropdownMenuSeparator class="h-px bg-sand-line my-[5px]" />
           <DropdownMenuItem
-            class="flex items-center gap-2 rounded-field px-[14px] py-[11px] text-[13.5px] font-600 text-teal-700 cursor-pointer outline-none data-[highlighted]:bg-sand-100"
+            class="flex items-center gap-2 rounded-field px-[14px] py-[11px] text-[14px] font-600 text-teal-700 cursor-pointer outline-none data-[highlighted]:bg-sand-100"
             @select="emit('add')"
           >
             <i class="i-lucide-plus text-[16px]" /> Tambah hari
@@ -74,14 +74,14 @@ const currentDay = computed(() => props.days[props.selected] || props.days[0])
     >
       <div class="flex justify-between items-center gap-1">
         <span class="money text-[12px]" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ d.date }}</span>
-        <span v-if="total(d)" class="money text-[11px]" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ shortRp(total(d)) }}</span>
+        <span v-if="total(d)" class="money text-[12px]" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ shortRp(total(d)) }}</span>
       </div>
       <div class="text-[14px] mt-[3px] truncate" :class="i === selected ? 'text-teal-700 font-700' : 'text-ink font-500'">
         {{ dayName(d, i) }}
       </div>
     </button>
     <button
-      class="text-left rounded-field p-[11px_13px] text-[13px] font-600 text-muted border border-dashed border-sand-line3 hover:border-teal-600 hover:text-teal-700 transition-colors whitespace-nowrap"
+      class="text-left rounded-field p-[11px_13px] text-[14px] font-600 text-muted border border-dashed border-sand-line3 hover:border-teal-600 hover:text-teal-700 transition-colors whitespace-nowrap"
       @click="emit('add')"
     >
       <i class="i-lucide-plus text-[16px]" aria-hidden="true" /> Tambah hari

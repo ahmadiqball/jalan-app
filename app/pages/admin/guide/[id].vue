@@ -170,7 +170,7 @@ async function onRemovePlace(p: Place) {
 
 <template>
   <div class="flex-1 w-full max-w-[1000px] mx-auto p-[26px_20px_64px] md:p-[30px_32px_72px] flex flex-col gap-6 anim-rise">
-    <NuxtLink to="/admin" class="inline-flex items-center gap-1 text-[13px] font-600 text-muted hover:text-teal-700 w-fit"><i class="i-lucide-chevron-left text-[16px]" /> Kembali ke Admin</NuxtLink>
+    <NuxtLink to="/admin" class="inline-flex items-center gap-1 text-[14px] font-600 text-muted hover:text-teal-700 w-fit"><i class="i-lucide-chevron-left text-[16px]" /> Kembali ke Admin</NuxtLink>
 
     <div v-if="loading" class="flex flex-col gap-6">
       <CoreSkeleton class="h-8 w-1/3" />
@@ -185,21 +185,21 @@ async function onRemovePlace(p: Place) {
     <template v-else>
       <!-- destination form -->
       <div class="flex items-center justify-between gap-3 flex-wrap">
-        <div class="font-display text-[26px] font-600">{{ dest.name || 'Destinasi' }}</div>
+        <div class="font-display text-[24px] font-600">{{ dest.name || 'Destinasi' }}</div>
         <div class="flex items-center gap-3">
-          <a :href="`/kurasi/${dest.slug}`" target="_blank" rel="noopener" class="text-[13px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1"><i class="i-lucide-external-link text-[14px]" /> Pratinjau</a>
+          <a :href="`/kurasi/${dest.slug}`" target="_blank" rel="noopener" class="text-[14px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1"><i class="i-lucide-external-link text-[14px]" /> Pratinjau</a>
           <CoreButton variant="primary" :disabled="savingDest" @click="saveDest">{{ savingDest ? 'Menyimpan…' : 'Simpan destinasi' }}</CoreButton>
         </div>
       </div>
 
       <!-- photos are the one thing an import can't bring: keep them on the admin's radar -->
       <section v-if="noPhoto.length || destNoPhoto.length" class="card border-warn-fg/40 bg-warn-bg p-[14px_18px] flex items-start gap-3" aria-labelledby="photo-h" role="note">
-        <i class="i-lucide-image-off text-[18px] text-warn-fg shrink-0 mt-[2px]" aria-hidden="true" />
+        <i class="i-lucide-image-off text-[20px] text-warn-fg shrink-0 mt-[2px]" aria-hidden="true" />
         <div class="flex-1 min-w-0">
           <h2 id="photo-h" class="text-[14px] font-700">Foto belum lengkap</h2>
-          <p class="text-[13px] text-ink-2 leading-[1.5] mt-1">{{ photoNote }}</p>
+          <p class="text-[14px] text-ink-2 leading-[1.5] mt-1">{{ photoNote }}</p>
         </div>
-        <CoreButton v-if="noPhoto.length" variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[13px] shrink-0 bg-white" @click="view = 'konten'; onlyNoPhoto = true">Tampilkan</CoreButton>
+        <CoreButton v-if="noPhoto.length" variant="ghost" class="!min-h-10 !px-3 !py-2 !text-[14px] shrink-0 bg-white" @click="view = 'konten'; onlyNoPhoto = true">Tampilkan</CoreButton>
       </section>
 
       <!-- Konten (Indonesian, photos, settings) | English copy -->
@@ -215,7 +215,7 @@ async function onRemovePlace(p: Place) {
           @click="view = k"
         >
           {{ label }}
-          <span v-if="k === 'english' && enTodo" class="min-w-5 h-5 px-[6px] inline-flex items-center justify-center rounded-full bg-warn-bg text-ink text-[11px] font-700" :aria-label="`${enTodo} teks English perlu dikerjakan`">{{ enTodo }}</span>
+          <span v-if="k === 'english' && enTodo" class="min-w-5 h-5 px-[6px] inline-flex items-center justify-center rounded-full bg-warn-bg text-ink text-[12px] font-700" :aria-label="`${enTodo} teks English perlu dikerjakan`">{{ enTodo }}</span>
         </button>
       </div>
 
@@ -226,30 +226,30 @@ async function onRemovePlace(p: Place) {
       <div v-show="view === 'konten'" class="flex flex-col gap-6">
       <div class="card p-[18px_20px] flex flex-col gap-3">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Nama destinasi</span><input v-model="dest.name" class="field !py-[9px] !font-600" placeholder="mis. Bali"></label>
-          <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Slug (URL)</span><input v-model="dest.slug" class="field !py-[9px] money" placeholder="bali"></label>
-          <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Region</span><input v-model="dest.region" class="field !py-[9px]" placeholder="Indonesia"></label>
+          <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Nama destinasi</span><input v-model="dest.name" class="field !py-[9px] !font-600" placeholder="mis. Bali"></label>
+          <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Slug (URL)</span><input v-model="dest.slug" class="field !py-[9px] money" placeholder="bali"></label>
+          <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Region</span><input v-model="dest.region" class="field !py-[9px]" placeholder="Indonesia"></label>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <AdminImageField label="Gambar hero (seni / ilustrasi)" hint="Tampil besar & menyatu dengan halaman destinasi. Pakai ilustrasi/seni." :model-value="dest.heroImage || ''" @update:model-value="dest.heroImage = $event" />
           <AdminImageField label="Gambar kartu (foto)" hint="Tampil di kartu daftar Kurasi Kelana. Sebaiknya foto landscape." :model-value="dest.cardImage || ''" @update:model-value="dest.cardImage = $event" />
         </div>
-        <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Ringkasan</span><textarea v-model="dest.summary" rows="3" class="field !py-[9px] resize-none" placeholder="Sekilas tentang destinasi…" /></label>
+        <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Ringkasan</span><textarea v-model="dest.summary" rows="3" class="field !py-[9px] resize-none" placeholder="Sekilas tentang destinasi…" /></label>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Waktu terbaik</span><input v-model="dest.bestTime" class="field !py-[9px]" placeholder="Apr–Okt"></label>
-          <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Durasi ideal</span><input v-model="dest.idealDuration" class="field !py-[9px]" placeholder="5–7 hari"></label>
-          <label class="flex flex-col gap-1 col-span-2"><span class="text-[11.5px] text-muted font-600">Cocok untuk (koma)</span><input v-model="goodForStr" class="field !py-[9px]" placeholder="Pasangan, Keluarga, Solo"></label>
+          <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Waktu terbaik</span><input v-model="dest.bestTime" class="field !py-[9px]" placeholder="Apr–Okt"></label>
+          <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Durasi ideal</span><input v-model="dest.idealDuration" class="field !py-[9px]" placeholder="5–7 hari"></label>
+          <label class="flex flex-col gap-1 col-span-2"><span class="text-[12px] text-muted font-600">Cocok untuk (koma)</span><input v-model="goodForStr" class="field !py-[9px]" placeholder="Pasangan, Keluarga, Solo"></label>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Tipe perjalanan (koma)</span><input v-model="tripTypesStr" class="field !py-[9px]" placeholder="Pantai, Budaya, Kuliner"></label>
-          <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Alias untuk cocokkan trip (koma)</span><input v-model="aliasesStr" class="field !py-[9px]" placeholder="bali, ubud, kuta, seminyak"></label>
+          <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Tipe perjalanan (koma)</span><input v-model="tripTypesStr" class="field !py-[9px]" placeholder="Pantai, Budaya, Kuliner"></label>
+          <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Alias untuk cocokkan trip (koma)</span><input v-model="aliasesStr" class="field !py-[9px]" placeholder="bali, ubud, kuta, seminyak"></label>
         </div>
-        <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Tips perjalanan (satu per baris)</span><textarea v-model="tipsStr" rows="3" class="field !py-[9px] resize-none" /></label>
-        <label class="flex flex-col gap-1"><span class="text-[11.5px] text-muted font-600">Rute Kelana terkait (muncul sebagai tombol "Buat trip dari rute")</span><CoreSelect :model-value="dest.itineraryTemplateId || 'none'" :options="templateOptions" @update:model-value="dest.itineraryTemplateId = $event === 'none' ? undefined : $event" /></label>
+        <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Tips perjalanan (satu per baris)</span><textarea v-model="tipsStr" rows="3" class="field !py-[9px] resize-none" /></label>
+        <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Rute Kelana terkait (muncul sebagai tombol "Buat trip dari rute")</span><CoreSelect :model-value="dest.itineraryTemplateId || 'none'" :options="templateOptions" @update:model-value="dest.itineraryTemplateId = $event === 'none' ? undefined : $event" /></label>
         <div class="flex flex-wrap items-center gap-5 pt-1">
-          <label class="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!dest.published" @update:model-value="dest.published = $event" /> Tayangkan (publik)</label>
-          <label class="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!dest.featured" @update:model-value="dest.featured = $event" /> Unggulan di halaman Kurasi Kelana</label>
-          <label class="flex items-center gap-2 text-[13.5px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!dest.isPublic" @update:model-value="dest.isPublic = $event" /> Destinasi publik (tanpa paket)</label>
+          <label class="flex items-center gap-2 text-[14px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!dest.published" @update:model-value="dest.published = $event" /> Tayangkan (publik)</label>
+          <label class="flex items-center gap-2 text-[14px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!dest.featured" @update:model-value="dest.featured = $event" /> Unggulan di halaman Kurasi Kelana</label>
+          <label class="flex items-center gap-2 text-[14px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!dest.isPublic" @update:model-value="dest.isPublic = $event" /> Destinasi publik (tanpa paket)</label>
         </div>
       </div>
 
@@ -261,7 +261,7 @@ async function onRemovePlace(p: Place) {
             v-if="noPhoto.length"
             type="button"
             :aria-pressed="onlyNoPhoto"
-            class="min-h-10 rounded-pill px-3 text-[13px] font-600 border transition-colors flex items-center gap-1"
+            class="min-h-10 rounded-pill px-3 text-[14px] font-600 border transition-colors flex items-center gap-1"
             :class="onlyNoPhoto ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-ink-2 hover:border-teal-600'"
             @click="onlyNoPhoto = !onlyNoPhoto"
           >
@@ -298,7 +298,7 @@ async function onRemovePlace(p: Place) {
         />
       </div>
       <button v-else type="button" class="border border-dashed border-sand-line3 rounded-card min-h-[120px] flex flex-col items-center justify-center gap-2 text-muted transition-colors hover:border-teal-600 hover:text-teal-700" @click="openAddPlace">
-        <i class="i-lucide-plus text-[22px]" aria-hidden="true" /> <span class="text-[13px] font-600">Tambah tempat pertama</span>
+        <i class="i-lucide-plus text-[24px]" aria-hidden="true" /> <span class="text-[14px] font-600">Tambah tempat pertama</span>
       </button>
 
       </div>

@@ -88,7 +88,7 @@ function forText(sharers: number, custom: boolean) {
             <dd class="money tabular-nums">{{ rp(b.received) }}</dd>
           </div>
         </dl>
-        <p class="text-[12.5px] text-muted leading-[1.5] mt-3 pt-3 border-t border-sand-line">{{ result.why }}</p>
+        <p class="text-[12px] text-muted leading-[1.5] mt-3 pt-3 border-t border-sand-line">{{ result.why }}</p>
       </section>
 
       <!-- what to do about it -->
@@ -100,8 +100,8 @@ function forText(sharers: number, custom: boolean) {
         </li>
       </ul>
 
-      <p v-if="b.pending" class="flex items-start gap-2 text-[13px] text-ink-2 rounded-field bg-warn-bg px-3 py-2">
-        <i class="i-lucide-split text-[15px] text-warn-fg shrink-0 mt-[2px]" aria-hidden="true" />
+      <p v-if="b.pending" class="flex items-start gap-2 text-[14px] text-ink-2 rounded-field bg-warn-bg px-3 py-2">
+        <i class="i-lucide-split text-[16px] text-warn-fg shrink-0 mt-[2px]" aria-hidden="true" />
         {{ $t('app.expenses.detailPending', { n: b.pending }, b.pending) }}
       </p>
 
@@ -109,7 +109,7 @@ function forText(sharers: number, custom: boolean) {
       <section aria-labelledby="pd-owes">
         <div class="flex items-baseline justify-between gap-3">
           <h3 id="pd-owes" class="text-[14px] font-700">{{ $t('app.expenses.detailShareList') }}</h3>
-          <span class="money tabular-nums text-[13px] text-muted">{{ $t('app.expenses.count', { n: owes.length }, owes.length) }}</span>
+          <span class="money tabular-nums text-[14px] text-muted">{{ $t('app.expenses.count', { n: owes.length }, owes.length) }}</span>
         </div>
         <ul v-if="owes.length" class="mt-1">
           <li v-for="x in owes" :key="'o' + x.id" class="flex items-center gap-3 py-2 border-b border-sand-line last:border-0">
@@ -124,14 +124,14 @@ function forText(sharers: number, custom: boolean) {
             </div>
           </li>
         </ul>
-        <p v-else class="text-[13px] text-muted mt-2">{{ $t('app.expenses.detailNone') }}</p>
+        <p v-else class="text-[14px] text-muted mt-2">{{ $t('app.expenses.detailNone') }}</p>
       </section>
 
       <!-- the expenses behind "Sudah bayar" -->
       <section aria-labelledby="pd-paid">
         <div class="flex items-baseline justify-between gap-3">
           <h3 id="pd-paid" class="text-[14px] font-700">{{ $t('app.expenses.detailPaidList') }}</h3>
-          <span class="money tabular-nums text-[13px] text-muted">{{ $t('app.expenses.count', { n: paidFor.length }, paidFor.length) }}</span>
+          <span class="money tabular-nums text-[14px] text-muted">{{ $t('app.expenses.count', { n: paidFor.length }, paidFor.length) }}</span>
         </div>
         <ul v-if="paidFor.length" class="mt-1">
           <li v-for="x in paidFor" :key="'p' + x.id" class="flex items-center gap-3 py-2 border-b border-sand-line last:border-0">
@@ -146,7 +146,7 @@ function forText(sharers: number, custom: boolean) {
             </div>
           </li>
         </ul>
-        <p v-else class="text-[13px] text-muted mt-2">{{ $t('app.expenses.detailNonePaid') }}</p>
+        <p v-else class="text-[14px] text-muted mt-2">{{ $t('app.expenses.detailNonePaid') }}</p>
       </section>
     </div>
   </CoreDialog>

@@ -126,7 +126,7 @@ async function unpublish() {
         <div v-if="trip" class="flex flex-col gap-5">
           <!-- header -->
           <div class="flex items-center gap-3">
-            <NuxtLink to="/admin" class="w-[34px] h-[34px] shrink-0 rounded-full bg-paper border border-sand-line2 flex items-center justify-center hover:border-teal-600"><i class="i-lucide-chevron-left text-[17px] text-ink-2" /></NuxtLink>
+            <NuxtLink to="/admin" class="w-[34px] h-[34px] shrink-0 rounded-full bg-paper border border-sand-line2 flex items-center justify-center hover:border-teal-600"><i class="i-lucide-chevron-left text-[16px] text-ink-2" /></NuxtLink>
             <div class="eyebrow">Rute Kelana</div>
             <AdminPublishBadge :published="isPublished" />
             <div class="ml-auto flex items-center gap-2 flex-wrap justify-end">
@@ -136,14 +136,14 @@ async function unpublish() {
               </template>
               <template v-else>
                 <CoreButton variant="ghost" :disabled="saving" @click="save">{{ saving ? 'Menyimpan…' : 'Simpan draf' }}</CoreButton>
-                <CoreButton variant="primary" :disabled="saving" @click="publish"><i class="i-lucide-eye text-[15px]" aria-hidden="true" /> Tayangkan</CoreButton>
+                <CoreButton variant="primary" :disabled="saving" @click="publish"><i class="i-lucide-eye text-[16px]" aria-hidden="true" /> Tayangkan</CoreButton>
               </template>
             </div>
           </div>
-          <p class="text-[12.5px] text-muted -mt-2 md:text-right" role="status">
+          <p class="text-[12px] text-muted -mt-2 md:text-right" role="status">
             {{ isPublished ? 'Rute ini terlihat oleh pengguna. Perubahan yang disimpan langsung tayang.' : 'Draf hanya terlihat di admin. Tayangkan kalau rute sudah siap.' }}
           </p>
-          <p v-if="routeIssues.why || routeIssues.credit || enTodo" class="text-[13px] font-600 text-warn-fg -mt-3 md:text-right flex items-center gap-1 md:justify-end" role="note">
+          <p v-if="routeIssues.why || routeIssues.credit || enTodo" class="text-[14px] font-600 text-warn-fg -mt-3 md:text-right flex items-center gap-1 md:justify-end" role="note">
             <i class="i-lucide-alert-circle text-[14px] shrink-0" aria-hidden="true" />
             <span>
               Belum lengkap:
@@ -156,7 +156,7 @@ async function unpublish() {
           <div class="card p-[18px_20px] flex flex-col gap-4">
             <div class="flex flex-col gap-[6px]">
               <span class="eyebrow">Nama rute</span>
-              <input v-model="nameModel" class="field !text-[18px] !font-600" placeholder="mis. Sumba 4 hari">
+              <input v-model="nameModel" class="field !text-[20px] !font-600" placeholder="mis. Sumba 4 hari">
             </div>
             <div class="flex flex-col gap-[6px]">
               <span class="eyebrow">Destinasi</span>
@@ -164,8 +164,8 @@ async function unpublish() {
             </div>
             <CoreCategoryPicker :mat="trip.mat" :cover="trip.cover || ''" editable-image @update:mat="setMat" @update:cover="setCover" />
             <div v-if="trip.cover" class="grid gap-2 sm:grid-cols-2">
-              <input v-model="coverCreditModel" class="field !py-[9px] !text-[13px]" placeholder="Kredit foto cover, mis. Nama, CC BY-SA 4.0">
-              <input v-model="coverSourceModel" class="field !py-[9px] !text-[13px] money" placeholder="Link sumber foto (opsional)">
+              <input v-model="coverCreditModel" class="field !py-[9px] !text-[14px]" placeholder="Kredit foto cover, mis. Nama, CC BY-SA 4.0">
+              <input v-model="coverSourceModel" class="field !py-[9px] !text-[14px] money" placeholder="Link sumber foto (opsional)">
             </div>
           </div>
 
@@ -173,10 +173,10 @@ async function unpublish() {
           <div class="card p-[18px_20px] flex flex-col gap-4">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <div class="font-display text-[18px] font-600">Halaman cerita</div>
-                <div class="text-[12.5px] text-muted mt-[2px]">Alasan dan tips per aktivitas diisi di tab Hari, lewat tiap aktivitas.</div>
+                <div class="font-display text-[20px] font-600">Halaman cerita</div>
+                <div class="text-[12px] text-muted mt-[2px]">Alasan dan tips per aktivitas diisi di tab Hari, lewat tiap aktivitas.</div>
               </div>
-              <a :href="`/rute/${routeSlug(trip)}`" target="_blank" rel="noopener" class="text-[13px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 min-h-[44px]"><i class="i-lucide-external-link text-[14px]" aria-hidden="true" /> Pratinjau</a>
+              <a :href="`/rute/${routeSlug(trip)}`" target="_blank" rel="noopener" class="text-[14px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 min-h-[44px]"><i class="i-lucide-external-link text-[14px]" aria-hidden="true" /> Pratinjau</a>
             </div>
             <label class="flex flex-col gap-[6px]">
               <span class="eyebrow">Kenapa rute ini</span>
@@ -211,7 +211,7 @@ async function unpublish() {
             <label class="flex flex-col gap-[6px]">
               <span class="eyebrow">Alamat halaman</span>
               <div class="flex items-center gap-2">
-                <span class="text-[13.5px] text-muted money shrink-0">/rute/</span>
+                <span class="text-[14px] text-muted money shrink-0">/rute/</span>
                 <input v-model="slugModel" class="field" :placeholder="slugify(trip.name) || 'nama-rute'" @blur="settleSlug">
               </div>
               <span class="text-[12px] text-muted">Terisi otomatis dari nama rute saat disimpan. Kalau diganti setelah tayang, link lama tidak berlaku lagi.</span>
@@ -228,7 +228,7 @@ async function unpublish() {
               @click="tab = key"
             >
               {{ label }}
-              <span v-if="key === 'english' && enTodo" class="ml-1 min-w-5 h-5 px-[6px] inline-flex items-center justify-center rounded-full bg-warn-bg text-ink text-[11px] font-700" :aria-label="`${enTodo} teks English perlu dikerjakan`">{{ enTodo }}</span>
+              <span v-if="key === 'english' && enTodo" class="ml-1 min-w-5 h-5 px-[6px] inline-flex items-center justify-center rounded-full bg-warn-bg text-ink text-[12px] font-700" :aria-label="`${enTodo} teks English perlu dikerjakan`">{{ enTodo }}</span>
             </button>
           </div>
 

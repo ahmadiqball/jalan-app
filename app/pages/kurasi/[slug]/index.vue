@@ -123,15 +123,15 @@ const facts = computed(() => {
       <div class="bg-paper overflow-x-clip">
         <div class="max-w-[1160px] mx-auto px-[20px] md:px-[32px] flex flex-col md:flex-row md:items-center">
           <div class="relative z-[2] md:w-[40%] md:shrink-0 pt-[24px] pb-3 md:py-[64px]">
-            <NuxtLink :to="localePath('/kurasi')" class="inline-flex items-center gap-1 text-[12.5px] font-600 text-muted mb-3 hover:text-teal-700"><i class="i-lucide-chevron-left text-[15px]" /> {{ $t('app.kurasi.allDestinations') }}</NuxtLink>
+            <NuxtLink :to="localePath('/kurasi')" class="inline-flex items-center gap-1 text-[12px] font-600 text-muted mb-3 hover:text-teal-700"><i class="i-lucide-chevron-left text-[16px]" /> {{ $t('app.kurasi.allDestinations') }}</NuxtLink>
             <h1 class="font-display text-[clamp(34px,7vw,56px)] font-800 text-ink leading-[1.0]">{{ guide.name }}</h1>
-            <div class="text-[13.5px] text-ink-2 mt-2">{{ guide.region }} · {{ $t('app.kurasi.placeCount', { n: places.length }, places.length) }}</div>
+            <div class="text-[14px] text-ink-2 mt-2">{{ guide.region }} · {{ $t('app.kurasi.placeCount', { n: places.length }, places.length) }}</div>
             <div class="flex gap-2 mt-5 flex-wrap">
-              <CoreButton v-if="linkedTemplate" variant="primary" class="!px-[16px] !py-[11px] !text-[13.5px]" :disabled="usingTemplate" @click="useTemplate">
-                <i class="i-lucide-wand-sparkles text-[15px]" /> {{ usingTemplate ? $t('app.kurasi.creating') : $t('app.kurasi.fromRoute') }}
+              <CoreButton v-if="linkedTemplate" variant="primary" class="!px-[16px] !py-[11px] !text-[14px]" :disabled="usingTemplate" @click="useTemplate">
+                <i class="i-lucide-wand-sparkles text-[16px]" /> {{ usingTemplate ? $t('app.kurasi.creating') : $t('app.kurasi.fromRoute') }}
               </CoreButton>
-              <CoreButton variant="ghost" class="!px-[15px] !py-[11px] !text-[13.5px]" @click="onSaveGuide">
-                <i :class="savedGuide ? 'i-lucide-bookmark-check text-teal-700' : 'i-lucide-bookmark'" class="text-[15px]" /> {{ savedGuide ? $t('app.kurasi.saved') : $t('app.kurasi.save') }}
+              <CoreButton variant="ghost" class="!px-[15px] !py-[11px] !text-[14px]" @click="onSaveGuide">
+                <i :class="savedGuide ? 'i-lucide-bookmark-check text-teal-700' : 'i-lucide-bookmark'" class="text-[16px]" /> {{ savedGuide ? $t('app.kurasi.saved') : $t('app.kurasi.save') }}
               </CoreButton>
             </div>
           </div>
@@ -166,12 +166,12 @@ const facts = computed(() => {
         <!-- Ringkasan -->
         <div v-if="tab === 'ringkasan'" class="flex flex-col gap-5 anim-rise-fast">
           <div>
-            <div class="font-display text-[22px] font-600">{{ $t('app.kurasi.about', { name: guide.name }) }}</div>
-            <p class="text-[14.5px] text-ink-2 leading-[1.6] mt-2 max-w-[68ch]">{{ guide.summary }}</p>
+            <div class="font-display text-[24px] font-600">{{ $t('app.kurasi.about', { name: guide.name }) }}</div>
+            <p class="text-[14px] text-ink-2 leading-[1.6] mt-2 max-w-[68ch]">{{ guide.summary }}</p>
           </div>
           <div class="grid gap-[12px]" style="grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))">
             <div v-for="f in facts" :key="f[1]" class="card p-[14px_16px] flex items-start gap-3">
-              <i :class="f[0]" class="text-[18px] text-teal-700 mt-[1px]" />
+              <i :class="f[0]" class="text-[20px] text-teal-700 mt-[1px]" />
               <div><div class="text-[12px] text-muted font-600">{{ f[1] }}</div><div class="text-[14px] font-600 mt-[1px]">{{ f[2] }}</div></div>
             </div>
           </div>
@@ -181,11 +181,11 @@ const facts = computed(() => {
             <span class="w-[42px] h-[42px] rounded-[12px] bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><i class="i-lucide-map text-[20px]" /></span>
             <div class="flex-1 min-w-[180px]">
               <div class="text-[12px] text-muted font-600">{{ $t('app.kurasi.routeLabel') }}</div>
-              <div class="font-display text-[18px] font-600 mt-[1px]">{{ linkedTemplate.name }}</div>
-              <div class="text-[12.5px] text-muted mt-[1px] money">{{ $t('app.kurasi.routeDays', { n: linkedTemplate.days.length }) }}</div>
+              <div class="font-display text-[20px] font-600 mt-[1px]">{{ linkedTemplate.name }}</div>
+              <div class="text-[12px] text-muted mt-[1px] money">{{ $t('app.kurasi.routeDays', { n: linkedTemplate.days.length }) }}</div>
             </div>
-            <CoreButton variant="primary" class="!px-[16px] !py-[10px] !text-[13.5px] shrink-0" :disabled="usingTemplate" @click="useTemplate">
-              <i class="i-lucide-wand-sparkles text-[15px]" /> {{ usingTemplate ? $t('app.kurasi.creating') : $t('app.kurasi.createSimilar') }}
+            <CoreButton variant="primary" class="!px-[16px] !py-[10px] !text-[14px] shrink-0" :disabled="usingTemplate" @click="useTemplate">
+              <i class="i-lucide-wand-sparkles text-[16px]" /> {{ usingTemplate ? $t('app.kurasi.creating') : $t('app.kurasi.createSimilar') }}
             </CoreButton>
           </div>
         </div>
@@ -193,14 +193,14 @@ const facts = computed(() => {
         <!-- Rekomendasi Tempat -->
         <div v-else-if="tab === 'tempat'" class="flex flex-col gap-4 anim-rise-fast">
           <div class="flex gap-2 flex-wrap" role="group" :aria-label="$t('app.kurasi.typeFilter')">
-            <button type="button" :aria-pressed="typeFilter === 'all'" class="rounded-pill px-[13px] py-[7px] text-[13px] font-600 border transition-colors" :class="typeFilter === 'all' ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'" @click="typeFilter = 'all'">{{ $t('app.kurasi.allCount', { n: places.length }) }}</button>
-            <button v-if="featuredCount" type="button" :aria-pressed="typeFilter === 'featured'" class="rounded-pill px-[13px] py-[7px] text-[13px] font-600 border transition-colors flex items-center gap-[6px]" :class="typeFilter === 'featured' ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'" @click="typeFilter = 'featured'"><i class="i-lucide-sparkles text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.featuredCount', { n: featuredCount }) }}</button>
+            <button type="button" :aria-pressed="typeFilter === 'all'" class="rounded-pill px-[13px] py-[7px] text-[14px] font-600 border transition-colors" :class="typeFilter === 'all' ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'" @click="typeFilter = 'all'">{{ $t('app.kurasi.allCount', { n: places.length }) }}</button>
+            <button v-if="featuredCount" type="button" :aria-pressed="typeFilter === 'featured'" class="rounded-pill px-[13px] py-[7px] text-[14px] font-600 border transition-colors flex items-center gap-[6px]" :class="typeFilter === 'featured' ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'" @click="typeFilter = 'featured'"><i class="i-lucide-sparkles text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.featuredCount', { n: featuredCount }) }}</button>
             <button
               v-for="pt in presentTypes"
               :key="pt.id"
               type="button"
               :aria-pressed="typeFilter === pt.id"
-              class="rounded-pill px-[13px] py-[7px] text-[13px] font-600 border transition-colors flex items-center gap-[6px]"
+              class="rounded-pill px-[13px] py-[7px] text-[14px] font-600 border transition-colors flex items-center gap-[6px]"
               :class="typeFilter === pt.id ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'"
               @click="typeFilter = pt.id"
             ><i :class="pt.icon" class="text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.types.' + pt.id) }} ({{ typeCount(pt.id) }})</button>
@@ -218,7 +218,7 @@ const facts = computed(() => {
             <a v-for="p in places" :key="p.id" :href="searchUrl({ name: p.localName || p.name, placeId: p.gmapsPlaceId }, raw?.name || guide.name)" target="_blank" rel="noopener" class="flex items-center gap-3 p-[13px_16px] hover:bg-sand-100 transition-colors">
               <i class="i-lucide-map-pin text-[16px] text-teal-700 shrink-0" aria-hidden="true" />
               <div class="flex-1 min-w-0"><div class="text-[14px] font-600 truncate">{{ p.name }}</div><div v-if="p.area" class="text-[12px] text-muted truncate">{{ p.area }}</div></div>
-              <i class="i-lucide-external-link text-[15px] text-muted shrink-0" aria-hidden="true" />
+              <i class="i-lucide-external-link text-[16px] text-muted shrink-0" aria-hidden="true" />
               <span class="sr-only">{{ $t('app.kurasi.mapsNewTab') }}</span>
             </a>
           </div>

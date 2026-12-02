@@ -66,23 +66,23 @@ async function nativeShare() {
 <template>
   <CoreDialog v-model:open="open" :width="440" title="Bagikan trip">
     <div class="flex flex-col gap-4">
-      <p class="text-[13px] text-ink-2 -mt-1">
+      <p class="text-[14px] text-ink-2 -mt-1">
         Bagikan satu link undangan — siapa pun yang membukanya dan masuk langsung gabung ke trip ini.
       </p>
 
         <label class="flex flex-col gap-[7px]">
-          <span class="text-[12.5px] font-600 text-ink-2">Peran untuk yang gabung</span>
+          <span class="text-[12px] font-600 text-ink-2">Peran untuk yang gabung</span>
           <CoreSelect v-model="inviteRole" :options="['Bisa ubah', 'Hanya lihat']" />
         </label>
 
         <!-- the link -->
         <div class="flex items-center gap-2 bg-paper border border-sand-line2 rounded-field px-[12px] py-[11px]">
-          <i class="i-lucide-link text-[15px] text-teal-600 shrink-0" />
-          <span v-if="link" class="text-[12.5px] text-ink-2 truncate flex-1">{{ link }}</span>
-          <span v-else-if="busy" class="text-[12.5px] text-muted flex-1">Menyiapkan link…</span>
-          <span v-else class="text-[12.5px] text-muted flex-1">—</span>
+          <i class="i-lucide-link text-[16px] text-teal-600 shrink-0" />
+          <span v-if="link" class="text-[12px] text-ink-2 truncate flex-1">{{ link }}</span>
+          <span v-else-if="busy" class="text-[12px] text-muted flex-1">Menyiapkan link…</span>
+          <span v-else class="text-[12px] text-muted flex-1">—</span>
           <button
-            class="shrink-0 text-[12.5px] font-600 flex items-center gap-1 px-1"
+            class="shrink-0 text-[12px] font-600 flex items-center gap-1 px-1"
             :class="copied ? 'text-teal-600' : 'text-teal-700 hover:text-teal-600'"
             :disabled="!link"
             @click="copyLink"
@@ -94,33 +94,33 @@ async function nativeShare() {
 
         <!-- native share (mobile): forward as a message to any app -->
         <CoreButton v-if="canNativeShare" variant="primary" block :disabled="!link" @click="nativeShare">
-          <i class="i-lucide-share-2 text-[15px]" /> Bagikan…
+          <i class="i-lucide-share-2 text-[16px]" /> Bagikan…
         </CoreButton>
 
         <!-- explicit channels -->
         <div>
-          <div class="text-[11.5px] font-600 text-muted mb-2">Atau kirim lewat</div>
+          <div class="text-[12px] font-600 text-muted mb-2">Atau kirim lewat</div>
           <div class="grid grid-cols-3 gap-2">
             <a :href="waHref" target="_blank" rel="noopener" :class="!link && 'pointer-events-none opacity-50'">
-              <CoreButton variant="ghost" block class="!py-[10px] !text-[12.5px]"><i class="i-lucide-message-circle text-[15px] text-teal-700" /> WhatsApp</CoreButton>
+              <CoreButton variant="ghost" block class="!py-[10px] !text-[12px]"><i class="i-lucide-message-circle text-[16px] text-teal-700" /> WhatsApp</CoreButton>
             </a>
             <a :href="tgHref" target="_blank" rel="noopener" :class="!link && 'pointer-events-none opacity-50'">
-              <CoreButton variant="ghost" block class="!py-[10px] !text-[12.5px]"><i class="i-lucide-send text-[15px] text-teal-700" /> Telegram</CoreButton>
+              <CoreButton variant="ghost" block class="!py-[10px] !text-[12px]"><i class="i-lucide-send text-[16px] text-teal-700" /> Telegram</CoreButton>
             </a>
             <a :href="mailHref" :class="!link && 'pointer-events-none opacity-50'">
-              <CoreButton variant="ghost" block class="!py-[10px] !text-[12.5px]"><i class="i-lucide-mail text-[15px] text-teal-700" /> Email</CoreButton>
+              <CoreButton variant="ghost" block class="!py-[10px] !text-[12px]"><i class="i-lucide-mail text-[16px] text-teal-700" /> Email</CoreButton>
             </a>
           </div>
         </div>
 
-        <div class="text-[11.5px] text-muted">
+        <div class="text-[12px] text-muted">
           Link memberi peran <span class="font-600">{{ inviteRole }}</span>. Ganti di atas sebelum membagikan kalau perlu.
         </div>
     </div>
 
     <template #footer>
       <div class="flex justify-end">
-        <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[13.5px]" @click="open = false">Tutup</CoreButton>
+        <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[14px]" @click="open = false">Tutup</CoreButton>
       </div>
     </template>
   </CoreDialog>

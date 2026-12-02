@@ -5,7 +5,9 @@
     "templates": "Rute Kelana",
     "archive": "Arsip",
     "newTrip": "Trip baru",
-    "search": "Cari trip atau tempat"
+    "search": "Cari trip atau tempat",
+    "plans": "Paket",
+    "signIn": "Masuk"
   },
   "tabs": {
     "overview": "Ringkasan",
@@ -833,5 +835,15 @@
     "pwChanged": "Kata sandi diganti",
     "forgotNote": "Lupa kata sandi? Masuk dengan Google, lalu buat yang baru di sini.",
     "methodsSubTeam": "Akun ini dibuat oleh tim Kelana dan masuk dengan email dan kata sandi."
+  },
+  "demo": {
+    "title": "Contoh trip",
+    "note": "Ini contoh trip. Kamu bisa lihat semua isinya, dan untuk mengubah atau membuat trip sendiri kamu perlu paket.",
+    "cta": "Pilih paket",
+    "days": "Jadwal",
+    "budget": "Anggaran",
+    "packing": "Barang",
+    "total": "Rencana",
+    "noActs": "Belum ada aktivitas."
   }
 }

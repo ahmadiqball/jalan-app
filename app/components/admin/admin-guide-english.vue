@@ -101,7 +101,7 @@ defineExpose({ dirtyCount: computed(() => dirty.value.size) })
 
     <!-- one save for everything typed or uploaded here; stays in reach while scrolling -->
     <div v-if="dirty.size" class="sticky bottom-[calc(12px+var(--safe-b))] z-10 self-end card shadow-lift p-2 pl-4 flex items-center gap-3">
-      <span class="text-[13px] font-600 text-ink-2">{{ dirty.size }} bagian berubah</span>
+      <span class="text-[14px] font-600 text-ink-2">{{ dirty.size }} bagian berubah</span>
       <CoreButton variant="primary" class="!min-h-11 !px-5 !py-2 !text-[14px]" :disabled="saving" @click="save">{{ saving ? 'Menyimpan…' : 'Simpan English' }}</CoreButton>
     </div>
   </div>

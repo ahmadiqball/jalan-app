@@ -37,13 +37,13 @@ function addToPacking() {
 <template>
   <div class="card p-[16px_18px] flex flex-col gap-3">
     <div class="flex items-center justify-between">
-      <span class="rounded-pill px-[11px] py-[5px] text-[11.5px] font-700" :class="isDay ? 'bg-teal-100 text-teal-700' : 'bg-warn-bg text-warn-fg'">
+      <span class="rounded-pill px-[11px] py-[5px] text-[12px] font-700" :class="isDay ? 'bg-teal-100 text-teal-700' : 'bg-warn-bg text-warn-fg'">
         {{ isDay ? 'Satu hari' : 'Aktivitas' }}
       </span>
       <div class="flex items-center gap-2">
-        <span v-if="filled" class="text-[11.5px] text-muted">Sudah diisi</span>
+        <span v-if="filled" class="text-[12px] text-muted">Sudah diisi</span>
         <button class="w-[26px] h-[26px] rounded-full text-muted hover:text-warn-fg hover:bg-warn-bg flex items-center justify-center" @click="emit('remove')">
-          <i class="i-lucide-x text-[15px]" />
+          <i class="i-lucide-x text-[16px]" />
         </button>
       </div>
     </div>
@@ -64,14 +64,14 @@ function addToPacking() {
         <input
           :value="set[k]"
           :placeholder="label + ', mis. ' + ph"
-          class="flex-1 bg-transparent outline-none text-[13.5px] min-w-0"
+          class="flex-1 bg-transparent outline-none text-[14px] min-w-0"
           @input="setSlot(k, ($event.target as HTMLInputElement).value)"
         >
       </label>
     </div>
 
-    <button class="flex items-center justify-center gap-2 rounded-field border border-sand-line2 py-[9px] text-[13px] font-600 text-ink-2 hover:border-teal-600 hover:text-teal-700 transition-colors" @click="addToPacking">
-      <i class="i-lucide-luggage text-[15px]" /> Tambah ke barang
+    <button class="flex items-center justify-center gap-2 rounded-field border border-sand-line2 py-[9px] text-[14px] font-600 text-ink-2 hover:border-teal-600 hover:text-teal-700 transition-colors" @click="addToPacking">
+      <i class="i-lucide-luggage text-[16px]" /> Tambah ke barang
     </button>
   </div>
 </template>

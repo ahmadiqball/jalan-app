@@ -28,7 +28,7 @@ const inputCls = computed(() =>
       :class="
         eyebrow
           ? 'eyebrow'
-          : 'text-[12.5px] font-600 text-ink-2'
+          : 'text-[12px] font-600 text-ink-2'
       "
     >
       <slot name="label">{{ label }}</slot>

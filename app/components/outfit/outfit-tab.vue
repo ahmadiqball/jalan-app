@@ -24,15 +24,15 @@ function removeSet(id: string) {
 <template>
   <div class="flex flex-col gap-5">
     <div class="bg-teal-100 rounded-card p-[16px_18px] flex items-start gap-3">
-      <i class="i-lucide-info text-teal-700 text-[18px] mt-[1px] shrink-0" />
-      <div class="text-[13.5px] text-teal-700">
+      <i class="i-lucide-info text-teal-700 text-[20px] mt-[1px] shrink-0" />
+      <div class="text-[14px] text-teal-700">
         Pasang outfit untuk satu hari penuh atau untuk satu aktivitas. Yang sudah diisi ikut muncul di kartu aktivitas hari itu.
       </div>
     </div>
 
     <div class="flex items-center justify-between">
       <div class="font-display text-[24px] font-600">Outfit</div>
-      <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[13.5px]" @click="addSet">+ Tambah outfit</CoreButton>
+      <CoreButton variant="ghost" class="!px-[16px] !py-[10px] !text-[14px]" @click="addSet">+ Tambah outfit</CoreButton>
     </div>
 
     <div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))">
@@ -48,8 +48,8 @@ function removeSet(id: string) {
         class="border border-dashed border-sand-line3 rounded-card min-h-[200px] flex flex-col items-center justify-center gap-2 text-muted hover:border-teal-600 hover:text-teal-700"
         @click="addSet"
       >
-        <i class="i-lucide-shirt text-[26px]" />
-        <span class="text-[13.5px] font-600">Belum ada outfit</span>
+        <i class="i-lucide-shirt text-[24px]" />
+        <span class="text-[14px] font-600">Belum ada outfit</span>
       </button>
     </div>
   </div>

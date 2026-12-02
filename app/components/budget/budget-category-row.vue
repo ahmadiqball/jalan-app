@@ -98,11 +98,11 @@ function remove() {
 
     <ul v-if="open" :id="linesId" class="pb-3">
       <li v-for="(l, i) in row.lines" :key="i" class="flex items-center justify-between gap-3 pl-[52px] sm:pl-[60px] py-1">
-        <span class="flex items-center gap-2 min-w-0 flex-1 text-[13px] text-ink-2">
+        <span class="flex items-center gap-2 min-w-0 flex-1 text-[14px] text-ink-2">
           <i :class="l.derived ? 'i-lucide-map-pin' : 'i-lucide-receipt'" class="text-[14px] text-muted shrink-0" :title="l.derived ? $t('app.budget.fromActivity') : $t('app.budget.manual')" aria-hidden="true" />
           <span class="truncate">{{ l.title }}<span class="sr-only"> · {{ l.derived ? $t('app.budget.fromActivity') : $t('app.budget.manual') }}</span></span>
         </span>
-        <span class="money text-[13px] shrink-0">{{ l.amountRp }}</span>
+        <span class="money text-[14px] shrink-0">{{ l.amountRp }}</span>
       </li>
     </ul>
   </div>

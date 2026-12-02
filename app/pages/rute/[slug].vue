@@ -98,7 +98,7 @@ async function createSimilar() {
 
     <article v-else>
       <div v-if="tp.published === false" class="bg-sand-100 border-b border-sand-line">
-        <div class="max-w-[1100px] mx-auto px-[20px] md:px-[32px] py-[10px] text-[13px] text-ink-2 flex items-center gap-2">
+        <div class="max-w-[1100px] mx-auto px-[20px] md:px-[32px] py-[10px] text-[14px] text-ink-2 flex items-center gap-2">
           <AdminPublishBadge :published="false" /> {{ $t('app.route.draftPreview') }}
         </div>
       </div>
@@ -109,11 +109,11 @@ async function createSimilar() {
         <CoreCover v-else :mat="tp.mat" :photo-size="0" class="!absolute inset-0" />
         <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(16,38,43,0) 30%,rgba(16,38,43,.55) 62%,rgba(16,38,43,.86) 100%)" aria-hidden="true" />
         <div class="relative w-full max-w-[1100px] mx-auto px-[20px] md:px-[32px] pb-[34px] md:pb-[52px] text-white anim-rise">
-          <NuxtLink :to="localePath('/rute')" class="inline-flex items-center gap-1 text-[13px] font-600 text-white/80 hover:text-white min-h-[44px]">
+          <NuxtLink :to="localePath('/rute')" class="inline-flex items-center gap-1 text-[14px] font-600 text-white/80 hover:text-white min-h-[44px]">
             <i class="i-lucide-chevron-left text-[16px]" aria-hidden="true" /> {{ $t('app.route.back') }}
           </NuxtLink>
           <h1 class="font-display font-700 leading-[0.98] tracking-[-.02em] text-[clamp(38px,6.4vw,74px)] max-w-[16ch] mt-1">{{ tp.name }}</h1>
-          <p v-if="tp.place" class="text-[15px] md:text-[17px] text-white/85 mt-3 flex items-center gap-[6px]">
+          <p v-if="tp.place" class="text-[16px] md:text-[16px] text-white/85 mt-3 flex items-center gap-[6px]">
             <i class="i-lucide-map-pin text-[16px]" aria-hidden="true" /> {{ tp.place }}
           </p>
           <ul class="flex flex-wrap gap-x-5 gap-y-2 mt-5 text-[14px] font-600 text-white/95">
@@ -125,7 +125,7 @@ async function createSimilar() {
             <CoreButton variant="primary" :disabled="creating" class="active:scale-[.98]" @click="createSimilar">
               <i class="i-lucide-copy-plus text-[16px]" aria-hidden="true" /> {{ creating ? $t('app.route.creating') : $t('app.route.create') }}
             </CoreButton>
-            <span class="text-[13.5px] text-white/80">{{ $t('app.route.editLater') }}</span>
+            <span class="text-[14px] text-white/80">{{ $t('app.route.editLater') }}</span>
           </div>
         </div>
       </header>
@@ -134,7 +134,7 @@ async function createSimilar() {
         <!-- why this route -->
         <section v-if="tp.story?.intro" class="py-[48px] md:py-[72px] grid gap-4 md:grid-cols-[220px_1fr] md:gap-10" :class="tp.story?.reasons?.length ? '' : 'border-b border-sand-line'" aria-labelledby="why-title">
           <h2 id="why-title" class="eyebrow pt-[6px]">{{ $t('app.route.whyTitle') }}</h2>
-          <p class="font-display text-[22px] md:text-[28px] leading-[1.35] tracking-[-.01em] text-ink max-w-[34ch] md:max-w-[38ch]">{{ tp.story.intro }}</p>
+          <p class="font-display text-[24px] md:text-[28px] leading-[1.35] tracking-[-.01em] text-ink max-w-[34ch] md:max-w-[38ch]">{{ tp.story.intro }}</p>
         </section>
 
         <!-- why the order works: the reason to pick this over planning it yourself -->
@@ -142,15 +142,15 @@ async function createSimilar() {
           <h2 id="order-title" class="eyebrow pt-[6px]">{{ $t('app.route.orderTitle') }}</h2>
           <ol class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
             <li v-for="(r, ri) in tp.story.reasons" :key="ri" class="flex gap-4">
-              <span class="font-display text-[26px] font-700 text-teal-600 leading-none money shrink-0 w-[34px]">{{ String(ri + 1).padStart(2, '0') }}</span>
-              <span class="text-[15.5px] text-ink leading-[1.55] pt-[3px]">{{ r }}</span>
+              <span class="font-display text-[24px] font-700 text-teal-600 leading-none money shrink-0 w-[34px]">{{ String(ri + 1).padStart(2, '0') }}</span>
+              <span class="text-[16px] text-ink leading-[1.55] pt-[3px]">{{ r }}</span>
             </li>
           </ol>
         </section>
 
         <!-- day by day -->
         <section class="py-[48px] md:py-[72px] border-b border-sand-line" aria-labelledby="days-title">
-          <h2 id="days-title" class="font-display text-[28px] md:text-[34px] font-600 tracking-[-.01em]">{{ $t('app.route.daysTitle') }}</h2>
+          <h2 id="days-title" class="font-display text-[28px] md:text-[32px] font-600 tracking-[-.01em]">{{ $t('app.route.daysTitle') }}</h2>
           <div class="flex flex-col mt-8">
             <div
               v-for="(d, di) in tp.days"
@@ -160,36 +160,36 @@ async function createSimilar() {
             >
               <div class="md:sticky md:top-[calc(var(--topbar-h)+28px)] self-start">
                 <div class="eyebrow">{{ $t('app.route.dayN', { n: di + 1 }) }}</div>
-                <h3 class="font-display text-[21px] md:text-[23px] font-600 leading-[1.2] mt-1">{{ dayTitle(d.title, di) }}</h3>
-                <div v-if="d.acts.length" class="text-[13px] text-muted mt-1">{{ $t('app.route.actCount', { n: d.acts.length }, d.acts.length) }}</div>
+                <h3 class="font-display text-[20px] md:text-[23px] font-600 leading-[1.2] mt-1">{{ dayTitle(d.title, di) }}</h3>
+                <div v-if="d.acts.length" class="text-[14px] text-muted mt-1">{{ $t('app.route.actCount', { n: d.acts.length }, d.acts.length) }}</div>
               </div>
 
               <div class="min-w-0">
-              <p v-if="d.story" class="text-[16px] md:text-[17px] text-ink leading-[1.6] max-w-[60ch] mb-7">{{ d.story }}</p>
+              <p v-if="d.story" class="text-[16px] md:text-[16px] text-ink leading-[1.6] max-w-[60ch] mb-7">{{ d.story }}</p>
               <ol v-if="d.acts.length" class="flex flex-col">
                 <li v-for="(a, ai) in d.acts" :key="a.id" class="relative grid grid-cols-[40px_1fr] gap-x-4">
                   <!-- timeline rail -->
                   <span v-if="ai < d.acts.length - 1" class="absolute left-[19px] top-[44px] bottom-0 w-[2px] bg-sand-line" aria-hidden="true" />
                   <span class="w-[40px] h-[40px] rounded-full flex items-center justify-center relative" :style="{ background: tone(a.cat)[0], color: tone(a.cat)[1] }">
-                    <i :class="catIcon(tp.catIcons, a.cat)" class="text-[17px]" aria-hidden="true" />
+                    <i :class="catIcon(tp.catIcons, a.cat)" class="text-[16px]" aria-hidden="true" />
                   </span>
                   <div class="pb-7">
                     <div class="flex items-baseline gap-x-3 gap-y-1 flex-wrap">
-                      <span v-if="a.time" class="text-[13px] font-700 text-muted money">{{ a.time }}</span>
-                      <h4 class="text-[16.5px] font-700 text-ink leading-snug">{{ a.title || a.place || catLabel(a.cat) }}</h4>
+                      <span v-if="a.time" class="text-[14px] font-700 text-muted money">{{ a.time }}</span>
+                      <h4 class="text-[16px] font-700 text-ink leading-snug">{{ a.title || a.place || catLabel(a.cat) }}</h4>
                     </div>
-                    <div v-if="a.place && a.place !== a.title" class="text-[13.5px] text-muted mt-[3px] flex items-center gap-1">
-                      <i class="i-lucide-map-pin text-[13px]" aria-hidden="true" /> {{ a.place }}
+                    <div v-if="a.place && a.place !== a.title" class="text-[14px] text-muted mt-[3px] flex items-center gap-1">
+                      <i class="i-lucide-map-pin text-[14px]" aria-hidden="true" /> {{ a.place }}
                     </div>
                     <div v-if="a.photo" class="mt-4 rounded-[18px] overflow-hidden aspect-[16/10] max-w-[560px] bg-sand-100">
                       <img :src="a.photo" :alt="a.place || a.title" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]">
                     </div>
-                    <p v-if="a.what" class="text-[15px] text-ink-2 leading-[1.6] mt-3 max-w-[60ch]">{{ a.what }}</p>
-                    <p v-if="a.why" class="text-[15px] text-ink-2 leading-[1.6] mt-3 max-w-[60ch]">
+                    <p v-if="a.what" class="text-[16px] text-ink-2 leading-[1.6] mt-3 max-w-[60ch]">{{ a.what }}</p>
+                    <p v-if="a.why" class="text-[16px] text-ink-2 leading-[1.6] mt-3 max-w-[60ch]">
                       <span class="font-700 text-teal-700">{{ $t('app.route.whyHere') }}</span> {{ a.why }}
                     </p>
                     <div v-if="a.tip" class="mt-3 bg-sand-100 rounded-[14px] p-[11px_14px] text-[14px] text-ink-2 flex gap-[10px] max-w-[60ch]">
-                      <i class="i-lucide-lightbulb text-[17px] text-warn-fg2 shrink-0 mt-[1px]" aria-hidden="true" />
+                      <i class="i-lucide-lightbulb text-[16px] text-warn-fg2 shrink-0 mt-[1px]" aria-hidden="true" />
                       <span><span class="font-700 text-ink">{{ $t('app.route.tip') }}</span> {{ a.tip }}</span>
                     </div>
                   </div>
@@ -209,12 +209,12 @@ async function createSimilar() {
               <span class="font-display text-[36px] md:text-[44px] font-700 leading-none money">± {{ rp(perPerson) }}</span>
               <span class="text-[16px] font-600 text-ink-2">{{ $t('app.route.perPerson') }}</span>
             </div>
-            <i18n-t keypath="app.route.budgetTotal" tag="p" class="text-[14.5px] text-ink-2 mt-3" scope="global">
+            <i18n-t keypath="app.route.budgetTotal" tag="p" class="text-[14px] text-ink-2 mt-3" scope="global">
               <template #total><span class="font-700 text-ink money">{{ rp(total) }}</span></template>
               <template #people><span class="font-700 text-ink">{{ tp.people }}</span></template>
               <template #length><span class="font-700 text-ink">{{ length }}</span></template>
             </i18n-t>
-            <p class="text-[13.5px] text-muted mt-1 flex items-center gap-[6px]">
+            <p class="text-[14px] text-muted mt-1 flex items-center gap-[6px]">
               <i class="i-lucide-info text-[14px] shrink-0" aria-hidden="true" /> {{ tp.story?.budgetNote || $t('app.route.defaultBudgetNote') }}
             </p>
 
@@ -243,10 +243,10 @@ async function createSimilar() {
                 @mouseleave="hoverCat = null"
               >
                 <span class="w-[12px] h-[12px] rounded-[3px] self-center" :style="{ background: b.color }" aria-hidden="true" />
-                <span class="text-[14.5px] font-600 text-ink">{{ catLabel(b.cat) }} <span class="sm:hidden text-muted font-500 money">· {{ pct(b.share) }}</span></span>
+                <span class="text-[14px] font-600 text-ink">{{ catLabel(b.cat) }} <span class="sm:hidden text-muted font-500 money">· {{ pct(b.share) }}</span></span>
                 <span class="hidden sm:block text-[14px] text-muted money text-right">{{ pct(b.share) }}</span>
                 <span class="text-right">
-                  <span class="text-[14.5px] font-600 text-ink money">{{ rp(Math.round(b.amount / Math.max(1, tp.people))) }}</span><span class="text-[12.5px] text-muted">{{ $t('app.route.perPersonShort') }}</span>
+                  <span class="text-[14px] font-600 text-ink money">{{ rp(Math.round(b.amount / Math.max(1, tp.people))) }}</span><span class="text-[12px] text-muted">{{ $t('app.route.perPersonShort') }}</span>
                 </span>
               </li>
             </ul>
@@ -257,8 +257,8 @@ async function createSimilar() {
         <section class="py-[48px] md:py-[72px]" aria-labelledby="close-title">
           <div class="bg-teal-100 rounded-hero p-[28px_22px] md:p-[44px_48px] flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
             <div class="flex-1">
-              <h2 id="close-title" class="font-display text-[26px] md:text-[32px] font-600 leading-[1.15] tracking-[-.01em]">{{ where ? $t('app.route.closeTitleTo', { where }) : $t('app.route.closeTitle') }}</h2>
-              <p class="text-[15px] text-ink-2 leading-[1.6] mt-3 max-w-[52ch]">
+              <h2 id="close-title" class="font-display text-[24px] md:text-[32px] font-600 leading-[1.15] tracking-[-.01em]">{{ where ? $t('app.route.closeTitleTo', { where }) : $t('app.route.closeTitle') }}</h2>
+              <p class="text-[16px] text-ink-2 leading-[1.6] mt-3 max-w-[52ch]">
                 {{ $t('app.route.closeBody') }}
               </p>
             </div>

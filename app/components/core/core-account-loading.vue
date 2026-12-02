@@ -100,7 +100,7 @@ onBeforeUnmount(stop)
         </g>
         <circle :cx="dot.x" :cy="dot.y" r="6.5" fill="var(--brand-orange)" class="stroke-paper" stroke-width="2.5" />
       </svg>
-      <div class="h-[20px] text-[13.5px] text-ink-2">{{ steps[step] }}</div>
+      <div class="h-[20px] text-[14px] text-ink-2">{{ steps[step] }}</div>
     </div>
   </Transition>
 </template>

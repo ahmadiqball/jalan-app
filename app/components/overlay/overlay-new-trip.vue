@@ -69,7 +69,7 @@ function create() {
   <CoreDialog v-model:open="open" side="center" :width="560" :title="$t('app.newTrip.title')">
     <div class="flex flex-col gap-4">
       <label class="flex flex-col gap-2">
-        <span class="text-[13px] font-600 text-ink-2">{{ $t('app.newTrip.name') }}</span>
+        <span class="text-[14px] font-600 text-ink-2">{{ $t('app.newTrip.name') }}</span>
         <input
           ref="nameInput"
           v-model="name"
@@ -79,10 +79,10 @@ function create() {
           :aria-invalid="nameError || undefined"
           :aria-describedby="nameError ? 'new-trip-name-error' : undefined"
         >
-        <span v-if="nameError" id="new-trip-name-error" class="text-[13px] text-warn-fg" role="alert">{{ $t('app.newTrip.nameError') }}</span>
+        <span v-if="nameError" id="new-trip-name-error" class="text-[14px] text-warn-fg" role="alert">{{ $t('app.newTrip.nameError') }}</span>
       </label>
       <div class="flex flex-col gap-2">
-        <span class="text-[13px] font-600 text-ink-2">{{ $t('app.newTrip.place') }}</span>
+        <span class="text-[14px] font-600 text-ink-2">{{ $t('app.newTrip.place') }}</span>
         <CorePlaceInput
           :model-value="place"
           :place-id="placeId"
@@ -93,18 +93,18 @@ function create() {
       </div>
 
       <div class="grid grid-cols-2 gap-3">
-        <label class="flex flex-col gap-2"><span class="text-[13px] font-600 text-ink-2">{{ $t('app.newTrip.start') }}</span><CoreDatePicker v-model="startIso" /></label>
+        <label class="flex flex-col gap-2"><span class="text-[14px] font-600 text-ink-2">{{ $t('app.newTrip.start') }}</span><CoreDatePicker v-model="startIso" /></label>
         <label class="flex flex-col gap-2">
-          <span class="text-[13px] font-600 text-ink-2">{{ $t('app.newTrip.length') }}</span>
+          <span class="text-[14px] font-600 text-ink-2">{{ $t('app.newTrip.length') }}</span>
           <input v-model.number="len" type="number" min="1" :max="MAX_DAYS" step="1" inputmode="numeric" class="field money" @blur="len = days">
         </label>
       </div>
-      <div class="text-[13px] text-ink-2 -mt-1">{{ $t('app.newTrip.range') }}: <span class="money font-600">{{ dateLabel }}</span></div>
+      <div class="text-[14px] text-ink-2 -mt-1">{{ $t('app.newTrip.range') }}: <span class="money font-600">{{ dateLabel }}</span></div>
 
       <label class="flex flex-col gap-2">
-        <span class="text-[13px] font-600 text-ink-2">{{ $t('app.newTrip.budget') }}</span>
+        <span class="text-[14px] font-600 text-ink-2">{{ $t('app.newTrip.budget') }}</span>
         <CoreMoneyInput :model-value="budgetCap" @update:model-value="budgetCap = $event" />
-        <span v-if="perDayHint" class="text-[13px] text-muted money">{{ $t('app.newTrip.perDay', { amount: perDayHint }) }}</span>
+        <span v-if="perDayHint" class="text-[14px] text-muted money">{{ $t('app.newTrip.perDay', { amount: perDayHint }) }}</span>
       </label>
 
       <CoreCategoryPicker v-model:mat="mat" v-model:cover="cover" />

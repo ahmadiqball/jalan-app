@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
         <div class="ml-auto md:ml-0 flex gap-2 sm:gap-3 items-center shrink-0">
           <LayoutLangSwitch />
           <NuxtLink :to="appHref" class="text-[14px] font-600 text-ink hover:text-teal-700 px-1 hidden sm:block transition-colors">{{ $t('landing.nav.signin') }}</NuxtLink>
-          <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-pill h-10 px-4 sm:px-5 inline-flex items-center text-[14px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.nav.tryFree') }}</NuxtLink>
+          <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-10 px-4 sm:px-5 inline-flex items-center text-[14px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.nav.tryFree') }}</NuxtLink>
           <button
             type="button"
             class="md:hidden w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-ink hover:bg-sand-100 transition-colors"
@@ -162,10 +162,10 @@ onBeforeUnmount(() => {
       <nav v-show="menuOpen" id="landing-menu" :aria-label="$t('landing.nav.menu')" class="md:hidden border-t border-sand-line bg-paper px-4 py-2">
         <ul class="flex flex-col">
           <li v-for="a in anchors" :key="a.href">
-            <a :href="a.href" class="flex items-center h-12 text-[15px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t(a.label) }}</a>
+            <a :href="a.href" class="flex items-center h-12 text-[16px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t(a.label) }}</a>
           </li>
-          <li><NuxtLink :to="localePath('/kurasi')" class="flex items-center h-12 text-[15px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t('landing.nav.guides') }}</NuxtLink></li>
-          <li class="border-t border-sand-line mt-2 pt-2"><NuxtLink :to="appHref" class="flex items-center h-12 text-[15px] font-600 text-ink hover:text-teal-700">{{ $t('landing.nav.signin') }}</NuxtLink></li>
+          <li><NuxtLink :to="localePath('/kurasi')" class="flex items-center h-12 text-[16px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t('landing.nav.guides') }}</NuxtLink></li>
+          <li class="border-t border-sand-line mt-2 pt-2"><NuxtLink :to="appHref" class="flex items-center h-12 text-[16px] font-600 text-ink hover:text-teal-700">{{ $t('landing.nav.signin') }}</NuxtLink></li>
         </ul>
       </nav>
     </header>
@@ -173,50 +173,27 @@ onBeforeUnmount(() => {
     <main>
       <!-- hero -->
       <section class="relative overflow-hidden">
-        <img src="/img/teal-cloud.svg" alt="" aria-hidden="true" class="absolute right-[-40px] top-5 w-[260px] opacity-90 pointer-events-none z-0">
-        <img src="/img/teal-plane.svg" alt="" aria-hidden="true" class="absolute left-[-24px] top-[472px] w-[200px] opacity-75 pointer-events-none z-0 hidden md:block">
 
         <div class="relative z-[2] max-w-[1200px] mx-auto px-6 pt-14 pb-8 flex flex-wrap gap-10 items-center">
           <div class="flex-1 basis-[420px] min-w-[300px] max-w-[560px] anim-rise">
-            <p class="flex gap-2 items-center text-[13px] font-600 text-teal-700">
+            <p class="flex gap-2 items-center text-[14px] font-600 text-teal-700">
               <span class="w-1.5 h-1.5 rounded-full bg-teal-600" aria-hidden="true" /> {{ $t('landing.hero.badge') }}
             </p>
             <h1 class="font-display text-[clamp(40px,5.2vw,64px)] font-600 tracking-[-.03em] leading-[1.02] mt-4 [text-wrap:balance]">
               {{ $t('landing.hero.title1') }}<br><span class="text-teal-700">{{ $t('landing.hero.title2') }}</span>
             </h1>
-            <p class="text-[17px] leading-[1.6] text-ink-2 mt-5 max-w-[470px]">
+            <p class="text-[16px] leading-[1.6] text-ink-2 mt-5 max-w-[470px]">
               {{ $t('landing.hero.blurb') }}
             </p>
             <div class="flex gap-3 flex-wrap mt-8">
-              <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-pill h-12 px-6 inline-flex items-center text-[15px] font-600 shadow-[0_18px_30px_-18px_rgba(16,38,43,.32)] transition-colors">{{ $t('landing.hero.tryFree') }}</NuxtLink>
-              <a href="#dalam" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-pill h-12 px-6 inline-flex items-center text-[15px] font-600 transition-colors">{{ $t('landing.hero.seeInside') }}</a>
+              <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 shadow-[0_18px_30px_-18px_rgba(16,38,43,.32)] transition-colors">{{ $t('landing.hero.tryFree') }}</NuxtLink>
+              <a href="#dalam" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.hero.seeInside') }}</a>
             </div>
-            <dl class="flex gap-5 flex-wrap mt-8">
-              <div class="flex flex-col-reverse"><dt class="text-[13px] text-ink-2 mt-1">{{ $t('landing.hero.stat1') }}</dt><dd class="text-[20px] font-600 tabular-nums">12.400</dd></div>
-              <div class="w-px bg-sand-line" aria-hidden="true" />
-              <div class="flex flex-col-reverse"><dt class="text-[13px] text-ink-2 mt-1">{{ $t('landing.hero.stat2') }}</dt><dd class="text-[20px] font-600 tabular-nums">Rp 0</dd></div>
-              <div class="w-px bg-sand-line" aria-hidden="true" />
-              <div class="flex flex-col-reverse"><dt class="text-[13px] text-ink-2 mt-1">{{ $t('landing.hero.stat3') }}</dt><dd class="text-[20px] font-600 tabular-nums">4,9</dd></div>
-            </dl>
           </div>
 
-          <!-- hero collage -->
-          <div class="flex-1 basis-[440px] min-w-[300px] relative h-[520px] hidden sm:block">
-            <div class="absolute right-[2%] top-0 w-[63%] h-[74%] rounded-[24px] overflow-hidden rotate-[-2.5deg] shadow-[0_40px_70px_-34px_rgba(16,38,43,.55)] bg-sand-100">
-              <img src="/img/photo-sumba.jpg" alt="" width="1200" height="798" fetchpriority="high" class="absolute inset-0 w-full h-full object-cover object-[center_56%]">
-              <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(16,38,43,0) 50%,rgba(16,38,43,.7) 100%)" />
-              <div class="absolute left-4 top-4 bg-paper/95 rounded-[12px] px-3 py-2">
-                <div class="text-[12px] font-600 text-teal-700">{{ $t('landing.hero.collageDay') }}</div>
-                <div class="text-[14px] font-600 mt-0.5">{{ $t('landing.hero.collageAct') }}</div>
-              </div>
-            </div>
-            <div class="absolute left-0 bottom-3 w-[56%] bg-white border border-sand-line rounded-[20px] p-2 rotate-[2deg] shadow-[0_34px_60px_-34px_rgba(16,38,43,.5)]">
-              <img src="/img/screen-hari.png" :alt="$t('landing.inside.cap2')" width="1254" height="823" class="w-full h-auto block rounded-[12px] bg-sand-100">
-            </div>
-            <div class="absolute right-0 bottom-11 w-[27%] aspect-square rounded-[16px] overflow-hidden rotate-[6deg] shadow-[0_26px_44px_-26px_rgba(16,38,43,.5)] bg-sand-100">
-              <img src="/img/photo-bromo.jpg" alt="" width="1000" height="521" class="w-full h-full object-cover">
-            </div>
-            <div class="absolute left-[14%] top-2 bg-ink text-teal-100 rounded-pill px-4 py-2 text-[13px] font-600 tabular-nums rotate-[-3deg] shadow-[0_14px_26px_-16px_rgba(16,38,43,.6)]">{{ $t('landing.hero.collageToday') }}</div>
+          <!-- hero painting: blends into the page (multiply), bleeds past the column on wide screens -->
+          <div class="flex-1 basis-[440px] min-w-[300px]">
+            <img src="/img/guides-hero.webp" alt="" width="1536" height="1024" fetchpriority="high" class="block w-full md:w-[125%] max-w-none h-auto md:ml-[-12%] mix-blend-multiply pointer-events-none select-none">
           </div>
         </div>
 
@@ -235,8 +212,8 @@ onBeforeUnmount(() => {
             <div class="min-w-0">
               <h2 id="carousel-heading" class="font-display text-[clamp(22px,2.4vw,28px)] font-600 tracking-[-.02em] leading-[1.15] max-w-[560px] [text-wrap:balance]">{{ $t('landing.carousel.heading') }}</h2>
               <div class="flex gap-4 items-baseline mt-2">
-                <p class="text-[13px] text-ink-2 tabular-nums" :aria-live="autoplaying ? 'off' : 'polite'">{{ $t('landing.carousel.position', { n: slide + 1, total: routes.length }) }}</p>
-                <NuxtLink :to="localePath('/rute')" class="text-[14px] font-600 text-teal-700 hover:text-ink inline-flex items-center gap-1 transition-colors">{{ $t('landing.carousel.seeAll') }} <i class="i-lucide-arrow-right text-[15px]" aria-hidden="true" /></NuxtLink>
+                <p class="text-[14px] text-ink-2 tabular-nums" :aria-live="autoplaying ? 'off' : 'polite'">{{ $t('landing.carousel.position', { n: slide + 1, total: routes.length }) }}</p>
+                <NuxtLink :to="localePath('/rute')" class="text-[14px] font-600 text-teal-700 hover:text-ink inline-flex items-center gap-1 transition-colors">{{ $t('landing.carousel.seeAll') }} <i class="i-lucide-arrow-right text-[16px]" aria-hidden="true" /></NuxtLink>
               </div>
             </div>
             <div class="flex gap-1 items-center">
@@ -275,8 +252,8 @@ onBeforeUnmount(() => {
                   <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(16,38,43,0) 40%,rgba(16,38,43,.85) 100%)" />
                   <div v-if="r.place" class="absolute left-4 top-4 max-w-[calc(100%-32px)] truncate bg-paper/95 text-ink-2 rounded-pill px-3 py-1 text-[12px] font-600">{{ r.place }}</div>
                   <div class="absolute left-4 right-4 bottom-4">
-                    <h3 class="font-display text-[18px] font-600">{{ r.name }}</h3>
-                    <div class="flex gap-x-3 gap-y-0.5 flex-wrap items-center justify-between mt-1 text-[13px] tabular-nums">
+                    <h3 class="font-display text-[20px] font-600">{{ r.name }}</h3>
+                    <div class="flex gap-x-3 gap-y-0.5 flex-wrap items-center justify-between mt-1 text-[14px] tabular-nums">
                       <span class="text-teal-deep">{{ routeLength(r, locale) }}</span>
                       <span class="font-600">{{ $t('app.templates.perPerson', { price: rp(routePerPerson(r)) }) }}</span>
                     </div>
@@ -312,9 +289,9 @@ onBeforeUnmount(() => {
           <ul class="flex flex-wrap gap-4 mt-8">
             <li v-for="r in rail" :key="r.href" class="flex-[1_1_144px] min-w-[144px] flex">
               <a :href="r.href" class="flex-1 bg-white border border-sand-line rounded-card p-5 flex flex-col gap-2 text-ink hover:text-ink hover:border-sand-line3 transition-colors">
-                <span class="w-9 h-9 rounded-[10px] bg-teal-100 text-teal-700 flex items-center justify-center mb-1"><i :class="r.icon" class="text-[18px]" aria-hidden="true" /></span>
-                <span class="text-[15px] font-600">{{ $t(r.label) }}</span>
-                <span class="text-[13px] leading-[1.5] text-ink-2">{{ $t(r.desc) }}</span>
+                <span class="w-9 h-9 rounded-[10px] bg-teal-100 text-teal-700 flex items-center justify-center mb-1"><i :class="r.icon" class="text-[20px]" aria-hidden="true" /></span>
+                <span class="text-[16px] font-600">{{ $t(r.label) }}</span>
+                <span class="text-[14px] leading-[1.5] text-ink-2">{{ $t(r.desc) }}</span>
               </a>
             </li>
           </ul>
@@ -328,26 +305,26 @@ onBeforeUnmount(() => {
           <div class="flex-1 basis-[300px] min-w-[280px] max-w-[440px]">
             <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.hari.tag') }}</p>
             <h3 id="hari-title" class="font-display text-[28px] font-600 tracking-[-.02em] leading-[1.15] mt-2">{{ $t('landing.hari.title') }}</h3>
-            <p class="text-[15px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.hari.body') }}</p>
+            <p class="text-[16px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.hari.body') }}</p>
             <ul class="flex flex-col gap-2 mt-4 text-[14px] text-ink-2">
               <li v-for="k in ['p1', 'p2']" :key="k" class="flex gap-2"><i class="i-lucide-corner-down-right text-[16px] text-teal-700 shrink-0 mt-0.5" aria-hidden="true" /> {{ $t('landing.hari.' + k) }}</li>
             </ul>
           </div>
           <div class="flex-1 basis-[320px] min-w-[280px] bg-paper border border-sand-line rounded-[20px] p-4 flex flex-col gap-2">
-            <div class="flex justify-between items-baseline px-1 pb-1"><div class="text-[15px] font-600">{{ $t('landing.hari.demoDate') }}</div><div class="text-[13px] font-600 text-teal-700 tabular-nums">Rp 745.000</div></div>
+            <div class="flex justify-between items-baseline px-1 pb-1"><div class="text-[16px] font-600">{{ $t('landing.hari.demoDate') }}</div><div class="text-[14px] font-600 text-teal-700 tabular-nums">Rp 745.000</div></div>
             <div class="bg-white border border-sand-line rounded-[12px] px-3 py-3 flex gap-3 items-center">
               <div class="w-9 h-9 rounded-[10px] bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><i class="i-lucide-ticket text-[16px]" aria-hidden="true" /></div>
-              <div class="w-11 shrink-0 text-[13px] font-600 text-ink-2 tabular-nums">05.30</div>
+              <div class="w-11 shrink-0 text-[14px] font-600 text-ink-2 tabular-nums">05.30</div>
               <div class="flex-1 min-w-0"><div class="text-[14px] font-600">{{ $t('landing.hari.demoAct1') }}</div><div class="text-[12px] text-ink-2 mt-0.5">{{ $t('landing.hari.demoAct1sub') }}</div></div>
-              <div class="text-[13px] font-600 whitespace-nowrap tabular-nums">150rb</div>
+              <div class="text-[14px] font-600 whitespace-nowrap tabular-nums">150rb</div>
             </div>
             <div class="bg-white border border-sand-line rounded-[12px] px-3 py-3 flex gap-3 items-center">
               <div class="w-9 h-9 rounded-[10px] bg-sand-100 text-ink-2 flex items-center justify-center shrink-0"><i class="i-lucide-utensils text-[16px]" aria-hidden="true" /></div>
-              <div class="w-11 shrink-0 text-[13px] font-600 text-ink-2 tabular-nums">12.30</div>
+              <div class="w-11 shrink-0 text-[14px] font-600 text-ink-2 tabular-nums">12.30</div>
               <div class="flex-1 min-w-0"><div class="text-[14px] font-600">{{ $t('landing.hari.demoAct2') }}</div><div class="text-[12px] text-ink-2 mt-0.5">{{ $t('landing.hari.demoAct2sub') }}</div></div>
-              <div class="text-[13px] font-600 whitespace-nowrap tabular-nums">185rb</div>
+              <div class="text-[14px] font-600 whitespace-nowrap tabular-nums">185rb</div>
             </div>
-            <div class="bg-teal-100 rounded-[12px] px-3 py-2 text-[13px] text-teal-700 flex gap-2 items-center"><i class="i-lucide-corner-down-right text-[16px] shrink-0" aria-hidden="true" /> {{ $t('landing.hari.demoNote') }}</div>
+            <div class="bg-teal-100 rounded-[12px] px-3 py-2 text-[14px] text-teal-700 flex gap-2 items-center"><i class="i-lucide-corner-down-right text-[16px] shrink-0" aria-hidden="true" /> {{ $t('landing.hari.demoNote') }}</div>
           </div>
         </section>
 
@@ -356,22 +333,22 @@ onBeforeUnmount(() => {
           <div class="flex-1 basis-[320px] min-w-[280px] bg-paper border border-sand-line rounded-[20px] p-4 flex gap-5 flex-wrap items-center">
             <div class="w-36 h-36 shrink-0 rounded-full flex items-center justify-center" style="background:conic-gradient(var(--teal-600) 0% 34%,var(--brand-green) 34% 58%,var(--brand-amber) 58% 74%,var(--teal-soft-2) 74% 92%,var(--sand-line) 92% 100%)" role="img" :aria-label="`Rp 2,4jt ${$t('landing.anggaran.of')} Rp 3,1jt`">
               <div class="w-24 h-24 rounded-full bg-paper flex flex-col items-center justify-center">
-                <div class="text-[18px] font-600 tabular-nums">Rp 2,4jt</div>
+                <div class="text-[20px] font-600 tabular-nums">Rp 2,4jt</div>
                 <div class="text-[12px] text-ink-2 mt-0.5 tabular-nums">{{ $t('landing.anggaran.of') }} Rp 3,1jt</div>
               </div>
             </div>
             <div class="flex-1 min-w-[160px] flex flex-col gap-2">
-              <div v-for="c in budgetCats" :key="c.k" class="flex justify-between text-[13px]">
+              <div v-for="c in budgetCats" :key="c.k" class="flex justify-between text-[14px]">
                 <span class="flex gap-2 items-center"><span class="w-2.5 h-2.5 rounded-[3px]" :style="{ background: c.color }" aria-hidden="true" />{{ $t('landing.anggaran.' + c.k) }}</span>
                 <span class="font-600 tabular-nums">{{ c.v }}</span>
               </div>
-              <div class="bg-teal-100 text-teal-700 rounded-[10px] px-3 py-2 text-[13px] font-600 mt-1">{{ $t('landing.anggaran.versionNote') }}</div>
+              <div class="bg-teal-100 text-teal-700 rounded-[10px] px-3 py-2 text-[14px] font-600 mt-1">{{ $t('landing.anggaran.versionNote') }}</div>
             </div>
           </div>
           <div class="flex-1 basis-[300px] min-w-[280px] max-w-[440px]">
             <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.anggaran.tag') }}</p>
             <h3 id="anggaran-title" class="font-display text-[28px] font-600 tracking-[-.02em] leading-[1.15] mt-2">{{ $t('landing.anggaran.title') }}</h3>
-            <p class="text-[15px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.anggaran.body') }}</p>
+            <p class="text-[16px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.anggaran.body') }}</p>
             <ul class="flex flex-col gap-2 mt-4 text-[14px] text-ink-2">
               <li v-for="k in ['p1', 'p2']" :key="k" class="flex gap-2"><i class="i-lucide-corner-down-right text-[16px] text-teal-700 shrink-0 mt-0.5" aria-hidden="true" /> {{ $t('landing.anggaran.' + k) }}</li>
             </ul>
@@ -383,7 +360,7 @@ onBeforeUnmount(() => {
           <div class="flex-1 basis-[300px] min-w-[280px] max-w-[440px]">
             <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.guides.tag') }}</p>
             <h3 id="panduan-title" class="font-display text-[28px] font-600 tracking-[-.02em] leading-[1.15] mt-2">{{ $t('landing.guides.title') }}</h3>
-            <p class="text-[15px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.guides.body') }}</p>
+            <p class="text-[16px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.guides.body') }}</p>
             <ul class="flex flex-col gap-2 mt-4 text-[14px] text-ink-2">
               <li v-for="k in ['p1', 'p2', 'p3', 'p4']" :key="k" class="flex gap-2"><i class="i-lucide-corner-down-right text-[16px] text-teal-700 shrink-0 mt-0.5" aria-hidden="true" /> {{ $t('landing.guides.' + k) }}</li>
             </ul>
@@ -401,7 +378,7 @@ onBeforeUnmount(() => {
             <div class="p-6 md:p-7 flex flex-col gap-4">
               <div>
                 <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.expenses.tag') }}</p>
-                <h3 id="pengeluaran-title" class="font-display text-[22px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.expenses.title') }}</h3>
+                <h3 id="pengeluaran-title" class="font-display text-[24px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.expenses.title') }}</h3>
                 <p class="text-[14px] leading-[1.65] text-ink-2 mt-2">{{ $t('landing.expenses.body') }}</p>
               </div>
               <ul class="bg-paper border border-sand-line rounded-card p-4 flex flex-col gap-3">
@@ -416,11 +393,11 @@ onBeforeUnmount(() => {
             <div class="p-6 md:p-7 flex flex-col gap-4">
               <div>
                 <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.packing.tag') }}</p>
-                <h3 id="barang-title" class="font-display text-[22px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.packing.title') }}</h3>
+                <h3 id="barang-title" class="font-display text-[24px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.packing.title') }}</h3>
                 <p class="text-[14px] leading-[1.65] text-ink-2 mt-2">{{ $t('landing.packing.body') }}</p>
               </div>
               <ul class="bg-paper border border-sand-line rounded-card p-4 flex flex-col gap-3 text-[14px]">
-                <li class="flex gap-2 items-center"><span class="w-4 h-4 rounded-[5px] bg-teal-700 flex items-center justify-center shrink-0" aria-hidden="true"><i class="i-lucide-check text-white text-[10px]" /></span><s class="text-ink-2">{{ $t('landing.packing.item1') }}</s></li>
+                <li class="flex gap-2 items-center"><span class="w-4 h-4 rounded-[5px] bg-teal-700 flex items-center justify-center shrink-0" aria-hidden="true"><i class="i-lucide-check text-white text-[12px]" /></span><s class="text-ink-2">{{ $t('landing.packing.item1') }}</s></li>
                 <li class="flex gap-2 items-center"><span class="w-4 h-4 rounded-[5px] border-[1.5px] border-teal-600 shrink-0" aria-hidden="true" />{{ $t('landing.packing.item2') }} <span class="bg-warn-bg text-peach-fg rounded-pill px-2 py-0.5 text-[12px] font-600">{{ $t('landing.packing.must') }}</span></li>
                 <li class="flex gap-2 items-center"><span class="w-4 h-4 rounded-[5px] border-[1.5px] border-teal-600 shrink-0" aria-hidden="true" />{{ $t('landing.packing.item3') }}</li>
               </ul>
@@ -433,7 +410,7 @@ onBeforeUnmount(() => {
           <section id="outfit" class="bg-white border border-sand-line rounded-hero p-6 md:p-7 flex flex-col gap-4 scroll-mt-24" aria-labelledby="outfit-title">
             <div>
               <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.outfit.tag') }}</p>
-              <h3 id="outfit-title" class="font-display text-[22px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.outfit.title') }}</h3>
+              <h3 id="outfit-title" class="font-display text-[24px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.outfit.title') }}</h3>
               <p class="text-[14px] leading-[1.65] text-ink-2 mt-2">{{ $t('landing.outfit.body') }}</p>
             </div>
             <dl class="bg-paper border border-sand-line rounded-card p-4 flex flex-col gap-3">
@@ -448,13 +425,13 @@ onBeforeUnmount(() => {
             <div class="p-6 md:p-7 flex flex-col gap-4 relative">
               <div>
                 <p class="text-[14px] font-600 text-teal-deep">{{ $t('landing.sharing.tag') }}</p>
-                <h3 id="anggota-title" class="font-display text-[22px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.sharing.title') }}</h3>
+                <h3 id="anggota-title" class="font-display text-[24px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.sharing.title') }}</h3>
                 <p class="text-[14px] leading-[1.65] text-teal-deep mt-2">{{ $t('landing.sharing.body') }}</p>
               </div>
               <div class="bg-white/10 rounded-card p-4 flex flex-col gap-3">
                 <div class="flex gap-3 items-center">
-                  <div class="flex-1 min-w-0 bg-black/25 rounded-[10px] px-3 py-2 text-[13px] text-teal-deep truncate">kelana.id/t/sumba-4h</div>
-                  <div class="bg-primary text-white rounded-pill px-4 py-2 text-[13px] font-600 whitespace-nowrap" aria-hidden="true">{{ $t('landing.sharing.copy') }}</div>
+                  <div class="flex-1 min-w-0 bg-black/25 rounded-[10px] px-3 py-2 text-[14px] text-teal-deep truncate">kelana.id/t/sumba-4h</div>
+                  <div class="bg-primary text-white rounded-btn px-4 py-2 text-[14px] font-600 whitespace-nowrap" aria-hidden="true">{{ $t('landing.sharing.copy') }}</div>
                 </div>
                 <div v-for="m in members" :key="m.ini" class="flex gap-3 items-center">
                   <div class="w-8 h-8 rounded-full bg-teal-deep text-ink flex items-center justify-center text-[12px] font-600 shrink-0" aria-hidden="true">{{ m.ini }}</div>
@@ -475,9 +452,9 @@ onBeforeUnmount(() => {
             <div class="max-w-[520px]">
               <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.inside.eyebrow') }}</p>
               <h2 id="dalam-title" class="font-display text-[clamp(28px,3.2vw,40px)] font-600 tracking-[-.025em] leading-[1.12] mt-2">{{ $t('landing.inside.title') }}</h2>
-              <p class="text-[15px] leading-[1.6] text-ink-2 mt-3">{{ $t('landing.inside.body') }}</p>
+              <p class="text-[16px] leading-[1.6] text-ink-2 mt-3">{{ $t('landing.inside.body') }}</p>
             </div>
-            <NuxtLink :to="appHref" class="bg-ink hover:bg-ink-2 text-white hover:text-white rounded-pill h-12 px-6 inline-flex items-center text-[15px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.inside.tryLive') }}</NuxtLink>
+            <NuxtLink :to="localePath('/demo')" class="bg-ink hover:bg-ink-2 text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.inside.tryLive') }}</NuxtLink>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-start mt-8">
             <!-- col 1 -->
@@ -488,7 +465,7 @@ onBeforeUnmount(() => {
               </figure>
               <div class="bg-teal-100 rounded-[18px] p-4 rotate-[1.4deg]">
                 <div class="text-[12px] font-600 text-teal-700">{{ $t('landing.inside.note1') }}</div>
-                <div class="text-[15px] font-600 leading-[1.4] mt-2">{{ $t('landing.inside.note1body') }}</div>
+                <div class="text-[16px] font-600 leading-[1.4] mt-2">{{ $t('landing.inside.note1body') }}</div>
               </div>
               <img src="/img/photo-bromo.jpg" alt="" width="1000" height="521" loading="lazy" class="h-32 w-full object-cover rounded-[18px] rotate-[-1.4deg] shadow-[0_24px_42px_-30px_rgba(16,38,43,.5)] bg-sand-100">
             </div>
@@ -512,7 +489,7 @@ onBeforeUnmount(() => {
               </figure>
               <div class="bg-ink text-teal-100 rounded-[18px] p-4 rotate-[-2.2deg]">
                 <div class="text-[20px] font-600 tabular-nums">Rp 685.000</div>
-                <div class="text-[13px] text-teal-deep mt-1">{{ $t('landing.inside.note2sub') }}</div>
+                <div class="text-[14px] text-teal-deep mt-1">{{ $t('landing.inside.note2sub') }}</div>
               </div>
               <img src="/img/photo-sumba.jpg" alt="" width="1200" height="798" loading="lazy" class="h-28 w-full object-cover rounded-[18px] rotate-[1.2deg] shadow-[0_24px_42px_-30px_rgba(16,38,43,.5)] bg-sand-100">
             </div>
@@ -528,7 +505,7 @@ onBeforeUnmount(() => {
               </figure>
               <div class="bg-peach-bg rounded-[18px] p-4 rotate-[1.6deg]">
                 <div class="text-[12px] font-600 text-peach-fg">{{ $t('landing.inside.note3label') }}</div>
-                <div class="text-[15px] font-600 leading-[1.4] mt-2">{{ $t('landing.inside.note3body') }}</div>
+                <div class="text-[16px] font-600 leading-[1.4] mt-2">{{ $t('landing.inside.note3body') }}</div>
               </div>
             </div>
           </div>
@@ -545,7 +522,7 @@ onBeforeUnmount(() => {
           <div class="grid gap-5 mt-8" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">
             <figure v-for="s in stories" :key="s.who" class="bg-white/[.08] rounded-[20px] p-6 flex flex-col gap-3">
               <blockquote class="flex flex-col gap-3">
-                <p class="font-display text-[18px] font-600 leading-[1.3] text-white">{{ $t('landing.stories.' + s.k + 'quote') }}</p>
+                <p class="font-display text-[20px] font-600 leading-[1.3] text-white">{{ $t('landing.stories.' + s.k + 'quote') }}</p>
                 <p class="text-[14px] leading-[1.65] text-teal-deep">{{ $t('landing.stories.' + s.k + 'body') }}</p>
               </blockquote>
               <figcaption class="flex gap-3 items-center mt-auto pt-2">
@@ -567,7 +544,7 @@ onBeforeUnmount(() => {
           <BillingPeriodSwitch v-model="period" />
         </div>
         <BillingPlanCards class="mt-8" :period="period" :busy="busy" @select="start($event, period)" />
-        <p class="text-[13px] text-ink-2 mt-5">{{ $t('landing.pricing.fineprint') }}</p>
+        <p class="text-[14px] text-ink-2 mt-5">{{ $t('landing.pricing.fineprint') }}</p>
       </section>
 
       <!-- final cta -->
@@ -578,10 +555,10 @@ onBeforeUnmount(() => {
             <div class="flex-1 basis-[380px] min-w-[280px] pt-8 pb-10">
               <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.finalCta.eyebrow') }}</p>
               <h2 id="cta-title" class="font-display text-[clamp(30px,3.6vw,44px)] font-600 tracking-[-.025em] leading-[1.08] mt-2">{{ $t('landing.finalCta.title') }}</h2>
-              <p class="text-[15px] leading-[1.6] text-ink-2 mt-3 max-w-[420px]">{{ $t('landing.finalCta.body') }}</p>
+              <p class="text-[16px] leading-[1.6] text-ink-2 mt-3 max-w-[420px]">{{ $t('landing.finalCta.body') }}</p>
               <div class="flex gap-3 flex-wrap mt-6">
-                <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-pill h-12 px-6 inline-flex items-center text-[15px] font-600 transition-colors">{{ $t('landing.finalCta.tryFree') }}</NuxtLink>
-                <a href="#harga" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-pill h-12 px-6 inline-flex items-center text-[15px] font-600 transition-colors">{{ $t('landing.finalCta.seePricing') }}</a>
+                <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.finalCta.tryFree') }}</NuxtLink>
+                <a href="#harga" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.finalCta.seePricing') }}</a>
               </div>
             </div>
             <div class="flex-[0_1_380px] min-w-[260px] relative h-[280px] hidden sm:block" aria-hidden="true">
@@ -602,7 +579,7 @@ onBeforeUnmount(() => {
           <NuxtLink :to="localePath('/kurasi')" class="text-teal-deep hover:text-white transition-colors">{{ $t('landing.nav.guides') }}</NuxtLink>
           <NuxtLink :to="appHref" class="text-teal-deep hover:text-white transition-colors">{{ $t('landing.footer.openApp') }}</NuxtLink>
         </nav>
-        <p class="text-[13px] text-teal-soft2">{{ $t('landing.footer.madeIn') }}</p>
+        <p class="text-[14px] text-teal-soft2">{{ $t('landing.footer.madeIn') }}</p>
       </div>
     </footer>
   </div>

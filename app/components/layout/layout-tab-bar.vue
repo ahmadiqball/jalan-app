@@ -56,15 +56,15 @@ function go(key: string) {
   <div class="md:hidden px-4 pt-[10px] pb-[10px]">
     <DropdownMenuRoot>
       <DropdownMenuTrigger
-        class="w-full flex items-center justify-between gap-2 bg-paper border border-sand-line2 rounded-field px-[14px] py-[11px] text-[15px] font-700 text-ink outline-none data-[state=open]:border-teal-600"
+        class="w-full flex items-center justify-between gap-2 bg-paper border border-sand-line2 rounded-field px-[14px] py-[11px] text-[16px] font-700 text-ink outline-none data-[state=open]:border-teal-600"
       >
         <span class="flex items-center gap-[10px] min-w-0">
-          <i :class="currentTab.icon" class="text-[18px] text-teal-700 shrink-0" />
+          <i :class="currentTab.icon" class="text-[20px] text-teal-700 shrink-0" />
           <span class="truncate">{{ t('tabs.' + currentTab.key) }}</span>
           <!-- elsewhere in the trip: still show that Pengeluaran needs a look -->
           <span v-if="needsLook && current !== 'expenses'" class="w-2 h-2 rounded-full bg-warn-fg shrink-0" aria-hidden="true" />
         </span>
-        <i class="i-lucide-chevron-down text-[18px] text-muted transition-transform data-[state=open]:rotate-180" />
+        <i class="i-lucide-chevron-down text-[20px] text-muted transition-transform data-[state=open]:rotate-180" />
       </DropdownMenuTrigger>
       <DropdownMenuPortal>
         <DropdownMenuContent
@@ -76,11 +76,11 @@ function go(key: string) {
           <DropdownMenuItem
             v-for="tab in tabs"
             :key="tab.key"
-            class="flex items-center gap-[12px] rounded-field px-[14px] py-[12px] text-[15px] cursor-pointer outline-none transition-colors data-[highlighted]:bg-sand-100"
+            class="flex items-center gap-[12px] rounded-field px-[14px] py-[12px] text-[16px] cursor-pointer outline-none transition-colors data-[highlighted]:bg-sand-100"
             :class="current === tab.key ? 'bg-teal-100 text-teal-700 font-700' : 'text-ink-2 font-500'"
             @select="go(tab.key)"
           >
-            <i :class="tab.icon" class="text-[18px] shrink-0" />
+            <i :class="tab.icon" class="text-[20px] shrink-0" />
             <span class="flex-1">{{ t('tabs.' + tab.key) }}</span>
             <span v-if="hasDot(tab.key)" class="rounded-pill bg-warn-bg text-ink text-[12px] font-600 px-2 py-[2px]">{{ dotLabel }}</span>
             <i v-if="current === tab.key" class="i-lucide-check text-[16px]" />

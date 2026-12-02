@@ -59,12 +59,12 @@ function footNote(b: Trip['budgets'][number]) {
 
     <!-- version picker: choose which versions sit in the table -->
     <div class="flex items-center gap-2 flex-wrap mt-3" role="group" :aria-label="$t('app.budget.compare')">
-      <span class="text-[13px] text-muted mr-1" aria-hidden="true">{{ $t('app.budget.compare') }}</span>
+      <span class="text-[14px] text-muted mr-1" aria-hidden="true">{{ $t('app.budget.compare') }}</span>
       <button
         v-for="b in trip.budgets"
         :key="b.id"
         type="button"
-        class="rounded-pill min-h-10 px-3 py-2 text-[13px] font-600 border transition-colors inline-flex items-center gap-1"
+        class="rounded-pill min-h-10 px-3 py-2 text-[14px] font-600 border transition-colors inline-flex items-center gap-1"
         :class="shown.has(b.id)
           ? 'border-teal-600 bg-teal-100 text-teal-700'
           : 'border-sand-line text-ink-2 hover:border-teal-600'"
@@ -81,7 +81,7 @@ function footNote(b: Trip['budgets'][number]) {
     <div class="overflow-x-auto mt-4">
       <table class="w-full border-collapse text-[14px]">
         <thead>
-          <tr class="text-[13px] text-muted">
+          <tr class="text-[14px] text-muted">
             <th scope="col" class="text-left font-400 pb-2">{{ $t('app.budget.cat') }}</th>
             <th scope="col" class="text-right font-400 pb-2 px-4">{{ $t('app.budget.spent') }}</th>
             <th v-for="b in columns" :key="b.id" scope="col" class="text-right font-400 pb-2 pl-4 whitespace-nowrap">

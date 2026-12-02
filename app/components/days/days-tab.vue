@@ -156,7 +156,7 @@ async function removeCurrentDay() {
             class="mt-[3px] text-[14px] font-600 text-ink-2 bg-transparent border-b border-transparent hover:border-sand-line focus:border-teal-600 outline-none w-full max-w-[300px] placeholder:font-500 placeholder:text-muted"
             @input="setTitle(($event.target as HTMLInputElement).value)"
           >
-          <div class="text-[13.5px] text-muted mt-[2px]">
+          <div class="text-[14px] text-muted mt-[2px]">
             {{ (day?.acts.length || 0) }} aktivitas
           </div>
         </div>
@@ -167,8 +167,8 @@ async function removeCurrentDay() {
             class="flex items-baseline gap-[6px] rounded-pill bg-white border border-sand-line px-[11px] py-[7px] min-w-0"
             title="Biaya hari ini"
           >
-            <i class="i-lucide-wallet text-[13px] shrink-0 self-center" :class="dayOver ? 'text-warn-fg' : 'text-teal-700'" />
-            <span class="money text-[13.5px] font-700" :class="dayOver ? 'text-warn-fg' : 'text-ink'">{{ rp(daySpent) }}</span>
+            <i class="i-lucide-wallet text-[14px] shrink-0 self-center" :class="dayOver ? 'text-warn-fg' : 'text-teal-700'" />
+            <span class="money text-[14px] font-700" :class="dayOver ? 'text-warn-fg' : 'text-ink'">{{ rp(daySpent) }}</span>
             <span class="money text-[12px] text-muted">/ {{ rp(dayPlanned) }}</span>
           </div>
           <button
@@ -226,7 +226,7 @@ async function removeCurrentDay() {
               @click="addAndOpen(it.from)"
             >
               <span class="w-[32px] border-l-2 border-dashed border-sand-line3 h-[34px]" />
-              <span class="flex items-center gap-2 rounded-field border border-dashed border-sand-line3 px-[13px] py-[9px] text-[12.5px] text-muted group-hover:border-teal-600 group-hover:text-teal-700 transition-colors">
+              <span class="flex items-center gap-2 rounded-field border border-dashed border-sand-line3 px-[13px] py-[9px] text-[12px] text-muted group-hover:border-teal-600 group-hover:text-teal-700 transition-colors">
                 <span class="money">{{ it.from }}–{{ it.to }}</span> waktu kosong
                 <span class="font-600 text-teal-600 group-hover:text-teal-700">Isi</span>
               </span>
@@ -239,7 +239,7 @@ async function removeCurrentDay() {
     </div>
 
     <div v-if="!template" class="w-full md:w-[300px] md:shrink-0 flex flex-col gap-4">
-      <div class="card p-[18px] flex flex-col gap-3">
+      <div class="flat flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="font-display text-[16px] font-600">Ringkasan anggaran</div>
           <div class="flex items-center gap-[2px] bg-sand-100 rounded-pill p-[3px] text-[12px] font-700 shrink-0">
@@ -251,26 +251,26 @@ async function removeCurrentDay() {
         <!-- TOTAL TRIP -->
         <template v-if="sumView === 'trip'">
           <div class="grid grid-cols-3 gap-2">
-            <div><div class="text-[11px] text-muted">Direncanakan</div><div class="money text-[14.5px] font-700" :class="tripPlanOver ? 'text-warn-fg' : ''">{{ shortRp(tripPlanned) }}</div></div>
-            <div><div class="text-[11px] text-muted">Anggaran</div><div class="money text-[14.5px] font-700">{{ shortRp(budget.plan) }}</div></div>
-            <div><div class="text-[11px] text-muted">{{ tripPlanOver ? 'Lewat' : 'Sisa' }}</div><div class="money text-[14.5px] font-700" :class="tripPlanOver ? 'text-warn-fg' : 'text-teal-700'">{{ shortRp(Math.abs(budget.plan - tripPlanned)) }}</div></div>
+            <div><div class="text-[12px] text-muted">Direncanakan</div><div class="money text-[14px] font-700" :class="tripPlanOver ? 'text-warn-fg' : ''">{{ shortRp(tripPlanned) }}</div></div>
+            <div><div class="text-[12px] text-muted">Anggaran</div><div class="money text-[14px] font-700">{{ shortRp(budget.plan) }}</div></div>
+            <div><div class="text-[12px] text-muted">{{ tripPlanOver ? 'Lewat' : 'Sisa' }}</div><div class="money text-[14px] font-700" :class="tripPlanOver ? 'text-warn-fg' : 'text-teal-700'">{{ shortRp(Math.abs(budget.plan - tripPlanned)) }}</div></div>
           </div>
           <div v-if="budget.plan">
             <CoreBar :pct="tripPlanPct" :over="tripPlanOver" />
-            <div class="text-[11.5px] text-muted mt-1 text-right money">{{ Math.round(tripPlanPct) }}% dari anggaran</div>
+            <div class="text-[12px] text-muted mt-1 text-right money">{{ Math.round(tripPlanPct) }}% dari anggaran</div>
           </div>
 
           <div v-if="catPlans.length" class="flex flex-col gap-[10px] pt-1">
-            <div class="text-[13px] text-muted">Rencana per kategori</div>
+            <div class="text-[14px] text-muted">Rencana per kategori</div>
             <div v-for="c in catPlans" :key="c.name" class="flex items-start gap-2">
               <span class="w-[22px] h-[22px] rounded-[7px] flex items-center justify-center shrink-0" :style="{ background: tone(c.name)[0], color: tone(c.name)[1] }"><i :class="catIcon(trip.catIcons, c.name)" class="text-[12px]" /></span>
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[12.5px] text-ink-2 truncate">{{ catLabel(c.name) }}</span>
+                  <span class="text-[12px] text-ink-2 truncate">{{ catLabel(c.name) }}</span>
                   <span class="money text-[12px] font-600 shrink-0">{{ rp(c.planned) }}</span>
                 </div>
                 <div v-if="c.alloc" class="h-[5px] rounded-pill bg-sand-100 mt-[3px] overflow-hidden"><div class="h-full rounded-pill" :style="{ width: c.pct + '%', background: c.barColor }" /></div>
-                <div class="flex items-center justify-between gap-2 mt-[3px] text-[11px] leading-tight">
+                <div class="flex items-center justify-between gap-2 mt-[3px] text-[12px] leading-tight">
                   <span class="text-muted"><template v-if="c.alloc">dari <span class="money">{{ rp(c.alloc) }}</span></template></span>
                   <span class="font-600 shrink-0" :class="c.over || !c.alloc ? 'text-warn-fg' : 'text-teal-700'">{{ c.leftCopy }}</span>
                 </div>
@@ -280,12 +280,12 @@ async function removeCurrentDay() {
 
           <div class="border-t border-sand-100 pt-3 mt-1">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[12.5px] font-700 truncate">{{ day?.long }}<span v-if="dayName" class="text-muted font-500"> · {{ dayName }}</span></span>
-              <button class="text-[12px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 shrink-0" @click="sumView = 'today'">Lihat detail harian <i class="i-lucide-arrow-right text-[13px]" /></button>
+              <span class="text-[12px] font-700 truncate">{{ day?.long }}<span v-if="dayName" class="text-muted font-500"> · {{ dayName }}</span></span>
+              <button class="text-[12px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 shrink-0" @click="sumView = 'today'">Lihat detail harian <i class="i-lucide-arrow-right text-[14px]" /></button>
             </div>
             <div class="flex items-baseline justify-between mt-2">
-              <span class="text-[12.5px] text-muted">Biaya hari ini</span>
-              <span class="money text-[13.5px] font-600">{{ rp(dayPlanned) }}</span>
+              <span class="text-[12px] text-muted">Biaya hari ini</span>
+              <span class="money text-[14px] font-600">{{ rp(dayPlanned) }}</span>
             </div>
           </div>
         </template>
@@ -293,17 +293,17 @@ async function removeCurrentDay() {
         <!-- HARI INI -->
         <template v-else>
           <div class="flex items-baseline justify-between">
-            <span class="text-[13px] text-muted">Biaya hari ini</span>
+            <span class="text-[14px] text-muted">Biaya hari ini</span>
             <span class="money text-[20px] font-600">{{ rp(dayPlanned) }}</span>
           </div>
           <div v-if="dayCatRows.length" class="border-t border-sand-100 pt-2 flex flex-col">
             <div v-for="c in dayCatRows" :key="c.name" class="flex items-center gap-2 py-[5px]">
               <span class="w-[22px] h-[22px] rounded-[7px] flex items-center justify-center shrink-0" :style="{ background: c.tone[0], color: c.tone[1] }"><i :class="c.icon" class="text-[12px]" /></span>
-              <span class="text-[12.5px] text-ink-2 flex-1 truncate">{{ catLabel(c.name) }}</span>
-              <span class="money text-[12.5px] font-600">{{ rp(c.planned) }}</span>
+              <span class="text-[12px] text-ink-2 flex-1 truncate">{{ catLabel(c.name) }}</span>
+              <span class="money text-[12px] font-600">{{ rp(c.planned) }}</span>
             </div>
           </div>
-          <div v-else class="text-[12.5px] text-muted">Belum ada biaya di hari ini</div>
+          <div v-else class="text-[12px] text-muted">Belum ada biaya di hari ini</div>
         </template>
       </div>
 

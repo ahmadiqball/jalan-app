@@ -150,29 +150,29 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
     <section class="card p-[18px_20px] flex flex-col gap-3" aria-labelledby="enmap-h">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div class="min-w-0">
-          <h2 id="enmap-h" class="font-display text-[18px] font-600">Versi English</h2>
-          <p class="text-[13px] text-ink-2 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
+          <h2 id="enmap-h" class="font-display text-[20px] font-600">Versi English</h2>
+          <p class="text-[14px] text-ink-2 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
             <span v-if="counts.missing" class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-[3px] bg-[var(--missing-bg)] border border-[var(--missing-line)]" aria-hidden="true" />{{ counts.missing }} belum ada</span>
             <span v-if="counts.stale" class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-[3px] bg-warn-bg border border-warn-fg/40" aria-hidden="true" />{{ counts.stale }} Indonesia berubah</span>
             <span class="text-muted">{{ counts.ready }} dari {{ counts.total }} siap</span>
           </p>
         </div>
-        <a v-if="previewHref" :href="previewHref" target="_blank" rel="noopener" class="text-[13px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 min-h-11">
+        <a v-if="previewHref" :href="previewHref" target="_blank" rel="noopener" class="text-[14px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 min-h-11">
           <i class="i-lucide-external-link text-[14px]" aria-hidden="true" /> Pratinjau English
         </a>
       </div>
       <div class="flex flex-wrap gap-2">
-        <CoreButton variant="primary" class="!min-h-10 !px-4 !py-2 !text-[13px]" @click="download">
-          <i class="i-lucide-download text-[15px]" aria-hidden="true" /> Unduh JSON ({{ todo }})
+        <CoreButton variant="primary" class="!min-h-10 !px-4 !py-2 !text-[14px]" @click="download">
+          <i class="i-lucide-download text-[16px]" aria-hidden="true" /> Unduh JSON ({{ todo }})
         </CoreButton>
-        <CoreButton variant="ghost" class="!min-h-10 !px-4 !py-2 !text-[13px]" @click="copyPrompt">
-          <i class="i-lucide-copy text-[15px]" aria-hidden="true" /> Salin prompt
+        <CoreButton variant="ghost" class="!min-h-10 !px-4 !py-2 !text-[14px]" @click="copyPrompt">
+          <i class="i-lucide-copy text-[16px]" aria-hidden="true" /> Salin prompt
         </CoreButton>
-        <CoreButton variant="ghost" class="!min-h-10 !px-4 !py-2 !text-[13px]" @click="uploadOpen = true">
-          <i class="i-lucide-upload text-[15px]" aria-hidden="true" /> Unggah hasil
+        <CoreButton variant="ghost" class="!min-h-10 !px-4 !py-2 !text-[14px]" @click="uploadOpen = true">
+          <i class="i-lucide-upload text-[16px]" aria-hidden="true" /> Unggah hasil
         </CoreButton>
       </div>
-      <p class="text-[12.5px] text-muted leading-[1.5]">
+      <p class="text-[12px] text-muted leading-[1.5]">
         Unduh JSON berisi teks yang belum ada atau berubah, tempel di AI chat bersama prompt-nya, lalu unggah jawabannya. Klik sel English untuk membetulkan satu teks.
       </p>
     </section>
@@ -180,7 +180,7 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
     <p v-if="!units.length" class="card p-6 text-[14px] text-muted text-center">Belum ada teks. Isi dulu kontennya dalam bahasa Indonesia.</p>
 
     <div v-else class="flex justify-end -mb-2">
-      <button type="button" class="text-[13px] font-600 text-teal-700 min-h-9 px-2 rounded-pill hover:bg-teal-100" @click="toggleAll">{{ allOpen ? 'Tutup semua' : 'Buka semua' }}</button>
+      <button type="button" class="text-[14px] font-600 text-teal-700 min-h-9 px-2 rounded-btn hover:bg-teal-100" @click="toggleAll">{{ allOpen ? 'Tutup semua' : 'Buka semua' }}</button>
     </div>
 
     <section v-for="s in sections" :key="s.key" class="card" :aria-label="s.name">
@@ -191,13 +191,13 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
         @click="toggle(s.key)"
       >
         <span class="text-[14px] font-700 text-ink min-w-0 truncate">{{ s.name }}</span>
-        <span class="flex items-center gap-2 shrink-0 text-[12.5px]" :class="s.missing || s.stale ? 'text-ink-2 font-600' : 'text-muted'">
+        <span class="flex items-center gap-2 shrink-0 text-[12px]" :class="s.missing || s.stale ? 'text-ink-2 font-600' : 'text-muted'">
           {{ sectionNote(s) }}
-          <i class="i-lucide-chevron-down text-[15px] transition-transform" :class="open.has(s.key) ? 'rotate-180' : ''" aria-hidden="true" />
+          <i class="i-lucide-chevron-down text-[16px] transition-transform" :class="open.has(s.key) ? 'rotate-180' : ''" aria-hidden="true" />
         </span>
       </button>
       <div v-if="open.has(s.key)" class="px-5 pb-3">
-        <div class="hidden md:grid grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)] gap-3 text-[11.5px] font-600 text-muted pb-1" aria-hidden="true">
+        <div class="hidden md:grid grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)] gap-3 text-[12px] font-600 text-muted pb-1" aria-hidden="true">
           <span /><span>Indonesia</span><span>English</span>
         </div>
         <div
@@ -207,7 +207,7 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
           :data-en-row="u.key"
         >
           <div class="text-[12px] text-muted pt-[6px] break-words">{{ u.label }}</div>
-          <div class="text-[13.5px] text-ink leading-[1.5] whitespace-pre-line break-words px-2 py-[6px]">{{ u.src }}</div>
+          <div class="text-[14px] text-ink leading-[1.5] whitespace-pre-line break-words px-2 py-[6px]">{{ u.src }}</div>
           <div>
             <textarea
               v-if="editing === u.key"
@@ -215,7 +215,7 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
               v-model="draft"
               lang="en"
               :rows="Math.min(8, Math.max(2, u.src.split('\n').length + 1))"
-              class="field resize-y text-[13.5px] leading-[1.5] w-full"
+              class="field resize-y text-[14px] leading-[1.5] w-full"
               :aria-label="`English: ${u.label}`"
               @blur="commit(u)"
               @keydown.esc="editing = null"
@@ -226,13 +226,13 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
               v-else
               type="button"
               lang="en"
-              class="w-full min-h-9 text-left rounded-[8px] px-2 py-[6px] text-[13.5px] leading-[1.5] whitespace-pre-line break-words transition-colors outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+              class="w-full min-h-9 text-left rounded-[8px] px-2 py-[6px] text-[14px] leading-[1.5] whitespace-pre-line break-words transition-colors outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
               :class="isMissing(u) ? 'bg-[var(--missing-bg)] hover:bg-[var(--missing-bg-hover)]' : isStale(u) ? 'bg-warn-bg text-ink-2 hover:brightness-[.97]' : 'hover:bg-sand-100'"
               :data-en-state="isMissing(u) ? 'missing' : isStale(u) ? 'stale' : u.status"
               :aria-label="`Ubah English: ${u.label}${isMissing(u) ? ' (belum ada)' : isStale(u) ? ' (Indonesia berubah)' : ''}`"
               @click="edit(u)"
             >{{ u.en?.text || '' }}<span v-if="!u.en?.text && u.optional" class="text-muted">Opsional, nama tempat biasanya tetap</span></button>
-            <button v-if="isStale(u) && editing !== u.key" type="button" class="mt-1 min-h-8 px-2 rounded-pill text-[12px] font-600 text-teal-700 hover:bg-teal-100" @click="keep(u)">
+            <button v-if="isStale(u) && editing !== u.key" type="button" class="mt-1 min-h-8 px-2 rounded-btn text-[12px] font-600 text-teal-700 hover:bg-teal-100" @click="keep(u)">
               English ini masih benar
             </button>
           </div>
@@ -243,9 +243,9 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
           class="grid gap-1 md:gap-3 md:grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)] py-2 border-t border-sand-line"
         >
           <div class="text-[12px] text-muted pt-[6px]">{{ a.label }}</div>
-          <div class="text-[13.5px] text-ink px-2 py-[6px] break-words">{{ a.id }}</div>
-          <div class="text-[13.5px] text-muted px-2 py-[6px] break-words flex gap-1" lang="en">
-            <i class="i-lucide-wand-sparkles text-[13px] shrink-0 mt-[3px]" aria-label="Otomatis" />{{ a.en }}
+          <div class="text-[14px] text-ink px-2 py-[6px] break-words">{{ a.id }}</div>
+          <div class="text-[14px] text-muted px-2 py-[6px] break-words flex gap-1" lang="en">
+            <i class="i-lucide-wand-sparkles text-[14px] shrink-0 mt-[3px]" aria-label="Otomatis" />{{ a.en }}
           </div>
         </div>
       </div>
@@ -255,24 +255,24 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
     <CoreDialog v-model:open="uploadOpen" side="center" :width="760" title="Unggah hasil terjemahan">
       <div class="flex flex-col gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <label class="inline-flex items-center gap-2 min-h-10 px-3 rounded-pill border border-sand-line2 text-[13px] font-600 text-ink-2 cursor-pointer hover:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600">
-            <i class="i-lucide-file-json text-[15px]" aria-hidden="true" /> {{ fileName || 'Pilih file JSON' }}
+          <label class="inline-flex items-center gap-2 min-h-10 px-3 rounded-btn border border-sand-line2 text-[14px] font-600 text-ink-2 cursor-pointer hover:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600">
+            <i class="i-lucide-file-json text-[16px]" aria-hidden="true" /> {{ fileName || 'Pilih file JSON' }}
             <input type="file" accept=".json,application/json,text/plain" class="sr-only" @change="pickFile">
           </label>
-          <span class="text-[13px] text-muted">atau tempel jawaban AI di bawah</span>
+          <span class="text-[14px] text-muted">atau tempel jawaban AI di bawah</span>
         </div>
         <textarea
           v-model="pasted"
           rows="5"
-          class="field font-mono text-[12.5px] leading-[1.5]"
+          class="field font-mono text-[12px] leading-[1.5]"
           placeholder='{ "kelana": "translate-v1", … }'
           spellcheck="false"
           aria-label="Jawaban AI (JSON)"
           @input="read"
         />
-        <p v-if="uploadError" class="text-[13px] text-warn-fg font-600" role="alert">{{ uploadError }}</p>
+        <p v-if="uploadError" class="text-[14px] text-warn-fg font-600" role="alert">{{ uploadError }}</p>
         <template v-if="plan">
-          <div class="flex flex-wrap gap-2 text-[13px] font-600" role="status">
+          <div class="flex flex-wrap gap-2 text-[14px] font-600" role="status">
             <span class="rounded-pill bg-teal-100 text-teal-700 px-3 py-1">{{ plan.apply.length }} akan disimpan</span>
             <span v-if="plan.counts.changed" class="rounded-pill bg-warn-bg text-ink px-3 py-1">{{ plan.counts.changed }} Indonesia berubah</span>
             <span v-if="plan.counts.empty" class="rounded-pill bg-warn-bg text-ink px-3 py-1">{{ plan.counts.empty }} kosong</span>
@@ -280,7 +280,7 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
             <span v-if="plan.counts.same" class="rounded-pill bg-sand-100 text-ink-2 px-3 py-1">{{ plan.counts.same }} sama</span>
           </div>
           <div class="card overflow-x-auto max-h-[42dvh] overflow-y-auto">
-            <table class="w-full min-w-[600px] text-[13px]">
+            <table class="w-full min-w-[600px] text-[14px]">
               <thead class="sticky top-0 bg-white">
                 <tr class="text-left text-[12px] text-muted border-b border-sand-line">
                   <th class="font-600 px-3 py-2 w-[30%]">Teks</th>
@@ -309,7 +309,7 @@ const STATUS: Record<ImportStatus, { text: string; tone: string }> = {
 
     <!-- clipboard blocked: show the prompt to copy by hand -->
     <CoreDialog v-model:open="promptOpen" side="center" :width="640" title="Prompt untuk AI">
-      <textarea readonly rows="14" class="field text-[12.5px] leading-[1.5] w-full" :value="TRANSLATE_PROMPT" aria-label="Prompt" @focus="($event.target as HTMLTextAreaElement).select()" />
+      <textarea readonly rows="14" class="field text-[12px] leading-[1.5] w-full" :value="TRANSLATE_PROMPT" aria-label="Prompt" @focus="($event.target as HTMLTextAreaElement).select()" />
     </CoreDialog>
   </div>
 </template>

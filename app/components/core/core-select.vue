@@ -27,12 +27,12 @@ const selected = computed(() => opts.value.find((o) => o.value === props.modelVa
   <SelectRoot :model-value="modelValue" @update:model-value="emit('update:modelValue', $event as string)">
     <SelectTrigger
       class="inline-flex items-center justify-between gap-2 max-w-full min-w-0 bg-white border border-sand-line2 rounded-[11px] text-ink outline-none data-[state=open]:border-teal-600"
-      :class="small ? 'px-[11px] py-[8px] text-[13px]' : 'px-[13px] py-[11px] text-[14px] w-full'"
+      :class="small ? 'px-[11px] py-[8px] text-[14px]' : 'px-[13px] py-[11px] text-[14px] w-full'"
     >
       <SelectValue :placeholder="placeholder" class="min-w-0 truncate text-left">
         <template v-if="selected">{{ selected.selectedLabel || selected.label }}</template>
       </SelectValue>
-      <SelectIcon class="shrink-0"><i class="i-lucide-chevron-down text-[15px] text-muted" /></SelectIcon>
+      <SelectIcon class="shrink-0"><i class="i-lucide-chevron-down text-[16px] text-muted" /></SelectIcon>
     </SelectTrigger>
     <SelectPortal>
       <SelectContent

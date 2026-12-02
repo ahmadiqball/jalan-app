@@ -12,17 +12,17 @@ const localePath = useLocalePath()
       :style="{ backgroundImage: (destination.cardImage || destination.heroImage) ? `url('${destination.cardImage || destination.heroImage}')` : undefined }"
     >
       <!-- FREE badge for featured/free guides (premium lock comes in the paywall phase) -->
-      <span v-if="destination.featured" class="absolute top-[10px] right-[10px] rounded-pill bg-teal-600 text-white px-[10px] py-[4px] text-[10.5px] font-700 tracking-[.06em]">FREE</span>
+      <span v-if="destination.featured" class="absolute top-[10px] right-[10px] rounded-pill bg-teal-600 text-white px-[10px] py-[4px] text-[12px] font-700 tracking-[.06em]">FREE</span>
     </div>
 
     <div class="p-[14px_16px] flex items-end gap-3 flex-1">
       <div class="flex-1 min-w-0">
-        <div class="font-display text-[19px] font-700 leading-tight truncate">{{ destination.name }}</div>
+        <div class="font-display text-[20px] font-700 leading-tight truncate">{{ destination.name }}</div>
         <div v-if="destination.region" class="text-[12px] font-600 text-teal-700 mt-[2px]">{{ destination.region }}</div>
-        <p v-if="destination.summary" class="text-[12.5px] text-muted leading-snug line-clamp-2 mt-[6px]">{{ destination.summary }}</p>
+        <p v-if="destination.summary" class="text-[12px] text-muted leading-snug line-clamp-2 mt-[6px]">{{ destination.summary }}</p>
       </div>
       <span aria-hidden="true" class="w-[36px] h-[36px] rounded-full border border-teal-600 text-teal-700 flex items-center justify-center shrink-0 group-hover:bg-teal-600 group-hover:text-white transition-colors">
-        <i class="i-lucide-arrow-right text-[17px]" />
+        <i class="i-lucide-arrow-right text-[16px]" />
       </span>
     </div>
   </NuxtLink>

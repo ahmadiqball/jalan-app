@@ -12,7 +12,7 @@ const ui = useUiStore()
       v-if="ui.toast"
       role="status"
       aria-live="polite"
-      class="fixed bottom-[calc(24px+var(--safe-b))] left-1/2 -translate-x-1/2 z-[90] bg-ink text-white rounded-pill px-5 py-3 text-[13.5px] font-600 shadow-[0_18px_40px_-20px_rgba(16,38,43,.6)]"
+      class="fixed bottom-[calc(24px+var(--safe-b))] left-1/2 -translate-x-1/2 z-[90] bg-ink text-white rounded-pill px-5 py-3 text-[14px] font-600 shadow-[0_18px_40px_-20px_rgba(16,38,43,.6)]"
     >
       {{ ui.toast }}
     </div>

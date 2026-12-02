@@ -60,7 +60,7 @@ const value = computed<DateValue | undefined>({
         <DatePickerGrid v-for="month in grid" :key="month.value.toString()" class="w-full border-collapse select-none">
           <DatePickerGridHead>
             <DatePickerGridRow class="flex mb-1">
-              <DatePickerHeadCell v-for="day in weekDays" :key="day" class="w-[34px] text-[11px] font-600 text-muted">{{ day }}</DatePickerHeadCell>
+              <DatePickerHeadCell v-for="day in weekDays" :key="day" class="w-[34px] text-[12px] font-600 text-muted">{{ day }}</DatePickerHeadCell>
             </DatePickerGridRow>
           </DatePickerGridHead>
           <DatePickerGridBody>
@@ -69,7 +69,7 @@ const value = computed<DateValue | undefined>({
                 <DatePickerCellTrigger
                   :day="wd"
                   :month="month.value"
-                  class="w-[34px] h-[34px] rounded-full flex items-center justify-center text-[13px] outline-none hover:bg-sand-100 data-[selected]:bg-teal-600 data-[selected]:text-white data-[today]:font-700 data-[outside-view]:text-muted/50 data-[disabled]:opacity-40"
+                  class="w-[34px] h-[34px] rounded-full flex items-center justify-center text-[14px] outline-none hover:bg-sand-100 data-[selected]:bg-teal-600 data-[selected]:text-white data-[today]:font-700 data-[outside-view]:text-muted/50 data-[disabled]:opacity-40"
                 />
               </DatePickerCell>
             </DatePickerGridRow>
