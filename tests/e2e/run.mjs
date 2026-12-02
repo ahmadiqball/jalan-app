@@ -1,11 +1,11 @@
 // Browser E2E for the handoff features. Needs a production build on :3000
 // (pnpm build && node --env-file=.env .output/server/index.mjs) and a Playwright
 // Chromium (pnpm dlx playwright install chromium). Output: scratch/e2e or $E2E_OUT.
-// Usage: pnpm test:e2e [split|barang|rute|kurasi|app]
+// Usage: pnpm test:e2e [split|barang|rute|kurasi|roundTrip|account|app]
 import fs from 'fs'
 import { start, stop, report, OUT } from './harness.mjs'
 const only = process.argv[2]
-const suites = { split: './split.mjs', barang: './barang.mjs', rute: './rute.mjs', kurasi: './kurasi.mjs', roundTrip: './kurasi.mjs', app: './app.mjs' }
+const suites = { split: './split.mjs', barang: './barang.mjs', rute: './rute.mjs', kurasi: './kurasi.mjs', roundTrip: './kurasi.mjs', account: './account.mjs', app: './app.mjs' }
 await start()
 for (const [name, file] of Object.entries(suites)) {
   if (only && only !== name) continue

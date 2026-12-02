@@ -96,7 +96,9 @@ export async function runCase(meta, opts, fn) {
   await ctx.route('**/api/admin/destinations', async (r) => r.fulfill({ response: await r.fetch({ url: BASE + '/api/guides' }) }))
   await ctx.route(/\/api\/admin\/destinations\/[^/]+$/, async (r) => {
     if (r.request().method() === 'PUT') { backend.contentPuts.push({ url: r.request().url(), body: r.request().postDataJSON() }); return r.fulfill({ json: r.request().postDataJSON() }) }
-    const slug = r.request().url().split('/').pop().replace(/^dest-/, '')
+    const id = r.request().url().split('/').pop()
+    const list = await (await r.fetch({ url: BASE + '/api/guides' })).json()
+    const slug = list.find((d) => d.id === id)?.slug || id.replace(/^dest-/, '')
     return r.fulfill({ response: await r.fetch({ url: BASE + '/api/guides/' + slug }) })
   })
   await ctx.route(/\/api\/admin\/places\/[^/]+$/, (r) => { backend.contentPuts.push({ url: r.request().url(), body: r.request().postDataJSON() }); r.fulfill({ json: r.request().postDataJSON() }) })

@@ -39,11 +39,11 @@ export async function kurasiCases() {
       t.check(!/\b(tabs|app|landing)\.[a-z]/.test(detail), 'detail tempat tanpa kunci terjemahan mentah')
     })
 
-  await runCase({ id: 'K3', area: 'Bahasa Inggris', title: 'Admin Kurasi: peta konten English', story: 'Admin membuka Kurasi Bali, tab English: destinasi lalu tiap tempat, Indonesia di samping English, harga/jam buka otomatis. Mengisi satu sel lalu "Simpan English" hanya menyimpan yang berubah.' },
+  await runCase({ id: 'K3', area: 'Bahasa Inggris', title: 'Admin Kurasi: peta konten English', story: 'Admin membuka Kurasi Banda Neira, tab English: destinasi lalu tiap tempat, Indonesia di samping English, harga/jam buka otomatis. Mengisi satu sel lalu "Simpan English" hanya menyimpan yang berubah.' },
     { user: ME, admin: true, desktop: true }, async (t) => {
-      await t.go('/admin/guide/dest-bali')
+      await t.go('/admin/guide/dest-banda')
       await t.pause(800)
-      await t.shot('editor kurasi bali')
+      await t.shot('editor kurasi banda neira')
       await t.page.getByRole('tab', { name: /English/ }).click()
       await t.page.getByText('Versi English').waitFor()
       await t.pause(500)
@@ -52,7 +52,7 @@ export async function kurasiCases() {
       t.check(missing > 0, `teks tanpa English ditandai merah (${missing})`)
       t.check(await t.page.getByLabel('Otomatis').count() > 0, 'harga/jam buka tampil abu-abu sebagai otomatis')
       await t.page.locator('[data-en-state="missing"]').first().click()
-      await t.page.locator('textarea[lang=en]').fill('Bali, the island of a thousand temples')
+      await t.page.locator('textarea[lang=en]').fill('Banda Neira, the old nutmeg islands')
       await t.page.locator('h2#enmap-h').click()
       await t.pause(400)
       t.check(await t.page.locator('[data-en-state="missing"]').count() === missing - 1, 'setelah diisi, sel tidak merah lagi')
@@ -61,7 +61,7 @@ export async function kurasiCases() {
       const puts = t.backend.contentPuts.filter((x) => /\/api\/admin\/(destinations|places)\//.test(x.url))
       t.check(puts.length === 1, `satu simpanan terkirim (${puts.map((x) => new URL(x.url).pathname).join(', ')})`)
       const en = puts[0]?.body?.en
-      const field = en && Object.entries(en).find(([, v]) => v?.text === 'Bali, the island of a thousand temples')
+      const field = en && Object.entries(en).find(([, v]) => v?.text === 'Banda Neira, the old nutmeg islands')
       t.check(!!field && field[1].src, `English tersimpan bersama teks Indonesia sumbernya (kolom "${field?.[0]}")`)
       await t.shot('setelah simpan english')
     })
@@ -109,9 +109,9 @@ export async function roundTripCases() {
       t.check(Object.keys(en?.acts || {}).length > 0 && Object.keys(en?.days || {}).length > 0, `disimpan: English untuk ${Object.keys(en?.days || {}).length} hari dan ${Object.keys(en?.acts || {}).length} aktivitas`)
     })
 
-  await runCase({ id: 'T2', area: 'Bahasa Inggris', title: 'Kurasi: file salah ditolak, file benar diterapkan', story: 'Admin Kurasi Bali mengunggah jawaban AI yang terpotong (ditolak dengan penjelasan) dan file untuk destinasi lain (ditolak). Lalu file yang benar, berisi satu teks kosong: pratinjau melewati yang kosong, sisanya diterapkan dan disimpan lewat "Simpan English".' },
+  await runCase({ id: 'T2', area: 'Bahasa Inggris', title: 'Kurasi: file salah ditolak, file benar diterapkan', story: 'Admin Kurasi Banda Neira mengunggah jawaban AI yang terpotong (ditolak dengan penjelasan) dan file untuk destinasi lain (ditolak). Lalu file yang benar, berisi satu teks kosong: pratinjau melewati yang kosong, sisanya diterapkan dan disimpan lewat "Simpan English".' },
     { user: ME, admin: true, desktop: true }, async (t) => {
-      await t.go('/admin/guide/dest-bali')
+      await t.go('/admin/guide/dest-banda')
       await t.page.getByRole('tab', { name: /English/ }).click()
       await t.page.getByText('Versi English').waitFor()
       const [dl] = await Promise.all([t.page.waitForEvent('download'), t.page.getByRole('button', { name: /Unduh JSON/ }).click()])
@@ -125,9 +125,9 @@ export async function roundTripCases() {
       await t.pause(300)
       t.check(/terpotong/.test(await t.page.getByRole('alert').innerText()), 'jawaban terpotong ditolak: "JSON-nya rusak… terpotong"')
       await t.shot('jawaban terpotong ditolak')
-      const other = JSON.parse(json); other.ref = 'dest-banda'; other.name = 'Banda Neira'
+      const other = JSON.parse(json); other.ref = 'dest-bali'; other.name = 'Bali'
       await box.fill(JSON.stringify(other)); await box.dispatchEvent('input'); await t.pause(300)
-      t.check(/Banda Neira/.test(await t.page.getByRole('alert').innerText()), 'file untuk destinasi lain ditolak')
+      t.check(/"Bali"/.test(await t.page.getByRole('alert').innerText()), 'file untuk destinasi lain ditolak')
       await box.fill(aiAnswer(json, (it, i) => (i === 0 ? '' : `EN: ${it.id.slice(0, 30)}`)))
       await box.dispatchEvent('input'); await t.pause(400)
       await t.shot('pratinjau satu kosong')
