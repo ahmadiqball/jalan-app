@@ -1,0 +1,64 @@
+import { geoDistance } from 'd3-geo'
+
+/**
+ * The sample trip the landing page plays on the globe and the journey map:
+ * ten days from Jakarta to Sumba. Real places and coordinates; the prices
+ * are typical, rounded figures for the example.
+ */
+export interface JourneyAct { time: string; id: string; en: string; cost: string }
+export interface JourneyStop {
+  key: string
+  name: string
+  /** [lon, lat] */
+  at: [number, number]
+  day: { id: string; en: string }
+  /** island this stop is on, for the "pulau" counter */
+  island: string
+  photo?: string
+  acts: JourneyAct[]
+}
+
+export const JOURNEY: JourneyStop[] = [
+  { key: 'jakarta', name: 'Jakarta', at: [106.85, -6.21], day: { id: 'Hari 1', en: 'Day 1' }, island: 'Jawa', acts: [
+    { time: '09.00', id: 'Kumpul di Stasiun Gambir', en: 'Meet at Gambir station', cost: '' },
+    { time: '21.15', id: 'Kereta malam ke Yogyakarta', en: 'Night train to Yogyakarta', cost: '350rb' },
+  ] },
+  { key: 'yogya', name: 'Yogyakarta', at: [110.37, -7.8], day: { id: 'Hari 2–3', en: 'Days 2–3' }, island: 'Jawa', photo: '/img/cat-culture.jpg', acts: [
+    { time: '05.00', id: 'Matahari terbit di Borobudur', en: 'Sunrise at Borobudur', cost: '450rb' },
+    { time: '19.00', id: 'Gudeg di Wijilan', en: 'Gudeg at Wijilan', cost: '35rb' },
+  ] },
+  { key: 'bromo', name: 'Bromo', at: [112.95, -7.94], day: { id: 'Hari 4', en: 'Day 4' }, island: 'Jawa', photo: '/img/photo-bromo.jpg', acts: [
+    { time: '03.30', id: 'Jeep ke Penanjakan', en: 'Jeep to Penanjakan', cost: '200rb' },
+    { time: '07.00', id: 'Naik ke kawah Bromo', en: 'Climb to the Bromo crater', cost: '20rb' },
+  ] },
+  { key: 'ubud', name: 'Ubud', at: [115.26, -8.51], day: { id: 'Hari 5–6', en: 'Days 5–6' }, island: 'Bali', photo: '/img/photo-ubud.jpg', acts: [
+    { time: '08.00', id: 'Sawah Tegallalang', en: 'Tegallalang rice terraces', cost: '25rb' },
+    { time: '16.00', id: 'Pura Tirta Empul', en: 'Tirta Empul temple', cost: '50rb' },
+  ] },
+  { key: 'lombok', name: 'Lombok', at: [116.32, -8.65], day: { id: 'Hari 7', en: 'Day 7' }, island: 'Lombok', photo: '/img/cat-culinary.jpg', acts: [
+    { time: '10.00', id: 'Kapal ke Gili Air', en: 'Boat to Gili Air', cost: '85rb' },
+    { time: '18.30', id: 'Ayam taliwang', en: 'Ayam taliwang dinner', cost: '60rb' },
+  ] },
+  { key: 'sumba', name: 'Sumba', at: [119.99, -9.65], day: { id: 'Hari 8–10', en: 'Days 8–10' }, island: 'Sumba', photo: '/img/photo-sumba.jpg', acts: [
+    { time: '07.30', id: 'Bukit Wairinding', en: 'Wairinding hills', cost: '40rb' },
+    { time: '16.30', id: 'Senja di Pantai Walakiri', en: 'Sunset at Walakiri beach', cost: 'gratis' },
+  ] },
+]
+
+const EARTH_KM = 6371
+/** straight-line km from the previous stop (0 for the first) */
+export const JOURNEY_LEGS_KM = JOURNEY.map((s, i) => (i ? Math.round(geoDistance(JOURNEY[i - 1]!.at, s.at) * EARTH_KM) : 0))
+export const JOURNEY_TOTAL_KM = JOURNEY_LEGS_KM.reduce((a, b) => a + b, 0)
+/** last day number reached at each stop */
+export const JOURNEY_DAYS = [1, 3, 4, 6, 7, 10]
+
+/** km travelled, days and islands at a point along the route (0..stops-1, fractional mid-leg) */
+export function journeyAt(t: number) {
+  const i = Math.max(0, Math.min(JOURNEY.length - 1, Math.floor(t)))
+  const f = t - i
+  let km = 0
+  for (let j = 1; j <= i; j++) km += JOURNEY_LEGS_KM[j]!
+  if (i < JOURNEY.length - 1) km += JOURNEY_LEGS_KM[i + 1]! * f
+  const islands = new Set(JOURNEY.slice(0, i + 1).map((s) => s.island)).size
+  return { km: Math.round(km), days: JOURNEY_DAYS[i]!, islands, stop: i }
+}

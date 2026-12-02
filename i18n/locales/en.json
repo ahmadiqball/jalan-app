@@ -692,6 +692,22 @@
     "footer": {
       "openApp": "Open the app",
       "madeIn": "Made in Bandung"
+    },
+    "journey": {
+      "watch": "Play the sample trip",
+      "sample": "Sample trip: Jakarta to Sumba",
+      "km": "km travelled",
+      "days": "days",
+      "islands": "islands",
+      "title": "Scroll, and the trip moves.",
+      "sub": "Every day has its places, times and costs. The map follows the day you are reading.",
+      "start": "Meeting point",
+      "startShort": "start",
+      "free": "free",
+      "replay": "Replay",
+      "loading": "Loading map…",
+      "globeAria": "A globe turns to Indonesia, then the sample route from Jakarta to Sumba is drawn with a photo at each stop.",
+      "mapAria": "Map of Indonesia with the sample route following the day you are reading."
     }
   },
   "confirm": {

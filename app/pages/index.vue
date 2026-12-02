@@ -23,6 +23,12 @@ const anchors = [
 const { templates } = useTemplatesList()
 const routes = computed(() => templates.value.slice(0, 8))
 const { rp } = useMoney()
+// counters under the hero follow the globe as it draws the sample trip
+const trip = ref({ km: 0, days: 1, islands: 1 })
+function onGlobe(t: number) {
+  const a = journeyAt(t)
+  trip.value = { km: a.km, days: a.days, islands: a.islands }
+}
 const rail = [
   { label: 'tabs.days', href: '#hari', desc: 'landing.rail.days', icon: 'i-lucide-calendar-days' },
   { label: 'tabs.budget', href: '#anggaran', desc: 'landing.rail.budget', icon: 'i-lucide-wallet' },
@@ -187,13 +193,27 @@ onBeforeUnmount(() => {
             </p>
             <div class="flex gap-3 flex-wrap mt-8">
               <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 shadow-[0_18px_30px_-18px_rgba(16,38,43,.32)] transition-colors">{{ $t('landing.hero.tryFree') }}</NuxtLink>
-              <a href="#dalam" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.hero.seeInside') }}</a>
+              <a href="#jalan" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.journey.watch') }}</a>
+            </div>
+            <!-- follows the globe: the sample trip as it's drawn (on phones it sits under the globe) -->
+            <div class="mt-9 hidden md:block">
+              <div class="text-[12px] text-muted">{{ $t('landing.journey.sample') }}</div>
+              <dl class="flex gap-7 mt-2 tabular-nums" aria-live="off">
+                <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.km') }}</dt><dd class="font-display text-[32px] font-600 leading-none">{{ trip.km.toLocaleString('id-ID') }}</dd></div>
+                <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.days') }}</dt><dd class="font-display text-[32px] font-600 leading-none">{{ trip.days }}</dd></div>
+                <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.islands') }}</dt><dd class="font-display text-[32px] font-600 leading-none">{{ trip.islands }}</dd></div>
+              </dl>
             </div>
           </div>
 
-          <!-- hero painting: blends into the page (multiply), bleeds past the column on wide screens -->
-          <div class="flex-1 basis-[440px] min-w-[300px]">
-            <img src="/img/guides-hero.webp" alt="" width="1536" height="1024" fetchpriority="high" class="block w-full md:w-[125%] max-w-none h-auto md:ml-[-12%] mix-blend-multiply pointer-events-none select-none">
+          <!-- the sample trip, drawn on a globe -->
+          <div class="flex-1 basis-[440px] min-w-[300px] max-w-[600px] w-full">
+            <LandingGlobe @progress="onGlobe" />
+            <dl class="md:hidden flex gap-6 mt-4 tabular-nums" aria-hidden="true">
+              <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.km') }}</dt><dd class="font-display text-[28px] font-600 leading-none">{{ trip.km.toLocaleString('id-ID') }}</dd></div>
+              <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.days') }}</dt><dd class="font-display text-[28px] font-600 leading-none">{{ trip.days }}</dd></div>
+              <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.islands') }}</dt><dd class="font-display text-[28px] font-600 leading-none">{{ trip.islands }}</dd></div>
+            </dl>
           </div>
         </div>
 
@@ -277,6 +297,17 @@ onBeforeUnmount(() => {
           </div>
         </section>
         <img src="/img/teal-hills.svg" alt="" aria-hidden="true" class="block w-screen ml-[calc(50%-50vw)] mt-6 mb-[-2px] pointer-events-none">
+      </section>
+
+      <!-- the sample trip, day by day, as you scroll -->
+      <section id="jalan" class="px-6 pt-16 pb-20 scroll-mt-20" aria-labelledby="jalan-title">
+        <div class="max-w-[1200px] mx-auto">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <h2 id="jalan-title" class="font-display text-[clamp(28px,3.6vw,44px)] font-600 tracking-[-.03em] leading-[1.05] max-w-[18ch]">{{ $t('landing.journey.title') }}</h2>
+            <p class="text-[16px] text-ink-2 max-w-[44ch]">{{ $t('landing.journey.sub') }}</p>
+          </div>
+          <LandingJourney />
+        </div>
       </section>
 
       <!-- feature rail -->

@@ -692,6 +692,22 @@
     "footer": {
       "openApp": "Buka aplikasi",
       "madeIn": "Dibuat di Bandung"
+    },
+    "journey": {
+      "watch": "Putar contoh trip",
+      "sample": "Contoh trip: Jakarta sampai Sumba",
+      "km": "km dijalani",
+      "days": "hari",
+      "islands": "pulau",
+      "title": "Gulir, dan trip-nya berjalan.",
+      "sub": "Tiap hari punya tempat, waktu dan biaya. Peta mengikuti hari yang sedang kamu baca.",
+      "start": "Titik kumpul",
+      "startShort": "mulai",
+      "free": "gratis",
+      "replay": "Putar ulang",
+      "loading": "Memuat peta…",
+      "globeAria": "Bola dunia berputar ke Indonesia, lalu rute contoh dari Jakarta ke Sumba tergambar dengan foto di tiap pemberhentian.",
+      "mapAria": "Peta Indonesia dengan rute contoh yang mengikuti hari yang sedang dibaca."
     }
   },
   "confirm": {
