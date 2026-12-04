@@ -16,7 +16,12 @@ export function useSaved() {
 
   async function refresh() {
     if (!session.authed) return
-    try { data.value = await apiFetch<SavedData>('/api/saved'); loaded.value = true } catch { /* ignore */ }
+    try {
+      const r = await apiFetch<Partial<SavedData>>('/api/saved')
+      // keep the shape even if the response is partial, so isSaved never trips on a missing list
+      data.value = { guideIds: r?.guideIds || [], placeIds: r?.placeIds || [], guides: r?.guides || [], places: r?.places || [] }
+      loaded.value = true
+    } catch { /* ignore */ }
   }
   function isSaved(kind: 'guide' | 'place', id: string): boolean {
     return (kind === 'guide' ? data.value.guideIds : data.value.placeIds).includes(id)

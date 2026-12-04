@@ -66,14 +66,14 @@ async function del() {
     :style="look"
   >
     <!-- the photo; the category illustration stands in when there is none -->
-    <div class="relative aspect-[3/2] overflow-hidden rounded-[3px] bg-sand-100">
+    <div class="relative aspect-[2/1] sm:aspect-[3/2] overflow-hidden rounded-[3px] bg-sand-100">
       <img v-if="cover" :src="cover" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
       <CoreCover v-else :mat="trip.mat" :photo-size="0" class="!absolute inset-0" />
       <span v-if="trip.place" class="pol-place"><i class="i-lucide-map-pin text-[13px]" aria-hidden="true" />{{ trip.place.split(',')[0] }}</span>
     </div>
 
     <div class="flex flex-col px-1 pt-3">
-      <h3 class="font-display text-[22px] font-600 leading-[1.15] tracking-[-.01em] line-clamp-2 text-ink">
+      <h3 class="font-display text-[20px] sm:text-[22px] font-600 leading-[1.15] tracking-[-.01em] line-clamp-2 text-ink">
         <NuxtLink
           :to="to"
           class="trip-card-link text-ink hover:text-ink outline-none after:content-[''] after:absolute after:inset-0 after:z-[3] after:rounded-[6px]"

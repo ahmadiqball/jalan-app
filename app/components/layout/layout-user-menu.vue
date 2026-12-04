@@ -51,7 +51,7 @@ async function logout() {
       :title="session.name"
     >
       {{ session.initials }}
-      <span v-if="planBadge" class="absolute -bottom-[5px] left-1/2 -translate-x-1/2 rounded-pill bg-teal-600 text-white px-[5px] py-[2px] text-[8.5px] font-700 leading-none">{{ planBadge }}</span>
+      <span v-if="planBadge" class="absolute -bottom-[5px] left-1/2 -translate-x-1/2 rounded-pill bg-teal-600 text-white px-[5px] py-[2px] text-[9.5px] font-800 leading-none">{{ planBadge }}</span>
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent

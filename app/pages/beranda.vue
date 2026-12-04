@@ -78,12 +78,12 @@ const emptyCopy = computed(() => {
           {{ emptyCopy }}
         </p>
 
-        <div class="grid gap-x-7 gap-y-10 pt-3" style="grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))">
+        <div class="grid gap-x-7 gap-y-8 sm:gap-y-10 pt-3" style="grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))">
           <DashboardTripCard v-for="tr in cards" :key="tr.id" :trip="tr" />
           <!-- a new trip is a blank sticky note pinned next to the others -->
           <button
             type="button"
-            class="note-card lx-pin min-h-[260px] p-6 flex flex-col items-center justify-center gap-3 text-ink transition-[rotate,translate] duration-300 hover:rotate-0 hover:-translate-y-1"
+            class="note-card lx-pin min-h-[150px] sm:min-h-[260px] p-5 sm:p-6 flex flex-col items-center justify-center gap-3 text-ink transition-[rotate,translate] duration-300 hover:rotate-0 hover:-translate-y-1"
             style="--r: 1.5deg; --pin: #0E6E76"
             @click="ui.showNewTrip = true"
           >

@@ -221,7 +221,7 @@ const facts = computed(() => {
 .ktabs::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--topbar-h); background: inherit; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .ktabs.stuck::before { opacity: 1; }
 .ktabs.stuck { box-shadow: 0 10px 18px -16px rgba(16, 38, 43, .5); }
-.kfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); background: #fff; border-radius: 16px; box-shadow: 0 18px 30px -26px rgba(16, 38, 43, .7), inset 0 0 0 1px rgba(16, 38, 43, .07); overflow: hidden; }
+.kfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); background: #fff; border-radius: 16px; box-shadow: 0 18px 30px -26px rgba(16, 38, 43, .7), inset 0 0 0 1px rgba(16, 38, 43, .07); overflow: hidden; }
 .kfact { padding: 14px 18px; border-bottom: 2px dashed #ECE5D4; }
 .kfact dt { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5E6E71; }
 .kfact dt i { color: #0E6E76; font-size: 14px; }

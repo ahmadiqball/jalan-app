@@ -133,14 +133,14 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
                 <span v-if="areaOf(p)" class="truncate">{{ areaOf(p) }}</span>
                 <i v-if="p.featured" class="i-lucide-sparkles text-teal-700 shrink-0" :title="$t('app.kurasi.featured')" />
               </span>
-              <span v-if="p.shortDesc" class="text-[13.5px] text-ink-2 leading-snug line-clamp-2">{{ p.shortDesc }}</span>
+              <span v-if="p.shortDesc" class="frow-desc text-[13.5px] text-ink-2 leading-snug line-clamp-2">{{ p.shortDesc }}</span>
               <span class="flex items-center gap-2 mt-1 flex-wrap">
                 <span v-if="p.priceText" class="money text-[13px] font-700 text-ink">{{ p.priceText }}</span>
                 <button v-if="p.lat != null" type="button" class="frow-btn" :aria-label="$t('app.kurasi.showOnMap', { name: p.name })" @click="pick(p.id)">
                   <i class="i-lucide-map-pin text-[14px]" aria-hidden="true" /><span class="hidden sm:inline">{{ $t('app.kurasi.onMap') }}</span>
                 </button>
                 <button type="button" class="frow-btn primary ml-auto" :aria-label="$t('app.kurasi.addAria', { name: p.name })" @click="addToTrip(p)">
-                  <i class="i-lucide-plus text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.add') }}
+                  <i class="i-lucide-plus text-[14px]" aria-hidden="true" /><span class="hidden sm:inline">{{ $t('app.kurasi.add') }}</span>
                 </button>
               </span>
             </span>
@@ -271,5 +271,13 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
 .card-leave-active { transition: opacity .15s, transform .2s; }
 .card-enter-from { opacity: 0; transform: translateY(24px) rotate(-4deg); }
 .card-leave-to { opacity: 0; transform: translateY(10px); }
+/* phones: a slimmer row (smaller photo, one line of description, icon buttons) so the list doesn't run for screens */
+@media (max-width: 639px) {
+  .frow { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px; }
+  .frow-thumb { width: 64px; height: 64px; font-size: 22px; }
+  .frow-name { font-size: 16px; }
+  .frow-desc { -webkit-line-clamp: 1; font-size: 13px; }
+  .frow-btn { min-height: 34px; min-width: 34px; padding: 0 9px; justify-content: center; }
+}
 @media (prefers-reduced-motion: reduce) { .card-enter-active, .card-leave-active, .frow, .fpin { transition: none; } }
 </style>

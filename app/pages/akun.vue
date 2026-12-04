@@ -132,7 +132,7 @@ const planName = computed(() => (sub.value.plan ? PLANS[sub.value.plan].name : '
 .pp-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 12px 26px; background: #0E6E76; color: #F6C453; }
 .pp-id { display: flex; gap: 16px; align-items: center; padding: 6px 20px 4px 26px; }
 .pp-photo { flex: none; width: 76px; height: 92px; display: grid; place-items: center; background: #fff; border-radius: 6px; font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 28px; font-weight: 800; color: #0E6E76; box-shadow: inset 0 0 0 1px rgba(16, 38, 43, .1); }
-.pp-label { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #5E6E71; }
+.pp-label { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5E6E71; }
 .passport > .pp-label { padding-left: 26px; }
 .pp-stamps { display: flex; gap: 14px; padding: 2px 20px 2px 26px; flex-wrap: wrap; }
 .pp-stamp { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 112px; max-width: 160px; padding: 10px 12px; border-radius: 12px; border: 2.5px dashed rgba(16, 38, 43, .22); color: #8A9799; rotate: var(--r); font-size: 13px; }
