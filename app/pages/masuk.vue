@@ -62,11 +62,11 @@ async function emailSignIn() {
         </div>
       </div>
       <!-- the watercolor sits on the paper (multiply) and runs off the panel's edge -->
-      <img src="/img/guides-hero.webp" alt="" width="1536" height="1024" class="block w-[135%] max-w-none h-auto mt-auto ml-[-30%] self-start mix-blend-multiply pointer-events-none select-none">
+      <img src="/img/guides-hero.webp" alt="" width="1536" height="1024" class="login-art block w-[135%] max-w-none h-auto mt-auto ml-[-30%] self-start mix-blend-multiply pointer-events-none select-none">
     </div>
 
     <!-- right: sign-in -->
-    <div class="flex-1 basis-[420px] flex items-center justify-center p-[48px_32px]">
+    <div class="login-side flex-1 basis-[420px] flex items-center justify-center p-[48px_32px]">
       <!-- the form is a postcard taped to the page -->
       <div class="login-card lx-tape w-full max-w-[420px] flex flex-col gap-[22px] anim-rise">
         <span class="stamp login-stamp" aria-hidden="true"><i class="i-lucide-plane text-[13px]" />Kelana</span>
@@ -118,4 +118,10 @@ async function emailSignIn() {
 .login-card { position: relative; background: #fff; border-radius: 18px; padding: 34px 28px 26px; --tape: #F6C453; box-shadow: 0 30px 50px -32px rgba(16, 38, 43, .55), 0 0 0 1px rgba(16, 38, 43, .05); }
 .login-stamp { position: absolute; top: 18px; right: 18px; color: #B8521F; }
 @media (max-width: 640px) { .login-card { padding: 30px 20px 22px; } }
+/* phones: the painting shrinks to a strip so the sign-in card is on the first screen */
+@media (max-width: 767px) {
+  .login-sky { gap: 14px; padding-top: 22px; }
+  .login-art { width: calc(100% + 48px); margin: 0 -24px; height: 132px; object-fit: cover; object-position: 50% 42%; }
+  .login-side { padding: 0 16px 40px; margin-top: -26px; position: relative; }
+}
 </style>

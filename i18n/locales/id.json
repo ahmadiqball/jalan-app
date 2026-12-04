@@ -973,5 +973,26 @@
     "packing": "Barang",
     "total": "Rencana",
     "noActs": "Belum ada aktivitas."
+  },
+  "sharePage": {
+    "plan": "Rencana perjalanan · {n} hari",
+    "copy": "Salin tautan",
+    "copied": "Tautan disalin",
+    "noActs": "Belum ada aktivitas.",
+    "madeWith": "Dibuat dengan Kelana",
+    "ctaTitle": "Mau bikin rencana seperti ini?",
+    "ctaBody": "Jadwal, anggaran, dan barang bawaan dalam satu trip yang bisa dibuka bareng teman.",
+    "cta": "Coba Kelana",
+    "notFound": "Trip ini tidak ditemukan atau sudah tidak dibagikan.",
+    "home": "Ke halaman Kelana",
+    "loading": "Memuat…",
+    "day": "Hari {n}"
+  },
+  "joinPage": {
+    "title": "Gabung trip",
+    "working": "Menyiapkan undangan…",
+    "failTitle": "Gagal gabung",
+    "fail": "Link undangan tidak berlaku atau sudah dicabut.",
+    "home": "Ke beranda"
   }
 }

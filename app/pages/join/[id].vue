@@ -1,6 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'blank', public: true })
-useHead({ title: 'Gabung trip · Kelana' })
+const { t } = useI18n()
+useHead({ title: () => t('joinPage.title') + ' · Kelana' })
 
 const route = useRoute()
 const session = useSessionStore()
@@ -8,7 +9,7 @@ const { apiFetch } = useApi()
 const shareId = computed(() => String(route.params.id || ''))
 
 const state = ref<'working' | 'error'>('working')
-const message = ref('Menyiapkan undangan…')
+const message = ref('')
 
 onMounted(async () => {
   // joining needs an account — send them to sign in first
@@ -21,25 +22,29 @@ onMounted(async () => {
   } catch (e) {
     const err = e as { statusCode?: number; data?: { message?: string } }
     state.value = 'error'
-    message.value = (err.statusCode === 402 && err.data?.message) || 'Link undangan tidak berlaku atau sudah dicabut.'
+    message.value = (err.statusCode === 402 && err.data?.message) || t('joinPage.fail')
   }
 })
 </script>
 
 <template>
-  <div class="min-h-[100svh] flex items-center justify-center p-6 bg-paper">
-    <div class="card p-[28px_30px] max-w-[380px] w-full text-center flex flex-col items-center gap-3">
-      <CoreLogo :size="30" :text-size="20" />
+  <div class="min-h-[100svh] grid place-items-center p-6 paper-map">
+    <div class="join-card lx-tape max-w-[360px] w-full text-center flex flex-col items-center gap-3">
+      <CoreLogo :size="30" />
       <template v-if="state === 'working'">
-        <i class="i-lucide-loader-circle animate-spin text-[24px] text-teal-600 mt-2" />
-        <div class="text-[14px] text-ink-2">{{ message }}</div>
+        <i class="i-lucide-loader-circle animate-spin motion-reduce:animate-none text-[24px] text-teal-600 mt-2" aria-hidden="true" />
+        <p class="text-[15px] text-ink-2" role="status">{{ message || $t('joinPage.working') }}</p>
       </template>
       <template v-else>
-        <i class="i-lucide-link-2-off text-[24px] text-warn-fg mt-2" />
-        <div class="text-[16px] font-600">Gagal gabung</div>
-        <div class="text-[14px] text-muted">{{ message }}</div>
-        <NuxtLink to="/beranda" class="mt-2"><CoreButton variant="ghost">Ke beranda</CoreButton></NuxtLink>
+        <i class="i-lucide-link-2-off text-[26px] text-warn-fg mt-2" aria-hidden="true" />
+        <h1 class="font-display text-[22px] font-700">{{ $t('joinPage.failTitle') }}</h1>
+        <p class="text-[14.5px] text-ink-2 leading-[1.5]" role="alert">{{ message }}</p>
+        <NuxtLink to="/beranda" class="mt-2"><CoreButton variant="ghost">{{ $t('joinPage.home') }}</CoreButton></NuxtLink>
       </template>
     </div>
   </div>
 </template>
+
+<style scoped>
+.join-card { position: relative; padding: 34px 28px 28px; background: #fff; border-radius: 6px; rotate: -1deg; box-shadow: 0 28px 44px -28px rgba(16, 38, 43, .7); }
+</style>

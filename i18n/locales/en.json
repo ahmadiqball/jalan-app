@@ -973,5 +973,26 @@
     "packing": "Packing",
     "total": "Planned",
     "noActs": "No activities yet."
+  },
+  "sharePage": {
+    "plan": "Trip plan · {n} day | Trip plan · {n} days",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "noActs": "No activities yet.",
+    "madeWith": "Made with Kelana",
+    "ctaTitle": "Want a plan like this?",
+    "ctaBody": "Schedule, budget and packing in one trip your friends can open too.",
+    "cta": "Try Kelana",
+    "notFound": "This trip was not found or is no longer shared.",
+    "home": "Go to Kelana",
+    "loading": "Loading…",
+    "day": "Day {n}"
+  },
+  "joinPage": {
+    "title": "Join trip",
+    "working": "Getting your invite ready…",
+    "failTitle": "Couldn't join",
+    "fail": "This invite link is no longer valid or was revoked.",
+    "home": "Go home"
   }
 }
