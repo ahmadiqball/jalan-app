@@ -53,6 +53,8 @@
 
 /* app pages: a morning sky that fades into the paper behind the page title */
 .app-sky { position: relative; isolation: isolate; }
+/* the header is positioned, so its sky would paint over plain blocks after it: lift them to their own layer */
+:where(.app-sky ~ *) { position: relative; }
 .app-sky::before {
   content: ''; position: absolute; z-index: -1; left: 50%; width: 100vw; margin-left: -50vw; top: calc(-1 * var(--topbar-h) - 40px); height: calc(var(--topbar-h) + 380px);
   background: linear-gradient(180deg, #9ED3E6 0%, #C4E4EE 38%, #EAF3EE 70%, rgba(251, 250, 245, 0) 100%);

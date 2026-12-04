@@ -57,7 +57,7 @@ const budgetChip = computed(() => {
         <!-- 2 lines before clamping: long trip names stay readable on narrow phones -->
         <div class="font-display text-[24px] md:text-[32px] font-700 tracking-[-.015em] leading-tight line-clamp-2 break-words" :title="trip.name">{{ trip.name }}</div>
         <div class="flex items-center gap-2 flex-wrap text-[14px] text-ink-2 mt-1">
-          <span class="truncate">{{ trip.place }} · {{ trip.dates }}</span>
+          <span class="truncate">{{ [trip.place, trip.dates].filter(Boolean).join(" · ") }}</span>
           <span class="hidden sm:inline text-muted">· {{ $t('app.header.people', { n: trip.people }) }}</span>
         </div>
         <!-- status / type / budget: a quiet chip row under the title -->

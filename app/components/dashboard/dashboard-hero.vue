@@ -85,7 +85,7 @@ function open(tab: string) {
             <span class="text-[14px] text-muted">{{ typeLabel }}</span>
           </div>
           <h2 class="font-display text-[24px] sm:text-[32px] font-600 leading-[1.15] mt-2">{{ trip.name }}</h2>
-          <div class="text-[14px] text-ink-2 mt-1">{{ trip.place }} · {{ trip.dates }}</div>
+          <div class="text-[14px] text-ink-2 mt-1">{{ [trip.place, trip.dates].filter(Boolean).join(" · ") }}</div>
         </div>
         <!-- the one budget verdict on the card -->
         <div
