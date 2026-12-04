@@ -268,7 +268,7 @@ const H = computed(() => (props.ghost ? 'div' : undefined))
 .intro-photo img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 2px; }
 
 .toc li button { display: grid; grid-template-columns: auto minmax(14px, 1fr) auto; align-items: baseline; gap: 8px; width: 100%; padding: 7px 0; text-align: left; font-size: 15px; color: #10262B; border-radius: 6px; }
-.toc li button:hover .toc-t { color: #B8521F; }
+.toc li button:hover .toc-t { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--c, #B8521F); text-underline-offset: 3px; }
 .toc-t { display: inline-flex; align-items: baseline; }
 .toc-t { font-weight: 600; transition: color .15s; }
 .toc-dots { border-bottom: 2px dotted rgba(16, 38, 43, .22); translate: 0 -4px; }
