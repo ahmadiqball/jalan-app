@@ -56,7 +56,7 @@ const sortedActs = computed(() =>
 const dayPlaces = computed(() =>
   sortedActs.value
     .filter((a) => a.place?.trim())
-    .map((a) => ({ label: a.title || a.place, name: a.place, placeId: a.placeId })),
+    .map((a) => ({ label: a.title || a.place, name: a.place, placeId: a.placeId, lat: a.lat, lng: a.lng })),
 )
 // default start for a new activity = end of the day's last (latest) activity
 const nextStart = computed(() => {

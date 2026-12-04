@@ -9,6 +9,8 @@
 export interface MapStop {
   name: string
   placeId?: string
+  lat?: number
+  lng?: number
 }
 
 export function useMaps() {

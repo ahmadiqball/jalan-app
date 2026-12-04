@@ -34,6 +34,10 @@ const primary = computed<MapStop>(() =>
 )
 const hasAny = computed(() => !!(primary.value.name || primary.value.placeId) || list.value.length > 0)
 const isRoute = computed(() => props.route && list.value.length >= 2)
+// stops we know the coordinates of go on our own map (no key needed, works offline of Google)
+const located = computed(() => list.value.filter((s) => s.lat != null && s.lng != null))
+const pins = computed(() => located.value.map((s, i) => ({ id: 's' + i, at: [s.lng!, s.lat!] as [number, number], n: list.value.indexOf(s) + 1 })))
+const fit = computed(() => pins.value.map((p) => p.at))
 
 const src = computed(() =>
   isRoute.value ? routeEmbed(list.value, props.context) : placeEmbed(primary.value, props.context),
@@ -52,14 +56,21 @@ const openLabel = computed(() => (isRoute.value ? 'Buka rute di Maps' : 'Buka di
         <i class="i-lucide-map text-teal-600 text-[16px]" />
         <div class="font-display text-[16px] font-600">{{ heading }}</div>
       </div>
-      <a :href="openUrl" target="_blank" rel="noopener" class="text-[12px] font-600 text-teal-600 hover:text-teal-700 flex items-center gap-1 shrink-0">
+      <a :href="openUrl" target="_blank" rel="noopener" class="text-[12px] font-600 text-teal-700 hover:underline underline-offset-2 flex items-center gap-1 shrink-0">
         {{ openLabel }} <i class="i-lucide-external-link text-[14px]" />
       </a>
     </div>
 
-    <!-- embed when a key is set, else a friendly placeholder (links still work) -->
+    <!-- our own map when the stops have coordinates; else the Google embed when a key is set; else a placeholder (links still work) -->
+    <ClientOnly v-if="located.length">
+      <MapsCanvas variant="paper" :pins="pins" :fit="fit" :pad="40" :max-zoom="15" :label="heading" class="mt-3 rounded-field overflow-hidden" :style="{ height: height + 'px' }">
+        <template #pin="{ pin }">
+          <span class="w-[24px] h-[24px] rounded-full bg-coral text-white text-[11px] font-800 grid place-items-center border-2 border-white shadow-md tabular-nums pin-drop" :style="{ '--d': (pin.n as number) * 80 + 'ms' }">{{ pin.n }}</span>
+        </template>
+      </MapsCanvas>
+    </ClientOnly>
     <iframe
-      v-if="enabled && src"
+      v-else-if="enabled && src"
       :src="src"
       :style="{ height: height + 'px' }"
       class="w-full rounded-field border-0 mt-3"
@@ -86,7 +97,7 @@ const openLabel = computed(() => (isRoute.value ? 'Buka rute di Maps' : 'Buka di
         :href="searchUrl(s, context)"
         target="_blank"
         rel="noopener"
-        class="flex items-center gap-1 rounded-pill border border-sand-line2 px-[11px] py-[6px] text-[12px] text-ink-2 hover:border-teal-600 hover:text-teal-700 transition-colors max-w-full"
+        class="flex items-center gap-1 rounded-pill border border-sand-line2 px-[11px] py-[6px] text-[12px] text-ink-2 hover:border-teal-600 hover:bg-white transition-colors max-w-full"
       >
         <i class="i-lucide-map-pin text-[14px] text-teal-600 shrink-0" />
         <span class="truncate">{{ s.label }}</span>
