@@ -113,8 +113,10 @@ a {
   color: var(--teal-600);
   text-decoration: none;
 }
+/* only plain text links darken on hover; a link dressed as a button or card
+   keeps its own colours (a terracotta button must never turn teal) */
 @media (hover: hover) and (pointer: fine) {
-  a:hover {
+  a:not([class]):hover {
     color: var(--teal-700);
   }
 }

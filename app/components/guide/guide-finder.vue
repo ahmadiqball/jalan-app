@@ -202,7 +202,7 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
 .frow-thumb { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); font-size: 26px; }
 .frow-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .frow-name { font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.2; color: #10262B; }
-.frow-name:hover { color: #0A4F55; text-decoration: underline; text-underline-offset: 3px; }
+.frow-name:hover { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .frow-type { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--c); white-space: nowrap; }
 .frow-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #0A4F55; box-shadow: inset 0 0 0 1.5px rgba(14, 110, 118, .35); transition: background .15s, color .15s; }
 .frow-btn:hover { background: #DEEEEC; }
