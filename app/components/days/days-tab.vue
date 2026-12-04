@@ -28,7 +28,8 @@ function measureSticky() {
   // under the app bar. desktop: the trip header is sticky, so pin below it.
   if (!window.matchMedia('(min-width: 768px)').matches) { stickyTop.value = topbar; return }
   const el = document.querySelector('[data-trip-header]') as HTMLElement | null
-  stickyTop.value = topbar + (el?.offsetHeight ?? 168)
+  // it reaches up under the top bar, so its height already includes the bar
+  stickyTop.value = el?.offsetHeight ?? topbar + 168
 }
 onMounted(() => {
   measureSticky()

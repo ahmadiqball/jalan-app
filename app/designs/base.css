@@ -245,6 +245,15 @@ p,
 .anim-toast {
   animation: toastIn 0.2s ease both;
 }
+/* breakpoint variants of the panel animations (Uno can't prefix these plain
+   classes): desktop drawers slide in from the side, centred modals rise in.
+   Phones keep the bottom sheet. */
+@media (min-width: 768px) {
+  .md\:anim-sheet { animation: sheetIn 0.22s ease both; }
+}
+@media (min-width: 640px) {
+  .sm\:anim-rise { animation: riseIn 0.3s ease both; }
+}
 
 /* App top bar: a light translucent layer, content scrolls under it.
    Solid white when the user asks for less transparency or blur is missing. */

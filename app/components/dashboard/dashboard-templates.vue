@@ -38,7 +38,8 @@ function go(i: number) {
   const s = slides()[Math.max(0, Math.min(i, picks.value.length - 1))]
   if (!el || !s) return
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollTo({ left: s.offsetLeft - el.offsetLeft - 6, behavior: reduce ? 'auto' : 'smooth' })
+  // the track is position:relative, so a slide's offsetLeft is measured from it
+  el.scrollTo({ left: s.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft), behavior: reduce ? 'auto' : 'smooth' })
 }
 onMounted(() => nextTick(update))
 watch(picks, () => nextTick(update))
@@ -54,10 +55,11 @@ watch(picks, () => nextTick(update))
       <NuxtLink :to="localePath('/rute')" class="min-h-11 inline-flex items-center gap-1 text-[14px] font-600 text-teal-700 hover:text-teal-600 shrink-0 transition-colors">{{ $t('app.templates.seeAll') }} <i class="i-lucide-arrow-right text-[16px]" aria-hidden="true" /></NuxtLink>
     </div>
 
-    <!-- padding leaves room for the tape, the tilt and the focus outline -->
+    <!-- a scroller clips everything outside it, so it runs to the page edges
+         and its padding leaves room for the tape, the tilt and the shadows -->
     <div
       ref="track"
-      class="route-track relative flex gap-6 overflow-x-auto snap-x snap-proximity p-[28px_6px_30px] -m-[6px] -my-[16px]"
+      class="route-track relative flex gap-6 overflow-x-auto snap-x snap-proximity -mx-[20px] md:-mx-[32px] px-[20px] md:px-[32px] pt-[30px] pb-[56px] -mt-[18px] -mb-[44px]"
       role="region"
       :aria-label="t('app.templates.carousel')"
       @scroll.passive="update"
@@ -114,6 +116,7 @@ watch(picks, () => nextTick(update))
 </template>
 
 <style scoped>
-.route-track { scrollbar-width: none; scroll-padding-left: 6px; }
+.route-track { scrollbar-width: none; scroll-padding-left: 20px; }
+@media (min-width: 768px) { .route-track { scroll-padding-left: 32px; } }
 .route-track::-webkit-scrollbar { display: none; }
 </style>

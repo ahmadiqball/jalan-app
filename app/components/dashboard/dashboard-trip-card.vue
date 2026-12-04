@@ -76,7 +76,7 @@ async function del() {
       <h3 class="font-display text-[22px] font-600 leading-[1.15] tracking-[-.01em] line-clamp-2 text-ink">
         <NuxtLink
           :to="to"
-          class="trip-card-link text-ink hover:text-ink outline-none after:absolute after:inset-0 after:z-[3] after:rounded-[6px]"
+          class="trip-card-link text-ink hover:text-ink outline-none after:content-[''] after:absolute after:inset-0 after:z-[3] after:rounded-[6px]"
         >{{ trip.name }}</NuxtLink>
       </h3>
       <p class="text-[14px] text-ink-2 mt-1 money">{{ dateLine }}</p>

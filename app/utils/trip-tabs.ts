@@ -1,20 +1,18 @@
 /**
- * The trip's sections, each a coloured sheet in a pile of documents: the tab
- * on top and the page under it share the colour. Light tints, so white cards
- * and ink text stay readable on them.
+ * The trip's sections. They all sit on one warm cream sheet (a folder); each
+ * index tab carries its own colour mark so the sections stay easy to tell
+ * apart without the page changing colour under you.
  */
+export const TRIP_SHEET = '#FFF3E3'
+
 export const TRIP_TABS = [
-  { key: 'overview', icon: 'i-lucide-layout-dashboard', sheet: '#FFF1DC' },
-  { key: 'days', icon: 'i-lucide-calendar-days', sheet: '#D9EEF4' },
-  { key: 'budget', icon: 'i-lucide-wallet', sheet: '#FCEDC6' },
-  { key: 'expenses', icon: 'i-lucide-receipt', sheet: '#FADFD2' },
-  { key: 'packing', icon: 'i-lucide-luggage', sheet: '#E5DEF4' },
-  { key: 'outfit', icon: 'i-lucide-shirt', sheet: '#F9DDE3' },
-  { key: 'members', icon: 'i-lucide-users', sheet: '#D6ECE8' },
+  { key: 'overview', icon: 'i-lucide-layout-dashboard', mark: '#E8A33D' },
+  { key: 'days', icon: 'i-lucide-calendar-days', mark: '#4FA9CF' },
+  { key: 'budget', icon: 'i-lucide-wallet', mark: '#E9B530' },
+  { key: 'expenses', icon: 'i-lucide-receipt', mark: '#F0713A' },
+  { key: 'packing', icon: 'i-lucide-luggage', mark: '#9C86D6' },
+  { key: 'outfit', icon: 'i-lucide-shirt', mark: '#E9819B' },
+  { key: 'members', icon: 'i-lucide-users', mark: '#2E9A9A' },
 ] as const
 
 export type TripTabKey = typeof TRIP_TABS[number]['key']
-
-export function tabSheet(key: string): string {
-  return (TRIP_TABS.find((x) => x.key === key) || TRIP_TABS[0]).sheet
-}

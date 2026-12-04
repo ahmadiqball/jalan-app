@@ -32,8 +32,8 @@ useHead(() => ({ title: (trip.value?.name ?? 'Trip') + ' · Kelana' }))
   <ClientOnly>
     <div v-if="trip" class="flex-1 flex flex-col anim-rise">
       <LayoutTripHeader :trip="trip" />
-      <!-- the open section is a coloured sheet; its tab sits on top of it -->
-      <div class="trip-sheet flex-1" :style="{ background: tabSheet(tab), '--sheet': tabSheet(tab) }">
+      <!-- every section sits on the same cream sheet; its tab sits on top of it -->
+      <div class="trip-sheet flex-1" :style="{ background: TRIP_SHEET, '--sheet': TRIP_SHEET }">
         <div class="max-w-[1400px] w-full mx-auto p-[20px_16px_60px] md:p-[28px_32px_60px]">
           <component :is="tabComp" :key="tab" :trip="trip" />
         </div>

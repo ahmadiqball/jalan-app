@@ -52,7 +52,7 @@ async function openNewTrip() {
         :key="n.to"
         :to="localePath(n.to)"
         class="rounded-pill px-4 py-[7px] whitespace-nowrap transition-colors"
-        :class="isActive(n.to) ? 'bg-teal-700 text-white' : 'text-ink-2 hover:bg-sand-100'"
+        :class="isActive(n.to) ? 'bg-teal-700 text-white hover:text-white' : 'text-ink-2 hover:bg-sand-100'"
       >
         {{ $t('nav.' + n.key) }}
       </NuxtLink>

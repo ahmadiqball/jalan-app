@@ -27,7 +27,9 @@ const budgetChip = computed(() => {
 </script>
 
 <template>
-  <div data-trip-header class="paper-map md:sticky md:top-[var(--topbar-h)] z-30">
+  <!-- desktop: tucked up under the floating top bar and sticky from the very
+       top, so nothing scrolls through the gap around the pill -->
+  <div data-trip-header class="paper-map md:sticky md:top-0 md:-mt-[var(--topbar-h)] md:pt-[var(--topbar-h)] z-30">
     <NuxtLink v-if="isLocked(trip.id)" :to="localePath('/langganan')" class="flex items-center justify-center gap-2 bg-warn-bg text-warn-fg px-4 py-2 text-[14px] font-600 text-center">
       <i class="i-lucide-lock text-[14px] shrink-0" aria-hidden="true" /> {{ $t('billing.lockedTrip') }}
     </NuxtLink>
