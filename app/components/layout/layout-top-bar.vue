@@ -7,15 +7,15 @@ const session = useSessionStore()
 // signed out, app links would only bounce to the login page: show what a visitor can open
 const nav = computed(() => (session.authed
   ? [
-      { key: 'home', to: '/beranda' },
-      { key: 'guides', to: '/kurasi' },
-      { key: 'templates', to: '/rute' },
-      { key: 'archive', to: '/arsip' },
+      { key: 'home', to: '/beranda', icon: 'i-lucide-house' },
+      { key: 'guides', to: '/kurasi', icon: 'i-lucide-compass' },
+      { key: 'templates', to: '/rute', icon: 'i-lucide-book-open' },
+      { key: 'archive', to: '/arsip', icon: 'i-lucide-archive' },
     ]
   : [
-      { key: 'guides', to: '/kurasi' },
-      { key: 'templates', to: '/rute' },
-      { key: 'plans', to: '/langganan' },
+      { key: 'guides', to: '/kurasi', icon: 'i-lucide-compass' },
+      { key: 'templates', to: '/rute', icon: 'i-lucide-book-open' },
+      { key: 'plans', to: '/langganan', icon: 'i-lucide-ticket' },
     ]))
 const isActive = (to: string) => {
   const p = localePath(to)
@@ -57,21 +57,29 @@ async function openNewTrip() {
         {{ $t('nav.' + n.key) }}
       </NuxtLink>
     </nav>
+    <!-- phones and tablets: the same places as icons; the one you're on shows its name -->
+    <nav class="lg:hidden flex items-center gap-[2px] shrink-0" :aria-label="$t('nav.menu')">
+      <NuxtLink
+        v-for="n in nav"
+        :key="n.to"
+        :to="localePath(n.to)"
+        class="mnav"
+        :class="{ on: isActive(n.to) }"
+        :aria-label="$t('nav.' + n.key)"
+        :aria-current="isActive(n.to) ? 'page' : undefined"
+      >
+        <i :class="n.icon" class="text-[18px] shrink-0" aria-hidden="true" /><span class="mnav-l">{{ $t('nav.' + n.key) }}</span>
+      </NuxtLink>
+    </nav>
     </ClientOnly>
 
     <!-- the session lives in localStorage, so who's signed in is only known on the client -->
     <ClientOnly>
     <div v-if="!session.authed" class="ml-auto flex items-center gap-2 sm:gap-3">
-      <LayoutLangSwitch />
+      <span class="hidden sm:block"><LayoutLangSwitch /></span>
       <NuxtLink :to="localePath('/masuk')"><CoreButton variant="primary" class="!px-4 !py-[8px] !text-[14px] !rounded-pill">{{ $t('nav.signIn') }}</CoreButton></NuxtLink>
     </div>
     <div v-else class="ml-auto flex items-center gap-2 sm:gap-3">
-      <div
-        class="hidden xl:flex items-center gap-2 w-[220px] bg-white/70 border border-sand-line2 rounded-pill px-4 py-[7px] text-[14px] text-muted"
-      >
-        <i class="i-lucide-search text-[16px]" />
-        {{ $t('nav.search') }}
-      </div>
       <!-- desktop-only controls; on mobile these live in the profile menu -->
       <div class="hidden lg:flex items-center gap-3">
         <LayoutLangSwitch />
@@ -86,3 +94,12 @@ async function openNewTrip() {
     </div>
   </header>
 </template>
+
+<style scoped>
+.mnav { display: inline-flex; align-items: center; gap: 6px; height: 38px; min-width: 38px; padding: 0 10px; justify-content: center; border-radius: 999px; color: #33474C; font-size: 13.5px; font-weight: 700; white-space: nowrap; transition: background .15s, color .15s; }
+.mnav:hover { background: #F2EEE4; color: #10262B; }
+.mnav.on { background: #0E6E76; color: #fff; }
+.mnav-l { display: none; }
+.mnav.on .mnav-l { display: inline; }
+@media (max-width: 359px) { .mnav { padding: 0 8px; } .mnav.on .mnav-l { display: none; } }
+</style>

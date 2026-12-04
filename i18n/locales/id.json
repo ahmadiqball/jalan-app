@@ -5,9 +5,9 @@
     "templates": "Rute Kelana",
     "archive": "Arsip",
     "newTrip": "Trip baru",
-    "search": "Cari trip atau tempat",
     "plans": "Paket",
-    "signIn": "Masuk"
+    "signIn": "Masuk",
+    "menu": "Navigasi"
   },
   "tabs": {
     "overview": "Ringkasan",

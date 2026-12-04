@@ -5,9 +5,9 @@
     "templates": "Rute Kelana",
     "archive": "Archive",
     "newTrip": "New trip",
-    "search": "Search trips or places",
     "plans": "Plans",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "menu": "Navigation"
   },
   "tabs": {
     "overview": "Overview",
