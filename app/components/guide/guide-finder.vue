@@ -60,7 +60,7 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
   <div class="finder">
     <!-- filters -->
     <div class="flex flex-col gap-3">
-      <div class="flex gap-2 flex-wrap" role="group" :aria-label="$t('app.kurasi.typeFilter')">
+      <div class="fscroll flex gap-2 sm:flex-wrap" role="group" :aria-label="$t('app.kurasi.typeFilter')">
         <button type="button" class="fchip" :aria-pressed="type === 'all'" @click="type = 'all'">{{ $t('app.kurasi.allCount', { n: places.length }) }}</button>
         <button v-if="featuredCount" type="button" class="fchip" :aria-pressed="type === 'featured'" @click="type = 'featured'">
           <i class="i-lucide-sparkles text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.featuredCount', { n: featuredCount }) }}
@@ -75,7 +75,7 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
           @click="type = pt.id"
         ><span class="fchip-dot" aria-hidden="true" /><i :class="pt.icon" class="text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.types.' + pt.id) }} ({{ typeCount(pt.id) }})</button>
       </div>
-      <div v-if="areaList.length > 1" class="flex gap-2 flex-wrap items-center" role="group" :aria-label="$t('app.kurasi.areaFilter')">
+      <div v-if="areaList.length > 1" class="fscroll flex gap-2 sm:flex-wrap items-center" role="group" :aria-label="$t('app.kurasi.areaFilter')">
         <span class="text-[12px] font-800 uppercase tracking-[.1em] text-muted mr-1">{{ $t('app.kurasi.areas') }}</span>
         <button type="button" class="achip" :aria-pressed="!area" @click="area = null">{{ $t('app.kurasi.all') }}</button>
         <button v-for="[a, n] in areaList" :key="a" type="button" class="achip" :aria-pressed="area === a" @click="area = area === a ? null : a">{{ a }} <span class="opacity-60">{{ n }}</span></button>
@@ -209,6 +209,12 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
 .frow-btn.primary { background: #0E6E76; color: #fff; box-shadow: none; }
 .frow-btn.primary:hover { background: #0A4F55; }
 
+/* phones: each chip group is one row you swipe, so the map stays near the top */
+@media (max-width: 639px) {
+  .fscroll { overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; scroll-padding: 0 20px; }
+  .fscroll::-webkit-scrollbar { display: none; }
+  .fscroll > * { flex: none; white-space: nowrap; }
+}
 .fpin { position: relative; width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 14px; border: 2.5px solid #fff; box-shadow: 0 8px 14px -6px rgba(16, 38, 43, .7); cursor: pointer; transition: scale .2s cubic-bezier(.2, 1.4, .4, 1); }
 .fpin.hot, .fpin.on, .fpin:hover, .fpin:focus-visible { scale: 1.3; }
 .fpin.on { border-color: #F6C453; }
