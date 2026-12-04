@@ -49,12 +49,12 @@ async function emailSignIn() {
 </script>
 
 <template>
-  <div class="min-h-[100svh] flex flex-wrap">
+  <div class="min-h-[100svh] flex flex-wrap paper-map">
     <!-- left panel -->
-    <div class="flex-1 basis-[480px] relative overflow-hidden flex flex-col gap-6 p-[32px_24px_0] md:p-[44px_48px_0]">
+    <div class="login-sky flex-1 basis-[480px] relative overflow-hidden flex flex-col gap-6 p-[32px_24px_0] md:p-[44px_48px_0]">
       <CoreLogo :size="34" :text-size="23" class="self-start" />
       <div class="max-w-[440px] flex flex-col gap-4 mt-4 md:mt-8">
-        <div class="font-display text-[clamp(30px,3.4vw,40px)] leading-[1.12] font-600 text-ink [text-wrap:pretty]">
+        <div class="font-display text-[clamp(32px,3.8vw,46px)] leading-[1.08] font-700 tracking-[-.02em] text-ink [text-wrap:pretty]">
           {{ $t('login.headline') }}
         </div>
         <div class="text-[16px] leading-[1.55] text-ink-2 max-w-[380px]">
@@ -67,7 +67,9 @@ async function emailSignIn() {
 
     <!-- right: sign-in -->
     <div class="flex-1 basis-[420px] flex items-center justify-center p-[48px_32px]">
-      <div class="w-full max-w-[376px] flex flex-col gap-[22px] anim-rise">
+      <!-- the form is a postcard taped to the page -->
+      <div class="login-card lx-tape w-full max-w-[420px] flex flex-col gap-[22px] anim-rise">
+        <span class="stamp login-stamp" aria-hidden="true"><i class="i-lucide-plane text-[13px]" />Kelana</span>
         <div>
           <div class="font-display text-[32px] font-600">{{ $t('login.title') }}</div>
           <div class="text-[14px] text-ink-2 mt-[6px]">{{ $t('login.subtitle') }}</div>
@@ -110,3 +112,10 @@ async function emailSignIn() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.login-sky { background: linear-gradient(180deg, #9ED3E6 0%, #C4E4EE 30%, #EAF3EE 52%, rgba(251, 250, 245, 0) 72%); }
+.login-card { position: relative; background: #fff; border-radius: 18px; padding: 34px 28px 26px; --tape: #F6C453; box-shadow: 0 30px 50px -32px rgba(16, 38, 43, .55), 0 0 0 1px rgba(16, 38, 43, .05); }
+.login-stamp { position: absolute; top: 18px; right: 18px; color: #B8521F; }
+@media (max-width: 640px) { .login-card { padding: 30px 20px 22px; } }
+</style>

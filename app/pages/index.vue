@@ -661,49 +661,6 @@ onBeforeUnmount(() => {
 </style>
 
 <style>
-/* landing-wide pieces, also used by the landing components */
-.nav-pill, .nav-menu { background: rgba(255, 253, 247, .86); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 14px 34px -18px rgba(16, 38, 43, .45); }
-.nav-pill { border-radius: 999px; }
-.nav-menu { border-radius: 20px; }
-/* sections are documents in a pile: the pages behind peek out above each one,
-   and its label sits on an index tab */
-.sheet {
-  position: relative; z-index: 3; margin-top: -40px; border-radius: 20px 20px 0 0;
-  box-shadow:
-    0 -7px 0 -3px color-mix(in srgb, var(--sheet, #FBFAF5) 90%, #10262B),
-    0 -14px 0 -7px color-mix(in srgb, var(--sheet, #FBFAF5) 80%, #10262B),
-    0 -20px 34px -22px rgba(16, 38, 43, .45);
-}
-.sheet-warm { background: #FFF3E3; }
-.sheet-tab {
-  position: absolute; top: -33px; left: max(24px, calc(50% - 600px)); height: 34px; padding: 0 18px;
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  background: var(--sheet); color: var(--tab-fg); border-radius: 12px 12px 0 0;
-  font-size: 13px; font-weight: 800; letter-spacing: .02em;
-}
-.sheet-tab::before, .sheet-tab::after { content: ''; position: absolute; bottom: 0; width: 12px; height: 12px; }
-.sheet-tab::before { left: -12px; background: radial-gradient(circle at 0 0, transparent 11.5px, var(--sheet) 12px); }
-.sheet-tab::after { right: -12px; background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--sheet) 12px); }
-@media (max-width: 640px) { .sheet { margin-top: -30px; border-radius: 16px 16px 0 0; } .sheet-tab { left: 16px; height: 30px; top: -29px; padding: 0 14px; font-size: 12px; } }
-/* v-pop: dropped in and pinned */
-.pop { opacity: 0; }
-.pop.is-in { animation: lx-drop .8s cubic-bezier(.2, 1.25, .35, 1) var(--d, 0ms) both; }
-@keyframes lx-drop { 0% { opacity: 0; transform: translateY(-46px) scale(1.12); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
-/* a push pin at the top centre */
-.lx-pin::before {
-  content: ''; position: absolute; z-index: 4; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, rgba(255, 255, 255, .75) 0 2px, transparent 3px), var(--pin, #F0713A);
-  box-shadow: 0 4px 5px rgba(16, 38, 43, .35), inset -2px -3px 4px rgba(0, 0, 0, .22);
-}
-.pop.lx-pin::before { opacity: 0; }
-.pop.is-in.lx-pin::before { animation: lx-pin-in .3s ease-out calc(var(--d, 0ms) + .55s) both; }
-@keyframes lx-pin-in { from { opacity: 0; transform: translateY(-16px) scale(1.7); } to { opacity: 1; transform: none; } }
-/* a strip of tape across the top */
-.lx-tape::after {
-  content: ''; position: absolute; z-index: 4; top: -14px; left: 50%; width: 88px; height: 26px; margin-left: -44px; rotate: -4deg;
-  background: var(--tape, #F6E2CE); opacity: .88; box-shadow: 0 2px 4px rgba(16, 38, 43, .12);
-  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 16% 8%, 20% 0, 80% 0, 84% 8%, 88% 0, 92% 10%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 84% 92%, 80% 100%, 20% 100%, 16% 92%, 12% 100%, 8% 90%, 4% 100%, 0 92%);
-}
+/* the shared kit (sheet, tab, pin, tape, pop, nav-pill) lives in ~/designs/scrapbook.css */
 @media (prefers-reduced-motion: reduce) { .wall-draw { transition: none; } }
 </style>
-

@@ -147,7 +147,7 @@ async function removeCurrentDay() {
     <DaysRail :days="trip.days" :selected="dayIdx" :sticky-top="stickyTop" @select="selectDay" @add="addDay" />
 
     <div class="flex-1 min-w-0 flex flex-col gap-3">
-      <div class="sticky z-20 bg-paper -mx-1 px-1 pt-1 pb-[10px] flex items-center justify-between gap-3 flex-wrap border-b border-transparent" :style="{ top: stickyTop + 'px' }">
+      <div class="sticky z-20 bg-[var(--sheet,#FBFAF5)] -mx-1 px-1 pt-1 pb-[10px] flex items-center justify-between gap-3 flex-wrap border-b border-transparent" :style="{ top: stickyTop + 'px' }">
         <div class="min-w-0">
           <div class="font-display text-[24px] font-600">{{ day?.long }}</div>
           <input

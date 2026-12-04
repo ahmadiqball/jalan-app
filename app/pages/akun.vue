@@ -45,7 +45,7 @@ const reauth = () => signInGoogle('/akun')
 
 <template>
   <div class="flex-1 w-full max-w-[640px] mx-auto p-[30px_16px_60px] md:p-[30px_32px_60px] flex flex-col gap-5 anim-rise">
-    <h1 class="font-display text-[32px] font-600">{{ $t('account.title') }}</h1>
+    <h1 class="app-sky font-display text-[32px] sm:text-[40px] font-700 tracking-[-.02em] leading-[1.1]">{{ $t('account.title') }}</h1>
 
     <section class="card p-5 flex items-center gap-4" :aria-label="$t('account.profile')">
       <span class="w-12 h-12 rounded-full bg-sand-100 flex items-center justify-center text-[16px] font-700 text-ink-2 shrink-0" aria-hidden="true">{{ session.initials }}</span>

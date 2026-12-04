@@ -31,36 +31,43 @@ async function openNewTrip() {
 <template>
   <!-- height grows by the top safe-area inset, so the bar paints under the
        status bar / notch while its content stays clear of it -->
+  <!-- a floating pill, like the landing's; the bar keeps its full height
+       (--topbar-h) so sticky offsets below it stay right -->
   <header
     data-topbar
-    class="topbar-material h-[var(--topbar-h)] pt-[var(--safe-t)] shrink-0 border-b border-sand-line flex items-center gap-2 sm:gap-3 md:gap-[26px] px-3 sm:px-4 md:px-8 sticky top-0 z-40"
+    class="h-[var(--topbar-h)] pt-[calc(var(--safe-t)+8px)] pb-2 px-2 sm:px-3 md:px-6 shrink-0 sticky top-0 z-40 pointer-events-none"
   >
+    <div class="nav-pill pointer-events-auto h-full max-w-[1400px] mx-auto flex items-center gap-2 sm:gap-3 md:gap-[22px] pl-3 pr-1.5 sm:pl-4 sm:pr-2 md:pl-5">
     <NuxtLink :to="localePath(session.authed ? '/beranda' : '/')" class="shrink-0 flex items-center">
-      <CoreLogo :size="34" :text="false" class="sm:hidden" />
-      <CoreLogo :size="40" class="hidden sm:block" />
+      <CoreLogo :size="30" :text="false" class="sm:hidden" />
+      <CoreLogo :size="34" class="hidden sm:block" />
     </NuxtLink>
 
+    <!-- who's signed in is only known on the client: rendering the links on the
+         server would hydrate the active pill onto the wrong link -->
+    <ClientOnly>
     <nav class="hidden lg:flex gap-1 text-[14px] font-600">
       <NuxtLink
         v-for="n in nav"
         :key="n.to"
         :to="localePath(n.to)"
-        class="rounded-pill px-4 py-2 whitespace-nowrap transition-colors"
-        :class="isActive(n.to) ? 'bg-teal-100 text-teal-700' : 'text-ink-2 hover:bg-sand-100'"
+        class="rounded-pill px-4 py-[7px] whitespace-nowrap transition-colors"
+        :class="isActive(n.to) ? 'bg-teal-700 text-white' : 'text-ink-2 hover:bg-sand-100'"
       >
         {{ $t('nav.' + n.key) }}
       </NuxtLink>
     </nav>
+    </ClientOnly>
 
     <!-- the session lives in localStorage, so who's signed in is only known on the client -->
     <ClientOnly>
     <div v-if="!session.authed" class="ml-auto flex items-center gap-2 sm:gap-3">
       <LayoutLangSwitch />
-      <NuxtLink :to="localePath('/masuk')"><CoreButton variant="primary" class="!px-4 !py-[10px] !text-[14px]">{{ $t('nav.signIn') }}</CoreButton></NuxtLink>
+      <NuxtLink :to="localePath('/masuk')"><CoreButton variant="primary" class="!px-4 !py-[8px] !text-[14px] !rounded-pill">{{ $t('nav.signIn') }}</CoreButton></NuxtLink>
     </div>
     <div v-else class="ml-auto flex items-center gap-2 sm:gap-3">
       <div
-        class="hidden xl:flex items-center gap-2 w-[230px] bg-paper border border-sand-line2 rounded-btn px-4 py-[9px] text-[14px] text-muted"
+        class="hidden xl:flex items-center gap-2 w-[220px] bg-white/70 border border-sand-line2 rounded-pill px-4 py-[7px] text-[14px] text-muted"
       >
         <i class="i-lucide-search text-[16px]" />
         {{ $t('nav.search') }}
@@ -68,7 +75,7 @@ async function openNewTrip() {
       <!-- desktop-only controls; on mobile these live in the profile menu -->
       <div class="hidden lg:flex items-center gap-3">
         <LayoutLangSwitch />
-        <CoreButton variant="ghost" class="!px-4 !py-[10px] !text-[14px]" @click="openNewTrip">
+        <CoreButton variant="primary" class="!px-4 !py-[8px] !text-[14px] !rounded-pill" @click="openNewTrip">
           <i class="i-lucide-plus" aria-hidden="true" />
           <span>{{ $t('nav.newTrip') }}</span>
         </CoreButton>
@@ -76,5 +83,6 @@ async function openNewTrip() {
       <LayoutUserMenu />
     </div>
     </ClientOnly>
+    </div>
   </header>
 </template>

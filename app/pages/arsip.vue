@@ -25,8 +25,8 @@ const rows = computed(() =>
 
 <template>
   <div class="flex-1 w-full max-w-[1400px] mx-auto p-[30px_20px_60px] md:p-[30px_32px_60px] flex flex-col gap-[18px] anim-rise">
-    <div>
-      <div class="font-display text-[32px] font-600">Arsip</div>
+    <div class="app-sky">
+      <div class="font-display text-[32px] sm:text-[40px] font-700 tracking-[-.02em] leading-[1.1]">Arsip</div>
       <div class="text-[16px] text-ink-2 mt-[5px]">
         Trip yang sudah selesai, dengan angka apa adanya untuk memperkirakan trip berikutnya.
       </div>

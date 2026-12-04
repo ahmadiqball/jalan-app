@@ -93,8 +93,6 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => ro?.disconnect())
 
-const TILT = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5]
-const TAPE = ['#F6C453', '#9ED3E6', '#F4A6A0', '#B9DCC4', '#F6E2CE']
 </script>
 
 <template>
@@ -163,26 +161,7 @@ const TAPE = ['#F6C453', '#9ED3E6', '#F4A6A0', '#B9DCC4', '#F6E2CE']
       </div>
     </div>
     <div ref="strip" class="rm-strip">
-      <NuxtLink
-        v-for="(r, i) in routes"
-        :key="r.id"
-        v-pop
-        :to="localePath(`/rute/${routeSlug(r)}`)"
-        class="polaroid lx-tape"
-        :class="{ on: i === pickedIndex }"
-        :style="{ '--r': TILT[i % TILT.length] + 'deg', '--d': (i % 4) * 90 + 'ms', '--tape': TAPE[i % TAPE.length] }"
-      >
-        <span class="block relative aspect-[4/3.4] overflow-hidden bg-sand-100">
-          <img v-if="r.cover" :src="sized(r.cover, 500)" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
-          <CoreCover v-else :mat="r.mat" :photo-size="0" class="!absolute inset-0" />
-          <span v-if="r.place" class="pol-place"><i class="i-lucide-map-pin text-[13px]" aria-hidden="true" />{{ r.place.split(',')[0] }}</span>
-        </span>
-        <h3 class="font-display text-[19px] font-600 text-ink mt-3 px-1">{{ r.name }}</h3>
-        <span class="flex justify-between gap-2 px-1 mt-1 text-[13px] tabular-nums text-ink-2">
-          <span>{{ routeLength(r, locale) }}</span>
-          <b class="font-600 text-ink">{{ $t('app.templates.perPerson', { price: rp(routePerPerson(r)) }) }}</b>
-        </span>
-      </NuxtLink>
+      <RoutePolaroid v-for="(r, i) in routes" :key="r.id" :route="r" :index="i" :on="i === pickedIndex" />
     </div>
   </div>
 </template>
@@ -214,10 +193,8 @@ const TAPE = ['#F6C453', '#9ED3E6', '#F4A6A0', '#B9DCC4', '#F6E2CE']
 .rm-arrow:hover { background: rgba(255, 255, 255, .2); }
 .rm-strip { display: flex; gap: 22px; overflow-x: auto; padding: 30px 16px 34px; margin: 0 -16px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
 .rm-strip::-webkit-scrollbar { display: none; }
-.polaroid { position: relative; flex: 0 0 236px; scroll-snap-align: start; background: #fff; padding: 10px 10px 14px; border-radius: 6px; rotate: var(--r); box-shadow: 0 22px 36px -22px rgba(0, 0, 0, .7); transition: rotate .3s, translate .3s, box-shadow .3s; }
-.polaroid:hover, .polaroid.on { rotate: 0deg; translate: 0 -6px; box-shadow: 0 30px 44px -22px rgba(0, 0, 0, .8); }
-.polaroid.on { outline: 3px solid #F6C453; outline-offset: 3px; }
-.pol-place { position: absolute; left: 8px; bottom: 8px; display: inline-flex; gap: 4px; align-items: center; max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(255, 255, 255, .94); color: #10262B; border-radius: 999px; padding: 3px 9px 3px 7px; font-size: 12px; font-weight: 600; }
+.rm-strip > .polaroid { flex: 0 0 236px; scroll-snap-align: start; }
+.rm-strip > .polaroid.on { outline: 3px solid #F6C453; outline-offset: 3px; }
 @media (max-width: 559px) { .rm-pin { translate: -50% calc(-100% - 8px); } .rm-photo { border-radius: 10px; border-width: 2px; } }
 @media (prefers-reduced-motion: reduce) { .rm-swap-enter-active, .rm-swap-leave-active { transition: none; } }
 </style>

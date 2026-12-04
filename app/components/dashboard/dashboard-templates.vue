@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * "Mulai dari Rute Kelana" on the home page: wide route banners in a row you
+ * "Mulai dari Rute Kelana" on the home page: route polaroids in a row you
  * swipe or scroll sideways, with dots and arrows underneath. Nothing moves on
- * its own; the row snaps card by card.
+ * its own.
  */
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -48,29 +48,27 @@ watch(picks, () => nextTick(update))
   <section v-if="picks.length" aria-labelledby="home-routes-title" class="flex flex-col gap-4 mt-2">
     <div class="flex justify-between items-end gap-4">
       <div>
-        <h2 id="home-routes-title" class="font-display text-[20px] font-600">{{ $t('app.templates.startTitle') }}</h2>
+        <h2 id="home-routes-title" class="font-display text-[22px] font-700">{{ $t('app.templates.startTitle') }}</h2>
         <p class="text-[14px] text-muted mt-1">{{ $t('app.templates.startSub') }}</p>
       </div>
       <NuxtLink :to="localePath('/rute')" class="min-h-11 inline-flex items-center gap-1 text-[14px] font-600 text-teal-700 hover:text-teal-600 shrink-0 transition-colors">{{ $t('app.templates.seeAll') }} <i class="i-lucide-arrow-right text-[16px]" aria-hidden="true" /></NuxtLink>
     </div>
 
-    <!-- -m/p of 6px leaves room for the focus outline without clipping -->
+    <!-- padding leaves room for the tape, the tilt and the focus outline -->
     <div
       ref="track"
-      class="route-track relative flex gap-5 overflow-x-auto snap-x snap-mandatory p-[6px] -m-[6px]"
+      class="route-track relative flex gap-6 overflow-x-auto snap-x snap-proximity p-[28px_6px_30px] -m-[6px] -my-[16px]"
       role="region"
       :aria-label="t('app.templates.carousel')"
       @scroll.passive="update"
     >
-      <div
+      <RoutePolaroid
         v-for="(tp, i) in picks"
         :key="tp.id"
-        class="snap-start shrink-0 w-[86%] sm:w-[70%] lg:w-[62%] xl:w-[46%]"
-        role="group"
-        :aria-label="t('app.templates.slide', { n: i + 1, total: picks.length })"
-      >
-        <RouteBanner :route="tp" />
-      </div>
+        :route="tp"
+        :index="i"
+        class="snap-start shrink-0 w-[236px] sm:w-[256px]"
+      />
     </div>
 
     <div v-if="picks.length > 1" class="flex items-center justify-between gap-4">

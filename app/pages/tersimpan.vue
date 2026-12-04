@@ -9,8 +9,8 @@ const empty = computed(() => !data.value.guides.length && !data.value.places.len
 
 <template>
   <div class="flex-1 w-full max-w-[1100px] mx-auto p-[30px_20px_64px] md:p-[30px_32px_72px] flex flex-col gap-7 anim-rise">
-    <div>
-      <div class="font-display text-[clamp(26px,5vw,34px)] font-700">Tersimpan</div>
+    <div class="app-sky">
+      <div class="font-display text-[32px] sm:text-[40px] font-700 tracking-[-.02em] leading-[1.1]">Tersimpan</div>
       <div class="text-[14px] text-muted mt-[4px]">Destinasi dan tempat dari Kurasi Kelana yang kamu simpan.</div>
     </div>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Trip } from '~/types/domain'
 import { matKey } from '~/utils/motifs'
+import { tripCover } from '~/utils/categories'
 
 const props = defineProps<{ trip: Trip }>()
 const ui = useUiStore()
@@ -12,6 +13,7 @@ const editable = computed(() => canEdit(props.trip))
 const owner = computed(() => isOwner(props.trip))
 
 const locked = computed(() => props.trip.status === 'live')
+const cover = computed(() => tripCover(props.trip))
 const typeLabel = computed(() => t('cat.' + matKey(props.trip.mat)))
 const activeBudget = computed(
   () => props.trip.budgets.find((b) => b.id === props.trip.activeBudget) || props.trip.budgets[0],
@@ -25,7 +27,7 @@ const budgetChip = computed(() => {
 </script>
 
 <template>
-  <div data-trip-header class="bg-white border-b border-sand-line md:sticky md:top-[var(--topbar-h)] z-30">
+  <div data-trip-header class="paper-map md:sticky md:top-[var(--topbar-h)] z-30">
     <NuxtLink v-if="isLocked(trip.id)" :to="localePath('/langganan')" class="flex items-center justify-center gap-2 bg-warn-bg text-warn-fg px-4 py-2 text-[14px] font-600 text-center">
       <i class="i-lucide-lock text-[14px] shrink-0" aria-hidden="true" /> {{ $t('billing.lockedTrip') }}
     </NuxtLink>
@@ -40,10 +42,18 @@ const budgetChip = computed(() => {
         </span>
       </NuxtLink>
 
+      <!-- the trip's photo, taped to the page (wide screens) -->
+      <div class="hidden md:block relative shrink-0 w-[92px] bg-white p-[5px_5px_9px] rounded-[4px] lx-tape -rotate-3 shadow-[0_14px_22px_-14px_rgba(16,38,43,.6)] [--tape:#F6C453] after:!w-[54px] after:!h-[18px] after:!-ml-[27px] after:!-top-[10px]" aria-hidden="true">
+        <div class="relative aspect-square overflow-hidden rounded-[2px] bg-sand-100">
+          <img v-if="cover" :src="cover" alt="" class="absolute inset-0 w-full h-full object-cover">
+          <CoreCover v-else :mat="trip.mat" :photo-size="0" class="!absolute inset-0" />
+        </div>
+      </div>
+
       <!-- phones: always its own row under back + actions (a 0 flex-basis let it squeeze in beside them) -->
       <div class="flex-[1_1_100%] md:flex-1 min-w-0 md:min-w-[220px] order-2 md:order-none">
         <!-- 2 lines before clamping: long trip names stay readable on narrow phones -->
-        <div class="font-display text-[20px] md:text-[28px] font-600 leading-tight line-clamp-2 break-words" :title="trip.name">{{ trip.name }}</div>
+        <div class="font-display text-[24px] md:text-[32px] font-700 tracking-[-.015em] leading-tight line-clamp-2 break-words" :title="trip.name">{{ trip.name }}</div>
         <div class="flex items-center gap-2 flex-wrap text-[14px] text-ink-2 mt-1">
           <span class="truncate">{{ trip.place }} · {{ trip.dates }}</span>
           <span class="hidden sm:inline text-muted">· {{ $t('app.header.people', { n: trip.people }) }}</span>

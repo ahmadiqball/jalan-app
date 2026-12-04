@@ -92,7 +92,7 @@ async function cancel() {
 
 <template>
   <div class="flex-1 w-full max-w-[860px] mx-auto p-[30px_16px_60px] md:p-[30px_32px_60px] flex flex-col gap-5 anim-rise">
-    <div class="font-display text-[32px] font-600">{{ $t('billing.mine.title') }}</div>
+    <div class="app-sky font-display text-[32px] sm:text-[40px] font-700 tracking-[-.02em] leading-[1.1]">{{ $t('billing.mine.title') }}</div>
 
     <div v-if="checking" class="card p-[14px_18px] text-[14px] text-ink-2 flex items-center gap-2">
       <i class="i-lucide-loader-circle animate-spin text-teal-600 text-[16px]" /> {{ $t('billing.checking') }}

@@ -30,9 +30,9 @@ onMounted(() => {
 
 <template>
   <div class="flex-1 w-full max-w-[1200px] mx-auto p-[30px_16px_60px] md:p-[30px_32px_60px] flex flex-col gap-5 anim-rise">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="app-sky flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-[560px]">
-        <div class="font-display text-[32px] font-600">{{ $t('billing.title') }}</div>
+        <div class="font-display text-[32px] sm:text-[40px] font-700 tracking-[-.02em] leading-[1.1]">{{ $t('billing.title') }}</div>
         <p class="text-[16px] text-ink-2 mt-[5px]">{{ $t('billing.subtitle') }}</p>
       </div>
       <BillingPeriodSwitch v-model="period" />

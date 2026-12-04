@@ -104,6 +104,7 @@ export default defineNuxtConfig({
     '@unocss/reset/tailwind.css',
     '~/designs/tokens.css',
     '~/designs/base.css',
+    '~/designs/scrapbook.css',
   ],
 
   runtimeConfig: {
