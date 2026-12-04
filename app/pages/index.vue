@@ -219,11 +219,9 @@ onBeforeUnmount(() => {
       <section ref="hero" class="hero" aria-labelledby="hero-title">
         <div class="hero-stick">
           <LandingScrollGlobe :progress="heroP" @at="onGlobe" />
+          <LandingHeroSky :out="introOut" />
           <div class="hero-shade" aria-hidden="true" />
           <div class="hero-intro" :style="{ opacity: 1 - introOut, transform: `translateY(${-introOut * 60}px)`, pointerEvents: introOut > 0.6 ? 'none' : 'auto' }">
-            <p class="inline-flex gap-2 items-center text-[14px] font-600 text-teal-700 bg-paper/80 rounded-pill px-3 py-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-teal-600" aria-hidden="true" /> {{ $t('landing.hero.badge') }}
-            </p>
             <h1 id="hero-title" class="hero-title font-display">
               <span class="block"><span v-for="(w, i) in title1" :key="'a' + i" class="word-mask"><span class="word" :style="{ animationDelay: i * 70 + 'ms' }">{{ w }}</span></span></span>
               <span class="block text-teal-700"><span v-for="(w, i) in title2" :key="'b' + i" class="word-mask"><span class="word" :style="{ animationDelay: (title1.length + i) * 70 + 'ms' }">{{ w }}</span></span></span>
@@ -566,9 +564,10 @@ onBeforeUnmount(() => {
 /* pinned hero: the section is tall, the stage sticks while the scroll drives the globe */
 /* tucked under the 64px sticky header so the stage is exactly one screen from the start */
 .hero { position: relative; height: 320vh; margin-top: calc(-64px - var(--safe-t, 0px)); }
-.hero-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(120% 80% at 50% 0%, #FDF3E7 0%, #FBFAF5 55%); }
-.hero-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(251, 250, 245, .85) 0%, rgba(251, 250, 245, 0) 42%, rgba(251, 250, 245, 0) 78%, #FBFAF5 100%); }
-.hero-intro { position: absolute; left: 0; right: 0; top: calc(64px + var(--safe-t, 0px) + 7vh); text-align: center; padding: 0 20px; will-change: transform, opacity; }
+/* a morning sky: blue up top, warming to sunrise peach where the globe rises */
+.hero-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: linear-gradient(180deg, #BFE2EE 0%, #D9EEF2 26%, #FCEBD9 62%, #FDE3CC 100%); }
+.hero-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 46% at 50% 36%, rgba(255, 253, 247, .55) 0%, rgba(255, 253, 247, 0) 70%); }
+.hero-intro { position: absolute; left: 0; right: 0; top: calc(64px + var(--safe-t, 0px) + 11vh); text-align: center; padding: 0 20px; will-change: transform, opacity; }
 .hero-title { font-size: clamp(42px, 7vw, 92px); font-weight: 600; line-height: 1; letter-spacing: -.035em; margin: 18px auto 0; }
 .word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-right: .22em; }
 .word-mask:last-child { margin-right: 0; }
@@ -577,9 +576,9 @@ onBeforeUnmount(() => {
 .hero-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #33474C; transition: opacity .3s; }
 .hint-line { width: 2px; height: 34px; border-radius: 2px; background: linear-gradient(#B8521F, rgba(184, 82, 31, 0)); animation: hint 1.8s ease-in-out infinite; transform-origin: top; }
 @keyframes hint { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
-.hero-stats { position: absolute; left: 20px; bottom: 24px; background: rgba(255, 255, 255, .92); border: 1px solid #EDE9DA; border-radius: 20px; padding: 14px 18px; box-shadow: 0 20px 40px -24px rgba(16, 38, 43, .35); opacity: 0; transform: translateY(12px); transition: opacity .4s, transform .4s; }
+.hero-stats { position: absolute; z-index: 2; left: 16px; top: calc(64px + var(--safe-t, 0px) + 14px); background: rgba(255, 255, 255, .92); border: 1px solid #EDE9DA; border-radius: 20px; padding: 14px 18px; box-shadow: 0 20px 40px -24px rgba(16, 38, 43, .35); opacity: 0; transform: translateY(-12px); transition: opacity .4s, transform .4s; }
 .hero-stats.on { opacity: 1; transform: none; }
-@media (min-width: 768px) { .hero-stats { left: max(32px, calc(50% - 568px)); bottom: 36px; } }
+@media (min-width: 768px) { .hero-stats { left: max(32px, calc(50% - 568px)); top: calc(64px + var(--safe-t, 0px) + 24px); } }
 @media (prefers-reduced-motion: reduce) { .word, .hint-line { animation: none; } }
 /* ---- sections below the hero ---- */
 .eyebrow-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; }
