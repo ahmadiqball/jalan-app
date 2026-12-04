@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   const resolved = await Promise.all(
     placeRows.map(async (p) => {
       const d = p ? await repo.destinations.getById(p.destinationId) : null
-      return paid || d?.isPublic ? { ...p, destinationSlug: d?.slug || '' } : null
+      return paid || d?.isPublic ? { ...withPlaceCoords(p!), destinationSlug: d?.slug || '', destinationName: d?.name || '' } : null
     }),
   )
   const places = resolved.filter(Boolean)

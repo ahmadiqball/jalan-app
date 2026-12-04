@@ -4,7 +4,7 @@ interface SavedData {
   guideIds: string[]
   placeIds: string[]
   guides: Destination[]
-  places: (Place & { destinationSlug?: string })[]
+  places: (Place & { destinationSlug?: string, destinationName?: string })[]
 }
 
 /** Per-user bookmarks ("Simpan"). Shared reactive state across the app. */

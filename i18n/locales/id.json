@@ -601,6 +601,16 @@
       "nearTitle": "Di dekat sini",
       "nearM": "± {n} m",
       "nearKm": "± {n} km"
+    },
+    "saved": {
+      "title": "Tersimpan",
+      "sub": "Destinasi dan tempat dari Kurasi Kelana yang kamu simpan, di satu peta.",
+      "emptyTitle": "Belum ada yang disimpan",
+      "emptyBody": "Ketuk ikon simpan di destinasi atau tempat Kurasi Kelana, nanti semuanya terkumpul di sini.",
+      "explore": "Jelajahi Kurasi Kelana",
+      "mapAria": "Peta tempat yang kamu simpan",
+      "placeCount": "Destinasi disimpan | 1 tempat disimpan | {n} tempat disimpan",
+      "destOnly": "Destinasinya kamu simpan; tempat di dalamnya belum."
     }
   },
   "landing": {
@@ -947,7 +957,12 @@
     "pwSet": "Kata sandi dibuat. Sekarang kamu bisa masuk dengan email juga.",
     "pwChanged": "Kata sandi diganti",
     "forgotNote": "Lupa kata sandi? Masuk dengan Google, lalu buat yang baru di sini.",
-    "methodsSubTeam": "Akun ini dibuat oleh tim Kelana dan masuk dengan email dan kata sandi."
+    "methodsSubTeam": "Akun ini dibuat oleh tim Kelana dan masuk dengan email dan kata sandi.",
+    "passport": "Paspor",
+    "name": "Nama",
+    "plan": "Paket",
+    "planTeam": "Tim Kelana",
+    "planNone": "Belum berlangganan"
   },
   "demo": {
     "title": "Contoh trip",

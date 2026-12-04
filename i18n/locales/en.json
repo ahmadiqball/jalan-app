@@ -601,6 +601,16 @@
       "nearTitle": "Close by",
       "nearM": "about {n} m",
       "nearKm": "about {n} km"
+    },
+    "saved": {
+      "title": "Saved",
+      "sub": "Destinations and places from Kurasi Kelana you saved, on one map.",
+      "emptyTitle": "Nothing saved yet",
+      "emptyBody": "Tap the save icon on a Kurasi Kelana destination or place and it will collect here.",
+      "explore": "Explore Kurasi Kelana",
+      "mapAria": "Map of the places you saved",
+      "placeCount": "Destination saved | 1 place saved | {n} places saved",
+      "destOnly": "You saved the destination; none of its places yet."
     }
   },
   "landing": {
@@ -947,7 +957,12 @@
     "pwSet": "Password created. You can now sign in with your email too.",
     "pwChanged": "Password changed",
     "forgotNote": "Forgot your password? Sign in with Google, then create a new one here.",
-    "methodsSubTeam": "This account was set up by the Kelana team and signs in with email and password."
+    "methodsSubTeam": "This account was set up by the Kelana team and signs in with email and password.",
+    "passport": "Passport",
+    "name": "Name",
+    "plan": "Plan",
+    "planTeam": "Kelana team",
+    "planNone": "No plan yet"
   },
   "demo": {
     "title": "Sample trip",
