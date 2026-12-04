@@ -71,3 +71,8 @@
 /* a postmark-style stamp */
 .stamp { display: inline-flex; align-items: center; gap: 4px; border: 2px solid currentColor; border-radius: 8px; padding: 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; rotate: -4deg; }
 @media (prefers-reduced-motion: reduce) { .polaroid { transition: none; } }
+
+/* opening a Rute Kelana book: its cover flies from the shelf to the book page */
+::view-transition-group(route-book) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(route-book), ::view-transition-new(route-book) { height: 100%; object-fit: cover; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }

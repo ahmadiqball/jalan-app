@@ -154,7 +154,20 @@
       "prev": "Previous route",
       "next": "Next route",
       "slide": "Route {n} of {total}",
-      "carousel": "Rute Kelana routes"
+      "carousel": "Rute Kelana routes",
+      "shelfSub": "Trip guidebooks we put together day by day, budget included. Pick one off the shelf, open it, then make it your trip.",
+      "lenFilter": "Filter by length",
+      "len": {
+        "all": "All",
+        "short": "Weekend",
+        "mid": "4–5 days",
+        "long": "A week"
+      },
+      "bookN": "Book {n}",
+      "open": "Open the book",
+      "openHint": "Or click its cover.",
+      "openBook": "Open the book {name}",
+      "shelfAria": "Rute Kelana shelf. Use the left and right arrow keys to pick a book."
     },
     "header": {
       "people": "{n} people",
@@ -436,7 +449,24 @@
       "length1": "1 day",
       "lengthN": "{d} days, {n} nights",
       "seoTitle": "{name} · Rute Kelana",
-      "seoDesc": "A {n}-day route in {place} put together by Kelana, with the reasons, tips and budget."
+      "seoDesc": "A {n}-day route in {place} put together by Kelana, with the reasons, tips and budget.",
+      "contents": "Contents",
+      "chapterIntro": "Introduction",
+      "chapterBudget": "Budget",
+      "chapters": "Chapters",
+      "pageN": "p. {n}",
+      "prevPage": "Previous page",
+      "nextPage": "Next page",
+      "stepsTitle": "Today, step by step",
+      "stepN": "Step {n}",
+      "free": "Free",
+      "fromPlace": "from {place}",
+      "shelf": "Rute Kelana shelf",
+      "turn": "Turn the page",
+      "dayToday": "Today",
+      "dayCost": "Spent today",
+      "dayStops": "{n} stops",
+      "endpaper": "Happy travels"
     },
     "kurasi": {
       "title": "Kurasi Kelana",

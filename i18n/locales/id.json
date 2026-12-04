@@ -154,7 +154,20 @@
       "prev": "Rute sebelumnya",
       "next": "Rute berikutnya",
       "slide": "Rute {n} dari {total}",
-      "carousel": "Daftar Rute Kelana"
+      "carousel": "Daftar Rute Kelana",
+      "shelfSub": "Buku panduan trip yang sudah kami susun hari demi hari, lengkap dengan anggaran. Pilih satu dari rak, buka, lalu jadikan tripmu.",
+      "lenFilter": "Filter lama trip",
+      "len": {
+        "all": "Semua",
+        "short": "Akhir pekan",
+        "mid": "4–5 hari",
+        "long": "Seminggu"
+      },
+      "bookN": "Buku {n}",
+      "open": "Buka buku",
+      "openHint": "Atau klik sampulnya.",
+      "openBook": "Buka buku {name}",
+      "shelfAria": "Rak Rute Kelana. Pakai tombol panah kiri dan kanan untuk memilih buku."
     },
     "header": {
       "people": "{n} orang",
@@ -436,7 +449,24 @@
       "length1": "{d} hari",
       "lengthN": "{d} hari {n} malam",
       "seoTitle": "{name} · Rute Kelana",
-      "seoDesc": "Rute {n} hari di {place} yang disusun Kelana, lengkap dengan alasan, tips, dan anggaran."
+      "seoDesc": "Rute {n} hari di {place} yang disusun Kelana, lengkap dengan alasan, tips, dan anggaran.",
+      "contents": "Isi buku",
+      "chapterIntro": "Pengantar",
+      "chapterBudget": "Anggaran",
+      "chapters": "Bab buku",
+      "pageN": "hal. {n}",
+      "prevPage": "Halaman sebelumnya",
+      "nextPage": "Halaman berikutnya",
+      "stepsTitle": "Langkah hari ini",
+      "stepN": "Langkah {n}",
+      "free": "Gratis",
+      "fromPlace": "dari {place}",
+      "shelf": "Rak Rute Kelana",
+      "turn": "Balik halaman",
+      "dayToday": "Hari ini",
+      "dayCost": "Biaya hari ini",
+      "dayStops": "{n} tempat",
+      "endpaper": "Selamat jalan"
     },
     "kurasi": {
       "title": "Kurasi Kelana",
