@@ -131,4 +131,26 @@ export async function ruteCases() {
       t.check(await t.page.locator('[data-en-state="missing"]').count() === missing - 1, 'setelah diisi, sel tidak merah lagi')
       await t.shot('satu teks english diisi')
     })
+
+  await runCase({ id: 'R7', area: 'Rute & Kurasi', title: 'Cari rute: kata, peta, dan link yang dibagikan', story: 'Pengunjung mencari "ijen" dan rak tinggal satu buku; lalu mengetuk Sumba di peta dan rak berisi dua buku Sumba. Link dengan filter membuka rak yang sama.' },
+    { user: null }, async (t) => {
+      const p = t.page
+      await t.go('/rute')
+      await p.getByRole('searchbox').fill('ijen')
+      await t.pause(600)
+      t.check(await p.locator('.book').count() === 1, `satu buku tersisa (${await p.locator('.book').count()})`)
+      t.check(/Bromo/.test(await p.locator('.book.on').innerText()), 'buku Bromo–Ijen yang tampil')
+      t.check(/[?&]q=ijen/.test(p.url()), 'kata pencarian ada di URL')
+      await t.shot('cari ijen')
+      await p.getByRole('button', { name: 'Hapus filter' }).first().click()
+      await p.locator('.sm-area', { hasText: 'Sumba' }).waitFor({ timeout: 20000 })
+      await p.locator('.sm-area', { hasText: 'Sumba' }).click()
+      await t.pause(800)
+      t.check(await p.locator('.book').count() === 2, `dua buku Sumba (${await p.locator('.book').count()})`)
+      t.check(/[?&]di=sumba/.test(p.url()), 'area ada di URL')
+      await t.shot('sumba dari peta')
+      await t.go('/rute?di=sumba&len=long')
+      await t.pause(800)
+      t.check(await p.locator('.book').count() === 1, 'link dengan filter membuka rak yang sama (Sumba seminggu)')
+    })
 }

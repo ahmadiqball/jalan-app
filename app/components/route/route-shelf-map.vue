@@ -1,55 +1,67 @@
 <script setup lang="ts">
 import type { Trip } from '~/types/domain'
-import type { MapLine, MapPin } from '~/components/maps/maps-canvas.vue'
-import { placeAt } from '~/utils/places-geo'
-import { bookLook, bookNo, sizedPhoto, stopAt } from '~/utils/route-book'
+import type { MapPin } from '~/components/maps/maps-canvas.vue'
+import { placeArea } from '~/utils/places-geo'
+import { dayColor, stopAt } from '~/utils/route-book'
 
 /**
- * Where the shelf's books go, on a real map in the teal landing style. Every
- * route is a numbered dot in its spine colour with its stops drawn as a faint
- * string; the book in the middle of the shelf lights its string up, shows its
- * cover photo, and the map flies to it. Picking a dot brings that book out.
+ * Finding a route on the map: one pin per area with how many books go there.
+ * Picking a pin narrows the shelf to that area and the map zooms in; the book
+ * that's out shows its stops as numbered pins in its day colours. No lines:
+ * the stops speak for themselves.
  */
-const props = defineProps<{ books: { route: Trip, n: number }[], activeId?: string }>()
-const emit = defineEmits<{ pick: [id: string] }>()
+const props = defineProps<{
+  books: { route: Trip, n: number }[]
+  /** ids that pass the shelf's other filters (search, length) */
+  matching: Set<string>
+  activeId?: string
+  area: string | null
+}>()
+const emit = defineEmits<{ area: [key: string | null] }>()
 
-const placed = computed(() => props.books.map((b) => {
-  const stops = b.route.days.flatMap((d) => d.acts.map(stopAt)).filter((x): x is [number, number] => !!x)
-  // the dot sits on the first stop with a spot, else on the destination
-  const spot = placeAt(`${b.route.name} ${b.route.place || ''}`)
-  const at = spot || stops[0] || null
-  return { ...b, stops, at, look: bookLook(b.n) }
-}).filter((p) => p.at))
+const areas = computed(() => {
+  const by = new Map<string, { key: string, label: string, at: [number, number], ids: string[] }>()
+  for (const b of props.books) {
+    const a = placeArea(`${b.route.name} ${b.route.place || ''}`)
+    if (!a) continue
+    const g = by.get(a.key) || { ...a, ids: [] }
+    g.ids.push(b.route.id)
+    by.set(a.key, g)
+  }
+  return [...by.values()]
+})
+const activeArea = computed(() => areas.value.find((a) => a.ids.includes(props.activeId || ''))?.key)
+const active = computed(() => props.books.find((b) => b.route.id === props.activeId))
 
-const on = computed(() => placed.value.find((p) => p.route.id === props.activeId))
-
-const lines = computed<MapLine[]>(() => placed.value.map((p) => ({
-  id: p.route.id,
-  coords: p.stops,
-  color: p.route.id === props.activeId ? '#F6C453' : '#FFFFFF',
-  width: p.route.id === props.activeId ? 3 : 1.6,
-  dim: p.route.id !== props.activeId,
-})))
-
-// routes at the same spot fan out so every dot stays clickable
 const pins = computed<MapPin[]>(() => {
-  const seen = new Map<string, number>()
-  const out: MapPin[] = placed.value.map((p) => {
-    const key = p.at!.join()
-    const k = seen.get(key) || 0
-    seen.set(key, k + 1)
-    return { id: 'b' + p.route.id, at: p.at!, offset: [k * 22, -k * 8], z: p.route.id === props.activeId ? 3 : 2, p }
+  const out: MapPin[] = []
+  // the book that's out: its stops, numbered by day (repeat visits share a pin)
+  const b = active.value
+  if (b && props.area) {
+    const seen = new Set<string>()
+    b.route.days.forEach((d, di) => d.acts.forEach((a) => {
+      const at = stopAt(a)
+      if (!at || seen.has(at.join())) return
+      seen.add(at.join())
+      out.push({ id: `s-${a.id}`, at, kind: 'stop', day: di + 1, color: dayColor(di), title: a.place || a.title, z: 1 })
+    }))
+  }
+  // names only where they won't pile up: few matches, the open book's area, or zoomed into one
+  const lit = areas.value.filter((a) => a.ids.some((id) => props.matching.has(id))).length
+  areas.value.forEach((a, i) => {
+    const n = a.ids.filter((id) => props.matching.has(id)).length
+    out.push({ id: 'a-' + a.key, at: a.at, kind: 'area', a, n, i, named: !!props.area || a.key === activeArea.value || (n > 0 && lit <= 3), z: a.key === props.area || a.key === activeArea.value ? 4 : 3 })
   })
-  if (on.value) out.push({ id: 'photo-' + on.value.route.id, at: on.value.at!, anchor: 'bottom', offset: [0, -24], z: 4, p: on.value })
   return out
 })
 
 const fit = computed<[number, number][]>(() => {
-  const p = on.value
-  if (!p) return []
-  if (p.stops.length > 1) return p.stops
-  const [x, y] = p.at!
-  return [[x - 0.6, y - 0.5], [x + 0.6, y + 0.5]]
+  const a = areas.value.find((x) => x.key === props.area)
+  if (!a) return areas.value.map((x) => x.at)
+  const pts = props.books.filter((b) => a.ids.includes(b.route.id)).flatMap((b) => b.route.days.flatMap((d) => d.acts.map(stopAt))).filter((x): x is [number, number] => !!x)
+  if (pts.length > 1) return pts
+  const [x, y] = a.at
+  return [[x - 0.5, y - 0.4], [x + 0.5, y + 0.4]]
 })
 </script>
 
@@ -57,31 +69,29 @@ const fit = computed<[number, number][]>(() => {
   <ClientOnly>
     <MapsCanvas
       variant="teal"
-      :lines="lines"
       :pins="pins"
       :fit="fit"
-      :pad="{ top: 150, bottom: 40, left: 50, right: 50 }"
-      :max-zoom="10"
+      :pad="area ? { top: 60, bottom: 40, left: 40, right: 40 } : { top: 70, bottom: 40, left: 60, right: 60 }"
+      :max-zoom="area ? 11 : 6"
       :zoom="4.2"
-      :center="[114, -6]"
+      :center="[114, -5]"
       :label="$t('app.templates.mapAria')"
       class="sm-map"
     >
       <template #pin="{ pin }">
-        <div v-if="pin.id.startsWith('photo')" class="sm-photo" aria-hidden="true">
-          <img v-if="(pin.p as any).route.cover" :src="sizedPhoto((pin.p as any).route.cover, 330)" alt="">
-          <span>{{ ((pin.p as any).route.place || '').split(',')[0] }}</span>
-        </div>
+        <span v-if="pin.kind === 'stop'" class="sm-stop pin-drop" :style="{ 'background': pin.color as string, '--d': (pin.day as number) * 70 + 'ms' }" :title="pin.title as string">{{ pin.day }}</span>
         <button
           v-else
           type="button"
-          class="sm-dot"
-          :class="{ on: (pin.p as any).route.id === activeId }"
-          :style="{ '--bg': (pin.p as any).look.bg, '--fg': (pin.p as any).look.fg }"
-          :aria-label="(pin.p as any).route.name"
-          :aria-pressed="(pin.p as any).route.id === activeId"
-          @click="emit('pick', (pin.p as any).route.id)"
-        >{{ bookNo((pin.p as any).n) }}</button>
+          class="sm-area pin-drop"
+          :class="{ on: (pin.a as any).key === area, mine: (pin.a as any).key === activeArea, none: !pin.n, named: pin.named }"
+          :style="{ '--d': 150 + (pin.i as number) * 70 + 'ms' }"
+          :aria-pressed="(pin.a as any).key === area"
+          :aria-label="$t('app.templates.areaPin', { place: (pin.a as any).label, n: pin.n }, pin.n as number)"
+          @click="emit('area', (pin.a as any).key === area ? null : (pin.a as any).key)"
+        >
+          <span class="sm-area-n">{{ pin.n }}</span><span class="sm-area-l">{{ (pin.a as any).label }}</span>
+        </button>
       </template>
     </MapsCanvas>
     <template #fallback><div class="sm-map" /></template>
@@ -89,14 +99,18 @@ const fit = computed<[number, number][]>(() => {
 </template>
 
 <style scoped>
-.sm-map { min-height: 320px; height: 100%; border-radius: 24px; background: #1C7A7C; box-shadow: 0 24px 40px -28px rgba(16, 38, 43, .7); }
-.sm-dot { min-width: 28px; height: 28px; padding: 0 5px; border-radius: 999px; border: 2px solid #fff; background: var(--bg); color: var(--fg); font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; transition: scale .2s; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .6); }
-.sm-dot:hover { scale: 1.15; }
-.sm-dot.on { border-color: #F6C453; scale: 1.18; }
-.sm-dot:focus-visible { outline: 3px solid #F6C453; outline-offset: 2px; }
-.sm-photo { width: 96px; background: #fff; padding: 5px 5px 6px; border-radius: 6px; rotate: -3deg; box-shadow: 0 16px 26px -12px rgba(0, 0, 0, .6); pointer-events: none; animation: smIn .5s cubic-bezier(.2, 1.3, .4, 1) both; }
-.sm-photo img { width: 100%; height: 68px; object-fit: cover; display: block; border-radius: 2px; }
-.sm-photo span { display: block; padding-top: 4px; font-size: 11px; font-weight: 700; text-align: center; color: #10262B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@keyframes smIn { from { opacity: 0; transform: translateY(14px) scale(.8); } }
-@media (prefers-reduced-motion: reduce) { .sm-photo { animation: none; } }
+.sm-map { min-height: 300px; height: 100%; border-radius: 24px; background: #1C7A7C; box-shadow: 0 24px 40px -28px rgba(16, 38, 43, .7); }
+.sm-area { display: inline-flex; align-items: center; gap: 0; height: 34px; padding: 0 4px; border-radius: 999px; background: #fff; color: #10262B; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 10px 18px -8px rgba(0, 0, 0, .55); transition: scale .2s cubic-bezier(.2, 1.4, .4, 1), background .2s, color .2s; }
+.sm-area:hover { scale: 1.08; }
+/* the name folds away unless there's room for it; hover or focus unfolds it */
+.sm-area-l { max-width: 0; overflow: hidden; transition: max-width .25s ease, padding .25s ease; }
+.sm-area.named .sm-area-l, .sm-area:hover .sm-area-l, .sm-area:focus-visible .sm-area-l { max-width: 160px; padding: 0 9px 0 7px; }
+.sm-area:hover, .sm-area:focus-visible { z-index: 5; }
+.sm-area-n { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: #F6C453; color: #10262B; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sm-area.mine { box-shadow: 0 0 0 3px #F6C453, 0 10px 18px -8px rgba(0, 0, 0, .55); }
+.sm-area.on { background: #10262B; color: #fff; }
+.sm-area.none { opacity: .55; }
+.sm-area.none .sm-area-n { background: #E8E1D0; }
+.sm-area:focus-visible { outline: 3px solid #F6C453; outline-offset: 2px; }
+.sm-stop { width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 800; border: 2px solid #fff; box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .7); font-variant-numeric: tabular-nums; }
 </style>

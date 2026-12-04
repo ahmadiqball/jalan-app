@@ -88,4 +88,6 @@
 }
 /* pins wait for the map to fade in before they land */
 .k-map:not(.is-ready) .pin-drop { animation-play-state: paused; }
+/* a hovered or focused pin comes in front of its neighbours */
+.maplibregl-marker:has(:hover), .maplibregl-marker:has(:focus-visible) { z-index: 10 !important; }
 @media (prefers-reduced-motion: reduce) { .pin-drop { animation: none; } }

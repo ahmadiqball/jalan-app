@@ -168,7 +168,17 @@
       "openHint": "Atau klik sampulnya.",
       "openBook": "Buka buku {name}",
       "shelfAria": "Rak Rute Kelana. Pakai tombol panah kiri dan kanan untuk memilih buku.",
-      "mapAria": "Peta Rute Kelana. Pilih nomor buku untuk mengambilnya dari rak."
+      "mapAria": "Peta Rute Kelana. Pilih nomor buku untuk mengambilnya dari rak.",
+      "areaPin": "{place}: {n} buku",
+      "findTitle": "Cari rute",
+      "searchLabel": "Cari rute",
+      "searchPh": "Cari tempat atau nama rute, mis. Kawah Ijen",
+      "clearSearch": "Hapus pencarian",
+      "found": "Tidak ada buku | 1 buku | {n} buku",
+      "inArea": "di {place}",
+      "clearAll": "Hapus filter",
+      "mapHint": "Ketuk tempat di peta untuk melihat rute ke sana.",
+      "noneFound": "Belum ada buku yang cocok."
     },
     "header": {
       "people": "{n} orang",

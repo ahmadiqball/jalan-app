@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { Activity } from '~/types/domain'
-import type { MapLine, MapPin } from '~/components/maps/maps-canvas.vue'
+import type { MapPin } from '~/components/maps/maps-canvas.vue'
 import { sizedPhoto, stopAt } from '~/utils/route-book'
 
 /**
- * A guidebook map: the stops as numbered dots joined by a dashed string, and
+ * A guidebook map: the stops as numbered pins (no connecting lines), and
  * the photographs taped on beside their stop. Pass one day's stops for a day
  * map, or several days (each with its colour) for the whole route.
  */
@@ -20,7 +20,6 @@ const located = computed(() => props.days.map((d) => ({
 })))
 const one = computed(() => props.days.length === 1)
 
-const lines = computed<MapLine[]>(() => located.value.map((d, i) => ({ id: 'd' + i, coords: d.stops.map((s) => s.at), color: d.color, width: one.value ? 3.5 : 3 })))
 const pins = computed<MapPin[]>(() => {
   const out: MapPin[] = []
   const seen = new Set<string>()
@@ -43,7 +42,6 @@ const empty = computed(() => fit.value.length === 0)
       <MapsCanvas
         v-if="!empty"
         variant="paper"
-        :lines="lines"
         :pins="pins"
         :fit="fit"
         :pad="{ top: photos ? 110 : 44, bottom: 58, left: 44, right: 44 }"

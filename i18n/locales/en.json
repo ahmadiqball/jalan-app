@@ -168,7 +168,17 @@
       "openHint": "Or click its cover.",
       "openBook": "Open the book {name}",
       "shelfAria": "Rute Kelana shelf. Use the left and right arrow keys to pick a book.",
-      "mapAria": "Map of Rute Kelana. Pick a book number to take it off the shelf."
+      "mapAria": "Map of Rute Kelana. Pick a book number to take it off the shelf.",
+      "areaPin": "{place}: {n} book | {place}: {n} book | {place}: {n} books",
+      "findTitle": "Find a route",
+      "searchLabel": "Search routes",
+      "searchPh": "Search a place or route, e.g. Kawah Ijen",
+      "clearSearch": "Clear search",
+      "found": "No books | 1 book | {n} books",
+      "inArea": "in {place}",
+      "clearAll": "Clear filters",
+      "mapHint": "Tap a place on the map to see the routes that go there.",
+      "noneFound": "No books match yet."
     },
     "header": {
       "people": "{n} people",
