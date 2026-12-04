@@ -167,7 +167,8 @@
       "open": "Buka buku",
       "openHint": "Atau klik sampulnya.",
       "openBook": "Buka buku {name}",
-      "shelfAria": "Rak Rute Kelana. Pakai tombol panah kiri dan kanan untuk memilih buku."
+      "shelfAria": "Rak Rute Kelana. Pakai tombol panah kiri dan kanan untuk memilih buku.",
+      "mapAria": "Peta Rute Kelana. Pilih nomor buku untuk mengambilnya dari rak."
     },
     "header": {
       "people": "{n} orang",
@@ -466,7 +467,16 @@
       "dayToday": "Hari ini",
       "dayCost": "Biaya hari ini",
       "dayStops": "{n} tempat",
-      "endpaper": "Selamat jalan"
+      "endpaper": "Selamat jalan",
+      "samePlace": "Masih di tempat yang sama",
+      "hop": {
+        "walk": "Jalan kaki",
+        "ride": "Naik kendaraan",
+        "far": "Terbang"
+      },
+      "routeMap": "Peta rute",
+      "routeMapAria": "Peta rute {name}, satu garis per hari",
+      "dayMapAria": "Peta hari {n}: tempat-tempat yang dikunjungi, berurutan"
     },
     "kurasi": {
       "title": "Kurasi Kelana",
@@ -551,7 +561,22 @@
         "makan": "Makan & minum",
         "aktivitas": "Aktivitas",
         "hidden_gem": "Hidden gem"
-      }
+      },
+      "areaFilter": "Filter area",
+      "areas": "Area",
+      "shownCount": "{n} tempat",
+      "notOnMap": "{n} belum ada di peta",
+      "showOnMap": "Tunjukkan {name} di peta",
+      "onMap": "Peta",
+      "mapAria": "Peta tempat-tempat pilihan",
+      "closeCard": "Tutup kartu tempat",
+      "seePlace": "Lihat tempat",
+      "destPlaces": "{n} tempat pilihan",
+      "routesHere": "Rute Kelana lewat sini",
+      "openDest": "Buka {name}",
+      "areasTitle": "Mau ke mana?",
+      "areasSub": "Pilih destinasi di peta atau dari daftar. Tiap destinasi berisi tempat makan, menginap, dan aktivitas yang sudah kami coba.",
+      "typeMix": "Isi destinasi"
     }
   },
   "landing": {

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { GuideDetail } from '~/types/guide'
-import { PLACE_TYPES } from '~/utils/guide'
 
 definePageMeta({ public: true })
 const route = useRoute()
@@ -83,14 +82,6 @@ function onTabKey(e: KeyboardEvent, i: number) {
 }
 
 const places = computed(() => guide.value?.places ?? [])
-const presentTypes = computed(() => PLACE_TYPES.filter((t) => places.value.some((p) => p.type === t.id)))
-const featuredCount = computed(() => places.value.filter((p) => p.featured).length)
-const shownPlaces = computed(() => {
-  if (typeFilter.value === 'all') return places.value
-  if (typeFilter.value === 'featured') return places.value.filter((p) => p.featured)
-  return places.value.filter((p) => p.type === typeFilter.value)
-})
-const typeCount = (id: string) => places.value.filter((p) => p.type === id).length
 
 const facts = computed(() => {
   const g = guide.value
@@ -162,7 +153,7 @@ const facts = computed(() => {
         </div>
       </div>
 
-      <div id="kurasi-panel" role="tabpanel" :aria-labelledby="`tab-${tab}`" class="max-w-[1000px] mx-auto p-[26px_20px_64px] md:p-[30px_32px_72px]">
+      <div id="kurasi-panel" role="tabpanel" :aria-labelledby="`tab-${tab}`" class="mx-auto p-[26px_20px_64px] md:p-[30px_32px_72px]" :class="tab === 'tempat' ? 'max-w-[1320px]' : 'max-w-[1000px]'">
         <!-- Ringkasan -->
         <div v-if="tab === 'ringkasan'" class="flex flex-col gap-5 anim-rise-fast">
           <div>
@@ -190,25 +181,9 @@ const facts = computed(() => {
           </div>
         </div>
 
-        <!-- Rekomendasi Tempat -->
-        <div v-else-if="tab === 'tempat'" class="flex flex-col gap-4 anim-rise-fast">
-          <div class="flex gap-2 flex-wrap" role="group" :aria-label="$t('app.kurasi.typeFilter')">
-            <button type="button" :aria-pressed="typeFilter === 'all'" class="rounded-pill px-[13px] py-[7px] text-[14px] font-600 border transition-colors" :class="typeFilter === 'all' ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'" @click="typeFilter = 'all'">{{ $t('app.kurasi.allCount', { n: places.length }) }}</button>
-            <button v-if="featuredCount" type="button" :aria-pressed="typeFilter === 'featured'" class="rounded-pill px-[13px] py-[7px] text-[14px] font-600 border transition-colors flex items-center gap-[6px]" :class="typeFilter === 'featured' ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'" @click="typeFilter = 'featured'"><i class="i-lucide-sparkles text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.featuredCount', { n: featuredCount }) }}</button>
-            <button
-              v-for="pt in presentTypes"
-              :key="pt.id"
-              type="button"
-              :aria-pressed="typeFilter === pt.id"
-              class="rounded-pill px-[13px] py-[7px] text-[14px] font-600 border transition-colors flex items-center gap-[6px]"
-              :class="typeFilter === pt.id ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'"
-              @click="typeFilter = pt.id"
-            ><i :class="pt.icon" class="text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.types.' + pt.id) }} ({{ typeCount(pt.id) }})</button>
-          </div>
-          <div v-if="shownPlaces.length" class="grid gap-[16px]" style="grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr))">
-            <GuidePlaceCard v-for="p in shownPlaces" :key="p.id" :place="p" :slug="guide.slug" />
-          </div>
-          <div v-else class="card p-10 text-center text-muted text-[14px]">{{ $t('app.kurasi.emptyType') }}</div>
+        <!-- Rekomendasi Tempat: the finder, list and map in step -->
+        <div v-else-if="tab === 'tempat'" class="anim-rise-fast">
+          <GuideFinder v-model:type="typeFilter" :places="places" :slug="guide.slug" />
         </div>
 
         <!-- Lokasi: a list of Google Maps links, not an embedded map -->

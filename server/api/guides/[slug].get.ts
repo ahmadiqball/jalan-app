@@ -7,5 +7,5 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Destinasi tidak ditemukan' })
   }
   const places = await repo.places.listByDestination(destination.id)
-  return { ...destination, places }
+  return { ...destination, places: places.map(withPlaceCoords) }
 })

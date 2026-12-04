@@ -10,5 +10,5 @@ export default defineEventHandler(async (event) => {
   if (!destination || !destination.published || !destination.isPublic) {
     throw createError({ statusCode: 404, statusMessage: 'Tempat tidak ditemukan' })
   }
-  return { ...place, destination: { slug: destination.slug, name: destination.name } }
+  return { ...withPlaceCoords(place), destination: { slug: destination.slug, name: destination.name } }
 })

@@ -167,7 +167,8 @@
       "open": "Open the book",
       "openHint": "Or click its cover.",
       "openBook": "Open the book {name}",
-      "shelfAria": "Rute Kelana shelf. Use the left and right arrow keys to pick a book."
+      "shelfAria": "Rute Kelana shelf. Use the left and right arrow keys to pick a book.",
+      "mapAria": "Map of Rute Kelana. Pick a book number to take it off the shelf."
     },
     "header": {
       "people": "{n} people",
@@ -466,7 +467,16 @@
       "dayToday": "Today",
       "dayCost": "Spent today",
       "dayStops": "{n} stops",
-      "endpaper": "Happy travels"
+      "endpaper": "Happy travels",
+      "samePlace": "Same place",
+      "hop": {
+        "walk": "Walk",
+        "ride": "Drive",
+        "far": "Fly"
+      },
+      "routeMap": "Route map",
+      "routeMapAria": "Map of {name}, one line per day",
+      "dayMapAria": "Map of day {n}: the stops, in order"
     },
     "kurasi": {
       "title": "Kurasi Kelana",
@@ -551,7 +561,22 @@
         "makan": "Food & drink",
         "aktivitas": "Things to do",
         "hidden_gem": "Hidden gems"
-      }
+      },
+      "areaFilter": "Filter by area",
+      "areas": "Area",
+      "shownCount": "{n} places",
+      "notOnMap": "{n} not on the map yet",
+      "showOnMap": "Show {name} on the map",
+      "onMap": "Map",
+      "mapAria": "Map of the curated places",
+      "closeCard": "Close the place card",
+      "seePlace": "See place",
+      "destPlaces": "{n} curated places",
+      "routesHere": "Rute Kelana that pass here",
+      "openDest": "Open {name}",
+      "areasTitle": "Where to?",
+      "areasSub": "Pick a destination on the map or from the list. Each one has places to eat, stay and do that we have tried.",
+      "typeMix": "What is inside"
     }
   },
   "landing": {

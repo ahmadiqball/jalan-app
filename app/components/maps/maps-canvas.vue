@@ -1,0 +1,154 @@
+<script setup lang="ts">
+import 'maplibre-gl/dist/maplibre-gl.css'
+import type { Map as MlMap, Marker, LngLatLike } from 'maplibre-gl'
+import { MAP_LOCALE_EN, MAP_LOCALE_ID, paperPattern, paperStyle, tealStyle, type MapVariant } from '~/utils/map-styles'
+
+/**
+ * A real map in Kelana's own style (MapLibre + OpenFreeMap tiles), shared by
+ * the Rute shelf, the guidebook's day maps and Kurasi.
+ *
+ *   lines  strings between stops (dashed by default), one colour each
+ *   pins   anything at a spot; the `#pin` slot draws it, so pins are plain
+ *          HTML with our own CSS (polaroids, numbered dots, tags)
+ *   fit    the points to frame; when it changes the map flies there
+ *
+ * The map loads on the client only; until then the box shows the style's
+ * paper or teal colour. Scrolling the page never zooms the map (ctrl/⌘ +
+ * scroll, or two fingers on a phone, do).
+ */
+export interface MapLine { id: string, coords: [number, number][], color: string, width?: number, dashed?: boolean, dim?: boolean }
+export interface MapPin { id: string, at: [number, number], anchor?: 'center' | 'bottom', offset?: [number, number], z?: number, [k: string]: unknown }
+
+const props = withDefaults(defineProps<{
+  variant?: MapVariant
+  lines?: MapLine[]
+  pins?: MapPin[]
+  fit?: [number, number][]
+  /** padding around `fit`, px */
+  pad?: number | { top: number, bottom: number, left: number, right: number }
+  maxZoom?: number
+  center?: [number, number]
+  zoom?: number
+  interactive?: boolean
+  label?: string
+}>(), { variant: 'paper', lines: () => [], pins: () => [], fit: () => [], pad: 48, maxZoom: 15, center: () => [117, -2.5], zoom: 3.6, interactive: true, label: '' })
+const emit = defineEmits<{ ready: [map: MlMap] }>()
+defineSlots<{ pin(p: { pin: MapPin }): unknown }>()
+const { locale } = useI18n()
+
+const box = ref<HTMLElement>()
+const holder = ref<HTMLElement>()
+const ready = ref(false)
+let map: MlMap | null = null
+let ml: typeof import('maplibre-gl') | null = null
+const markers = new Map<string, Marker>()
+const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function lineData() {
+  return {
+    type: 'FeatureCollection' as const,
+    features: props.lines.filter((l) => l.coords.length > 1).map((l) => ({
+      type: 'Feature' as const,
+      properties: { color: l.color, width: l.width ?? 3, dashed: l.dashed !== false, opacity: l.dim ? 0.28 : 1 },
+      geometry: { type: 'LineString' as const, coordinates: l.coords },
+    })),
+  }
+}
+
+function addLineLayers(m: MlMap) {
+  m.addSource('k-lines', { type: 'geojson', data: lineData() })
+  const base = { type: 'line' as const, source: 'k-lines', layout: { 'line-cap': 'round' as const, 'line-join': 'round' as const } }
+  m.addLayer({ ...base, id: 'k-edge', paint: { 'line-color': '#fff', 'line-width': ['+', ['get', 'width'], 3], 'line-opacity': ['*', ['get', 'opacity'], 0.85] } })
+  m.addLayer({ ...base, id: 'k-solid', filter: ['!', ['get', 'dashed']], paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'] } })
+  m.addLayer({ ...base, id: 'k-dash', filter: ['get', 'dashed'], paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'], 'line-dasharray': [1.6, 1.4] } })
+}
+
+// pins: the slot renders each into the hidden holder; MapLibre then owns its position
+function syncPins() {
+  if (!map || !ml || !holder.value) return
+  const want = new Set(props.pins.map((p) => p.id))
+  for (const [id, mk] of markers) if (!want.has(id)) { mk.remove(); markers.delete(id) }
+  for (const p of props.pins) {
+    const el = (holder.value.querySelector(`[data-pin="${CSS.escape(p.id)}"]`) || markers.get(p.id)?.getElement()) as HTMLElement | null
+    if (!el) continue
+    el.style.zIndex = String(p.z ?? 1)
+    const mk = markers.get(p.id)
+    if (mk) { mk.setLngLat(p.at as LngLatLike); if (p.offset) mk.setOffset(p.offset); continue }
+    markers.set(p.id, new ml.Marker({ element: el, anchor: p.anchor || 'center', offset: p.offset }).setLngLat(p.at as LngLatLike).addTo(map))
+  }
+}
+
+function frame(animate: boolean) {
+  if (!map || !ml || !props.fit.length) return
+  const b = props.fit.reduce((bb, c) => bb.extend(c), new ml.LngLatBounds(props.fit[0], props.fit[0]))
+  const padding = typeof props.pad === 'number' ? props.pad : props.pad
+  const opts = { padding, maxZoom: props.maxZoom, duration: animate && !still() ? 1400 : 0, essential: true }
+  try { map.fitBounds(b, opts) } catch { /* box too small to pad; try again on resize */ }
+}
+
+let ro: ResizeObserver | undefined
+onMounted(async () => {
+  ml = await import('maplibre-gl')
+  if (!box.value) return
+  map = new ml.Map({
+    container: box.value,
+    style: props.variant === 'teal' ? tealStyle() : paperStyle(),
+    center: props.center,
+    zoom: props.zoom,
+    attributionControl: { compact: true },
+    cooperativeGestures: true,
+    interactive: props.interactive,
+    dragRotate: false,
+    pitchWithRotate: false,
+    locale: locale.value === 'en' ? MAP_LOCALE_EN : MAP_LOCALE_ID,
+    fadeDuration: 150,
+  })
+  map.touchZoomRotate.disableRotation()
+  if (props.interactive) map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right')
+  map.on('styleimagemissing', (e) => { if (e.id === 'kelana-paper' && !map!.hasImage('kelana-paper')) map!.addImage('kelana-paper', paperPattern()) })
+  map.on('load', () => {
+    addLineLayers(map!)
+    frame(false)
+    syncPins()
+    ready.value = true
+    emit('ready', map!)
+  })
+  ro = new ResizeObserver(() => map?.resize())
+  ro.observe(box.value)
+})
+onBeforeUnmount(() => { ro?.disconnect(); for (const mk of markers.values()) mk.remove(); markers.clear(); map?.remove(); map = null })
+
+watch(() => props.lines, () => { (map?.getSource('k-lines') as { setData?: (d: unknown) => void } | undefined)?.setData?.(lineData()) }, { deep: true })
+watch(() => props.pins, () => nextTick(syncPins), { deep: true })
+watch(() => props.fit, (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) frame(true) }, { deep: true })
+
+defineExpose({ map: () => map, flyTo: (at: [number, number], zoom: number) => map?.flyTo({ center: at, zoom, duration: still() ? 0 : 1400, essential: true }) })
+</script>
+
+<template>
+  <div class="k-map" :class="['k-map-' + variant, { 'is-ready': ready }]" role="region" :aria-label="label || undefined">
+    <div ref="box" style="position: absolute; inset: 0" />
+    <!-- pins are drawn here first, then handed to the map -->
+    <div ref="holder" class="hidden">
+      <div v-for="p in pins" :key="p.id" :data-pin="p.id" class="k-pin">
+        <slot name="pin" :pin="p" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+:where(.k-map) { position: relative; }
+.k-map { overflow: hidden; isolation: isolate; }
+.k-map-paper { background: #FBFAF5; }
+.k-map-teal { background: #1C7A7C; }
+.k-map :deep(.maplibregl-canvas) { outline: none; }
+.k-map :deep(.maplibregl-ctrl-attrib) { font-size: 10px; background: rgba(255, 253, 247, .8); }
+.k-map :deep(.maplibregl-ctrl-group) { border-radius: 12px; box-shadow: 0 8px 18px -10px rgba(16, 38, 43, .5); overflow: hidden; }
+.k-map :deep(.maplibregl-ctrl-group button) { width: 34px; height: 34px; }
+.k-map :deep(.maplibregl-cooperative-gesture-screen) { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; font-weight: 700; background: rgba(16, 38, 43, .55); }
+.k-pin { line-height: normal; }
+/* tiles fade in instead of popping */
+.k-map :deep(canvas) { opacity: 0; transition: opacity .5s ease; }
+.k-map.is-ready :deep(canvas) { opacity: 1; }
+</style>

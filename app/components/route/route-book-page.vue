@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import type { Trip } from '~/types/domain'
 import { catIcon, catLabel, tone } from '~/utils/categories'
-import { stepDur, sizedPhoto } from '~/utils/route-book'
+import { dayColor, distLabel, hopOf, kmBetween, stepDur, sizedPhoto, stopAt } from '~/utils/route-book'
 
 /**
  * One page of a Rute Kelana guidebook. Chapter 0 is the introduction, then
  * one chapter per day, then the budget; each chapter is a spread, `side`
  * picks its left or right page.
  *
- *   introduction  left: cover photo, title, the facts   right: why, the order, contents
- *   a day         left: the day's journal and photos    right: its steps as boarding passes
+ *   introduction  left: cover photo, title, the facts   right: why, the order, a route map, contents
+ *   a day         left: the day's story and its map     right: its steps as boarding passes
  *   budget        left: the money and where it goes      right: ready to go
  *
  * `ghost` is the copy drawn on a turning leaf: no headings or ids, hidden
@@ -23,6 +23,8 @@ const props = defineProps<{
   creating?: boolean
   ghost?: boolean
   vtName?: string
+  /** this page is the one showing: only then do its maps load */
+  live?: boolean
 }>()
 const emit = defineEmits<{ go: [chapter: number], create: [] }>()
 const { t, locale } = useI18n()
@@ -57,6 +59,23 @@ const daySpan = computed(() => {
   return times.length ? (times.length > 1 ? `${times[0]} – ${times[times.length - 1]}` : times[0]) : ''
 })
 const dayCost = computed(() => (day.value?.acts || []).reduce((n, a) => n + (a.cost || 0), 0))
+
+// maps: only once a stop on the page has a known spot
+const hasMap = (acts: { lat?: number }[]) => acts.some((a) => a.lat != null)
+const routeDays = computed(() => props.tp.days.map((d, i) => ({ acts: d.acts, color: dayColor(i) })))
+const routeMapped = computed(() => props.tp.days.some((d) => hasMap(d.acts)))
+const dayMapped = computed(() => !!day.value && hasMap(day.value.acts))
+
+// between two steps: how far, and how you'd likely go
+const hops = computed(() => (day.value?.acts || []).map((a, i, all) => {
+  const prev = i > 0 ? stopAt(all[i - 1]!) : null
+  const here = stopAt(a)
+  if (!prev || !here) return null
+  const km = kmBetween(prev, here)
+  if (km < 0.08) return { same: true, icon: 'i-lucide-map-pin', text: t('app.route.samePlace') }
+  const hop = hopOf(km)
+  return { same: false, icon: hop.icon, text: `${t('app.route.hop.' + hop.mode)} ${distLabel(km)}` }
+}))
 
 const H = computed(() => (props.ghost ? 'div' : undefined))
 </script>
@@ -93,11 +112,16 @@ const H = computed(() => (props.ghost ? 'div' : undefined))
           </li>
         </ol>
       </template>
+      <template v-if="routeMapped">
+        <component :is="H || 'h2'" class="eyebrow-sm mt-8">{{ $t('app.route.routeMap') }}</component>
+        <RouteDayMap v-if="live && !ghost" :days="routeDays" :label="$t('app.route.routeMapAria', { name: tp.name })" class="aspect-[4/3] mt-3" />
+        <div v-else class="aspect-[4/3] mt-3 rounded-[12px] paper-map" aria-hidden="true" />
+      </template>
       <component :is="H || 'h2'" class="eyebrow-sm mt-8">{{ $t('app.route.contents') }}</component>
       <ol class="toc mt-2">
         <li v-for="(c, ci) in chapters.slice(1)" :key="c.key">
           <button type="button" :tabindex="ghost ? -1 : undefined" @click="emit('go', ci + 1)">
-            <span class="toc-t">{{ c.label }}</span>
+            <span class="toc-t"><i v-if="ci < chapters.length - 2" class="toc-dot" :style="{ background: dayColor(ci) }" aria-hidden="true" />{{ c.label }}</span>
             <span class="toc-dots" aria-hidden="true" />
             <span class="toc-p">{{ (ci + 1) * 2 + 1 }}</span>
           </button>
@@ -117,7 +141,11 @@ const H = computed(() => (props.ghost ? 'div' : undefined))
       <component :is="H || 'h2'" class="font-display text-[30px] md:text-[36px] font-700 leading-[1.05] tracking-[-.02em] mt-2 text-balance">{{ dayTitle(day.title, dayIdx) }}</component>
       <p v-if="day.story" class="text-[16px] text-ink leading-[1.65] mt-4">{{ day.story }}</p>
 
-      <div v-if="dayPhotos.length" class="day-photos" :class="{ two: dayPhotos.length > 1 }">
+      <template v-if="dayMapped">
+        <RouteDayMap v-if="live && !ghost" :days="[{ acts: day.acts, color: dayColor(dayIdx) }]" photos :label="$t('app.route.dayMapAria', { n: dayIdx + 1 })" class="day-map-box" />
+        <div v-else class="day-map-box rounded-[12px] paper-map" aria-hidden="true" />
+      </template>
+      <div v-else-if="dayPhotos.length" class="day-photos" :class="{ two: dayPhotos.length > 1 }">
         <figure v-for="(a, pi) in dayPhotos" :key="a.id" class="day-photo lx-tape" :style="{ '--r': pi ? '4deg' : '-2.5deg', '--tape': pi ? '#9ED3E6' : '#F4A6A0' }">
           <img :src="sizedPhoto(a.photo, 500)" :alt="ghost ? '' : (a.place || a.title)" loading="lazy">
           <figcaption>{{ a.place || a.title }}</figcaption>
@@ -138,11 +166,14 @@ const H = computed(() => (props.ghost ? 'div' : undefined))
     <template v-else-if="kind === 'day' && day">
       <component :is="H || 'h3'" class="eyebrow-sm">{{ $t('app.route.stepsTitle') }}</component>
       <ol v-if="day.acts.length" class="flex flex-col gap-4 mt-4">
-        <li v-for="(a, ai) in day.acts" :key="a.id" class="pass">
+        <li v-for="(a, ai) in day.acts" :key="a.id" class="pass" :class="{ 'has-hop': hops[ai] }">
+          <div v-if="hops[ai]" class="hop" :style="{ '--c': dayColor(dayIdx) }">
+            <i :class="hops[ai]!.icon" aria-hidden="true" /><span>{{ hops[ai]!.text }}</span>
+          </div>
           <div class="pass-stub">
             <span class="pass-time money">{{ a.time || '—' }}</span>
             <span v-if="a.dur" class="pass-dur money">{{ stepDur(a.dur, locale) }}</span>
-            <span class="pass-step">{{ String(ai + 1).padStart(2, '0') }}</span>
+            <span class="pass-step" :style="{ background: dayColor(dayIdx) }">{{ ai + 1 }}</span>
           </div>
           <div class="pass-body">
             <div class="flex items-start justify-between gap-3">
@@ -238,6 +269,7 @@ const H = computed(() => (props.ghost ? 'div' : undefined))
 
 .toc li button { display: grid; grid-template-columns: auto minmax(14px, 1fr) auto; align-items: baseline; gap: 8px; width: 100%; padding: 7px 0; text-align: left; font-size: 15px; color: #10262B; border-radius: 6px; }
 .toc li button:hover .toc-t { color: #B8521F; }
+.toc-t { display: inline-flex; align-items: baseline; }
 .toc-t { font-weight: 600; transition: color .15s; }
 .toc-dots { border-bottom: 2px dotted rgba(16, 38, 43, .22); translate: 0 -4px; }
 .toc-p { font-size: 13px; font-weight: 700; color: #5E6E71; font-variant-numeric: tabular-nums; }
@@ -258,7 +290,13 @@ const H = computed(() => (props.ghost ? 'div' : undefined))
 .pass-stub::after { bottom: -8px; box-shadow: inset 0 1px 0 rgba(16, 38, 43, .07); }
 .pass-time { font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 19px; font-weight: 700; color: #10262B; }
 .pass-dur { font-size: 12px; color: #5E6E71; font-weight: 600; }
-.pass-step { margin-top: auto; font-size: 11px; font-weight: 800; color: #B8521F; letter-spacing: .06em; }
+.pass-step { margin-top: auto; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; }
+.pass.has-hop { margin-top: 30px; }
+.hop { position: absolute; left: 0; bottom: calc(100% + 6px); display: flex; align-items: center; gap: 6px; padding-left: 28px; font-size: 12px; font-weight: 700; color: #5E6E71; white-space: nowrap; }
+.hop::before { content: ''; position: absolute; left: 37px; top: -18px; bottom: -8px; border-left: 2px dashed var(--c); opacity: .5; z-index: -1; }
+.hop i { font-size: 14px; color: var(--c); background: var(--paper, #FFFDF7); border-radius: 999px; padding: 2px; box-sizing: content-box; }
+.day-map-box { position: relative; display: block; margin-top: 24px; aspect-ratio: 4 / 3.6; }
+.toc-dot { display: inline-block; width: 9px; height: 9px; border-radius: 999px; margin-right: 9px; translate: 0 -1px; }
 .pass-body { padding: 14px 16px 14px; min-width: 0; }
 .pass-cat { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
 .pass-cost { font-size: 14px; font-weight: 800; color: #10262B; white-space: nowrap; }

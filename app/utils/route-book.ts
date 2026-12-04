@@ -69,3 +69,32 @@ export function takeBookOpening(): Promise<void> | null {
   opening = null
   return p
 }
+
+/** one colour per day, for strings on maps and the contents list */
+export const DAY_COLORS = ['#F0713A', '#0E6E76', '#9C86D6', '#E9A800', '#E9819B', '#4FA9CF', '#B8521F', '#2E9A9A']
+export const dayColor = (i: number) => DAY_COLORS[i % DAY_COLORS.length]!
+
+type Located = { lat?: number, lng?: number }
+/** [lng, lat] of a stop, when it is known */
+export function stopAt(a: Located): [number, number] | null {
+  return a.lat != null && a.lng != null ? [a.lng, a.lat] : null
+}
+/** straight-line distance in km */
+export function kmBetween(a: [number, number], b: [number, number]): number {
+  const R = 6371
+  const dLat = ((b[1] - a[1]) * Math.PI) / 180
+  const dLng = ((b[0] - a[0]) * Math.PI) / 180
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos((a[1] * Math.PI) / 180) * Math.cos((b[1] * Math.PI) / 180) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.sqrt(s))
+}
+/** how you'd likely get from one stop to the next, by distance */
+export function hopOf(km: number): { icon: string, mode: 'walk' | 'ride' | 'far' } {
+  if (km < 1.2) return { icon: 'i-lucide-footprints', mode: 'walk' }
+  if (km < 120) return { icon: 'i-lucide-car-front', mode: 'ride' }
+  return { icon: 'i-lucide-plane', mode: 'far' }
+}
+/** "± 650 m" / "± 12 km" */
+export function distLabel(km: number): string {
+  if (km < 1) return `± ${Math.max(50, Math.round((km * 1000) / 50) * 50)} m`
+  return `± ${km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km)} km`
+}

@@ -5,5 +5,5 @@ export default defineEventHandler(async (event) => {
   const place = await repo.places.getById(getRouterParam(event, 'id')!)
   const destination = place && await repo.destinations.getById(place.destinationId)
   if (!place || !destination || !destination.published) throw createError({ statusCode: 404, statusMessage: 'Tempat tidak ditemukan' })
-  return { ...place, destination: { slug: destination.slug, name: destination.name } }
+  return { ...withPlaceCoords(place), destination: { slug: destination.slug, name: destination.name } }
 })

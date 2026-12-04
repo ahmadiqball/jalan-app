@@ -81,3 +81,33 @@ export function placeToActivity(p: Place, o: { time?: string; route?: boolean } 
   }
   return act
 }
+
+/** a place type's colour on maps and chips (Kelana palette) */
+export const PLACE_TYPE_COLOR: Record<string, string> = { hotel: '#9C86D6', makan: '#F0713A', aktivitas: '#0E6E76', hidden_gem: '#E9A800' }
+export const placeTypeColor = (type: string) => PLACE_TYPE_COLOR[type] || '#10262B'
+
+/**
+ * The broad area of a place, for grouping: the last part of "Jungutbatu, Nusa
+ * Lembongan", tidied, and folded into a more common spelling when it is only a
+ * typo away ("Nusa Lemvbongan" → "Nusa Lembongan").
+ */
+export function areaGroups(areas: (string | undefined)[]): (string | null)[] {
+  const broad = areas.map((a) => {
+    const s = (a || '').split(',').pop()!.trim().replace(/\s+/g, ' ')
+    return s ? s.replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : null
+  })
+  const count = new Map<string, number>()
+  for (const b of broad) if (b) count.set(b, (count.get(b) || 0) + 1)
+  const common = [...count.entries()].sort((x, y) => y[1] - x[1]).map(([k]) => k)
+  const fold = (s: string) => common.find((c) => c !== s && (count.get(c) || 0) > (count.get(s) || 0) && editDistance(c.toLowerCase(), s.toLowerCase()) <= 2) || s
+  return broad.map((b) => (b ? fold(b) : null))
+}
+
+function editDistance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0]![j] = j
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i]![j] = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
+  }
+  return d[a.length]![b.length]!
+}

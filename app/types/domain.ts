@@ -61,6 +61,9 @@ export interface Activity {
   why?: string
   /** Rute Kelana: the curator's tip for this stop; copied like `why` */
   tip?: string
+  /** where the stop is on the map (WGS84), when known */
+  lat?: number
+  lng?: number
   /** member ids who join this activity; undefined = everyone */
   participants?: string[]
   /** true once the cost has actually been spent — only then is it an expense.
