@@ -45,8 +45,12 @@ const km = (a: Place, b: Place) => (a.lat == null || b.lat == null ? Infinity : 
 const nearby = computed(() => {
   const here = place.value
   if (!here || !destRaw.value) return []
-  return destRaw.value.places.filter((p) => p.id !== here.id).map((p) => ({ p: localizePlace(p as PlaceDetail, locale.value) as Place, d: km(here, p) }))
-    .sort((a, b) => a.d - b.d).slice(0, 4)
+  const others = destRaw.value.places.filter((p) => p.id !== here.id)
+  // without a pin for this place, "close by" means the same area; never a random pick
+  const pool = here.lat == null
+    ? others.filter((p) => !!here.area && p.area === here.area).map((p) => ({ p, d: Infinity }))
+    : others.map((p) => ({ p, d: km(here, p) })).filter((x) => x.d <= 15)
+  return pool.sort((a, b) => a.d - b.d).slice(0, 4).map((x) => ({ p: localizePlace(x.p as PlaceDetail, locale.value) as Place, d: x.d }))
 })
 const nearLabel = (d: number) => (d === Infinity ? '' : d < 1 ? t('app.kurasi.nearM', { n: Math.max(50, Math.round(d * 20) * 50) }) : t('app.kurasi.nearKm', { n: d < 10 ? d.toFixed(1).replace('.', ',') : Math.round(d) }))
 
