@@ -180,20 +180,21 @@ onBeforeUnmount(() => {
 <template>
   <div class="min-h-[100svh] overflow-x-clip">
     <!-- header -->
-    <header class="sticky top-0 z-[60] pt-[var(--safe-t)] bg-paper/95 backdrop-blur border-b border-sand-line">
-      <div class="max-w-[1200px] mx-auto px-4 md:px-6 h-16 flex gap-3 md:gap-5 items-center">
+    <!-- floats as a pill over the page, so the hero sky runs to the top edge -->
+    <header class="sticky top-0 z-[60] pt-[calc(var(--safe-t)+8px)] px-3 md:px-6 h-[calc(64px+var(--safe-t))] pointer-events-none">
+      <div class="nav-pill pointer-events-auto max-w-[1200px] mx-auto pl-3.5 pr-1.5 md:pl-5 md:pr-2 h-12 flex gap-2 md:gap-5 items-center">
         <CoreLogo :size="28" :text-size="19" variant="ink" :weight="800" class="shrink-0" />
         <nav :aria-label="$t('landing.nav.menu')" class="flex-1 hidden md:flex gap-6 items-center justify-center text-[14px] font-500">
           <a v-for="a in anchors" :key="a.href" :href="a.href" class="text-ink-2 hover:text-ink transition-colors">{{ $t(a.label) }}</a>
           <NuxtLink :to="localePath('/kurasi')" class="text-ink-2 hover:text-ink transition-colors">{{ $t('landing.nav.guides') }}</NuxtLink>
         </nav>
-        <div class="ml-auto md:ml-0 flex gap-2 sm:gap-3 items-center shrink-0">
+        <div class="ml-auto md:ml-0 flex gap-1.5 sm:gap-3 items-center shrink-0">
           <LayoutLangSwitch />
           <NuxtLink :to="appHref" class="text-[14px] font-600 text-ink hover:text-teal-700 px-1 hidden sm:block transition-colors">{{ $t('landing.nav.signin') }}</NuxtLink>
-          <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-10 px-4 sm:px-5 inline-flex items-center text-[14px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.nav.tryFree') }}</NuxtLink>
+          <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-9 sm:h-10 px-3.5 sm:px-5 inline-flex items-center text-[13px] sm:text-[14px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.nav.tryFree') }}</NuxtLink>
           <button
             type="button"
-            class="md:hidden w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-ink hover:bg-sand-100 transition-colors"
+            class="md:hidden w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-sand-100 transition-colors"
             :aria-label="$t('landing.nav.menu')"
             :aria-expanded="menuOpen"
             aria-controls="landing-menu"
@@ -203,7 +204,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
       </div>
-      <nav v-show="menuOpen" id="landing-menu" :aria-label="$t('landing.nav.menu')" class="md:hidden border-t border-sand-line bg-paper px-4 py-2">
+      <nav v-show="menuOpen" id="landing-menu" :aria-label="$t('landing.nav.menu')" class="nav-menu pointer-events-auto md:hidden mt-2 px-4 py-2">
         <ul class="flex flex-col">
           <li v-for="a in anchors" :key="a.href">
             <a :href="a.href" class="flex items-center h-12 text-[16px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t(a.label) }}</a>
@@ -564,9 +565,9 @@ onBeforeUnmount(() => {
 /* pinned hero: the section is tall, the stage sticks while the scroll drives the globe */
 /* tucked under the 64px sticky header so the stage is exactly one screen from the start */
 .hero { position: relative; height: 320vh; margin-top: calc(-64px - var(--safe-t, 0px)); }
-/* a morning sky: blue up top, warming to sunrise peach where the globe rises */
-.hero-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: linear-gradient(180deg, #BFE2EE 0%, #D9EEF2 26%, #FCEBD9 62%, #FDE3CC 100%); }
-.hero-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 46% at 50% 36%, rgba(255, 253, 247, .55) 0%, rgba(255, 253, 247, 0) 70%); }
+/* a morning sky: clear blue up top, warming to sunrise orange where the globe rises */
+.hero-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: linear-gradient(180deg, #7CC6E4 0%, #A9DAEC 24%, #E3F0EC 46%, #FFD8B0 72%, #FFBF8E 100%); }
+.hero-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(56% 40% at 50% 38%, rgba(255, 253, 247, .42) 0%, rgba(255, 253, 247, 0) 70%); }
 .hero-intro { position: absolute; left: 0; right: 0; top: calc(64px + var(--safe-t, 0px) + 11vh); text-align: center; padding: 0 20px; will-change: transform, opacity; }
 .hero-title { font-size: clamp(42px, 7vw, 92px); font-weight: 600; line-height: 1; letter-spacing: -.035em; margin: 18px auto 0; }
 .word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-right: .22em; }
@@ -661,6 +662,9 @@ onBeforeUnmount(() => {
 
 <style>
 /* landing-wide pieces, also used by the landing components */
+.nav-pill, .nav-menu { background: rgba(255, 253, 247, .86); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .8); box-shadow: 0 14px 34px -18px rgba(16, 38, 43, .45); }
+.nav-pill { border-radius: 999px; }
+.nav-menu { border-radius: 20px; }
 /* sections are documents in a pile: the pages behind peek out above each one,
    and its label sits on an index tab */
 .sheet {

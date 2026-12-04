@@ -69,15 +69,15 @@ function draw() {
   const R = proj.scale()
   // soft halo, then the sea
   const glow = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.22)
-  glow.addColorStop(0, 'rgba(143,194,190,.45)'); glow.addColorStop(0.5, 'rgba(200,226,222,.18)'); glow.addColorStop(1, 'rgba(200,226,222,0)')
+  glow.addColorStop(0, 'rgba(255,255,255,.7)'); glow.addColorStop(0.4, 'rgba(255,240,220,.3)'); glow.addColorStop(1, 'rgba(255,240,220,0)')
   ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2); ctx.fill()
   const sea = ctx.createRadialGradient(cx - R * 0.4, cy - R * 0.5, R * 0.05, cx, cy, R)
-  sea.addColorStop(0, '#E3F1EE'); sea.addColorStop(1, '#A9D3CE')
+  sea.addColorStop(0, '#8FD6D0'); sea.addColorStop(1, '#2E9A9A')
   ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = sea; ctx.fill()
-  ctx.beginPath(); path(geoGraticule10()); ctx.strokeStyle = 'rgba(14,110,118,.1)'; ctx.lineWidth = 1; ctx.stroke()
+  ctx.beginPath(); path(geoGraticule10()); ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1; ctx.stroke()
   const closeUp = k > 0.6 && nusantara
-  ctx.beginPath(); path(closeUp ? nusantara! : world.land); ctx.fillStyle = '#FFFDF7'; ctx.fill(); ctx.strokeStyle = 'rgba(10,79,85,.28)'; ctx.lineWidth = 0.8; ctx.stroke()
-  ctx.beginPath(); path(world.indonesia); ctx.fillStyle = `rgba(240,113,58,${0.5 - 0.3 * k})`; ctx.fill()
+  ctx.beginPath(); path(closeUp ? nusantara! : world.land); ctx.fillStyle = '#FFFDF7'; ctx.fill(); ctx.strokeStyle = 'rgba(10,79,85,.35)'; ctx.lineWidth = 0.8; ctx.stroke()
+  ctx.beginPath(); path(world.indonesia); ctx.fillStyle = `rgba(246,196,83,${0.9 - 0.25 * k})`; ctx.fill()
 
   // the route in terracotta, with a glowing head
   if (t >= 0) {
