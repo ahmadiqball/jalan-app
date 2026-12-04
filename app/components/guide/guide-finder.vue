@@ -41,8 +41,8 @@ const sel = ref<string | null>(null)
 const picked = computed(() => shown.value.find((p) => p.id === sel.value) || null)
 watch(shown, (list) => { if (sel.value && !list.some((p) => p.id === sel.value)) sel.value = null })
 
-const pins = computed<MapPin[]>(() => located.value.map((p) => ({
-  id: p.id, at: [p.lng!, p.lat!], place: p,
+const pins = computed<MapPin[]>(() => located.value.map((p, i) => ({
+  id: p.id, at: [p.lng!, p.lat!], place: p, i,
   z: p.id === sel.value ? 5 : p.id === hover.value ? 4 : p.featured ? 2 : 1,
 })))
 const fit = computed<[number, number][]>(() => located.value.map((p) => [p.lng!, p.lat!]))
@@ -141,9 +141,9 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
             <template #pin="{ pin }">
               <button
                 type="button"
-                class="fpin"
+                class="fpin pin-drop"
                 :class="{ on: pin.id === sel, hot: pin.id === hover }"
-                :style="{ '--c': placeTypeColor((pin.place as Place).type) }"
+                :style="{ '--c': placeTypeColor((pin.place as Place).type), '--d': Math.min(pin.i as number, 16) * 45 + 'ms' }"
                 :aria-label="(pin.place as Place).name"
                 :aria-pressed="pin.id === sel"
                 @click="pick(pin.id)"

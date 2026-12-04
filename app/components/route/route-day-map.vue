@@ -28,7 +28,7 @@ const pins = computed<MapPin[]>(() => {
     const key = s.at.join()
     // a stop at the same spot as an earlier one shares its dot
     if (one.value || !seen.has(key)) out.push({ id: `n${di}-${s.n}`, at: s.at, kind: 'dot', n: one.value ? s.n : di + 1, color: d.color, z: 2 })
-    if (props.photos && s.a.photo && !seen.has(key)) out.push({ id: `p${di}-${s.n}`, at: s.at, kind: 'photo', a: s.a, tilt: (si % 2 ? 4 : -4), tape: d.color, anchor: 'bottom', offset: [si % 2 ? 46 : -46, -14], z: 1 })
+    if (props.photos && s.a.photo && !seen.has(key)) out.push({ id: `p${di}-${s.n}`, at: s.at, kind: 'photo', a: s.a, i: si, tilt: (si % 2 ? 4 : -4), tape: d.color, anchor: 'bottom', offset: [si % 2 ? 46 : -46, -14], z: 1 })
     seen.add(key)
   }))
   return out
@@ -52,8 +52,8 @@ const empty = computed(() => fit.value.length === 0)
         class="absolute inset-0"
       >
         <template #pin="{ pin }">
-          <span v-if="pin.kind === 'dot'" class="dm-dot" :style="{ background: pin.color as string }">{{ pin.n }}</span>
-          <span v-else class="dm-photo" :style="{ '--r': pin.tilt + 'deg', '--tape': pin.tape as string }">
+          <span v-if="pin.kind === 'dot'" class="dm-dot pin-drop" :style="{ 'background': pin.color as string, '--d': (pin.n as number) * 90 + 'ms' }">{{ pin.n }}</span>
+          <span v-else class="dm-photo pin-drop" :style="{ '--r': pin.tilt + 'deg', '--tape': pin.tape as string, '--d': 250 + (pin.i as number) * 120 + 'ms' }">
             <img :src="sizedPhoto((pin.a as Activity).photo, 330)" alt="" loading="lazy">
             <span>{{ (pin.a as Activity).place || (pin.a as Activity).title }}</span>
           </span>

@@ -78,3 +78,14 @@
 ::view-transition-group(route-book) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 ::view-transition-old(route-book), ::view-transition-new(route-book) { height: 100%; object-fit: cover; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+
+/* map pins land one after another, as if being pinned: set --d for the stagger */
+.pin-drop { animation: pinDrop .6s cubic-bezier(.2, 1.35, .4, 1) var(--d, 0ms) both; }
+@keyframes pinDrop {
+  0% { opacity: 0; transform: translateY(-26px) scale(.6); }
+  60% { opacity: 1; }
+  100% { transform: none; }
+}
+/* pins wait for the map to fade in before they land */
+.k-map:not(.is-ready) .pin-drop { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .pin-drop { animation: none; } }

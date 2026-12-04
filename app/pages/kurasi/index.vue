@@ -61,16 +61,21 @@ const routesOf = (d: Destination) => {
 const hot = ref<string | null>(null)
 const pins = computed<MapPin[]>(() => {
   const out: MapPin[] = []
-  for (const d of shown.value) {
+  shown.value.forEach((d, di) => {
     for (const p of placesOf(d)) if (p.lat != null) out.push({ id: 'p' + p.id, at: [p.lng!, p.lat!], kind: 'dot', color: placeTypeColor(p.type), z: 1 })
     const at = spotOf(d)
-    if (at) out.push({ id: 'd' + d.id, at, kind: 'dest', d, anchor: 'bottom', offset: [0, -6], z: hot.value === d.id ? 5 : 3 })
-  }
+    if (at) out.push({ id: 'd' + d.id, at, kind: 'dest', d, i: di, anchor: 'bottom', offset: [0, -6], z: hot.value === d.id ? 5 : 3 })
+  })
   return out
 })
 const fit = computed<[number, number][]>(() => {
   const pts = shown.value.map(spotOf).filter((x): x is [number, number] => !!x)
-  return pts.length > 1 ? pts : pts.length ? [[pts[0]![0] - 3, pts[0]![1] - 2], [pts[0]![0] + 3, pts[0]![1] + 2]] : [[105, -9], [131, 1]]
+  if (!pts.length) return [[105, -9], [131, 1]]
+  // breathing room around the outermost destinations, so their polaroids never sit on the map's edge
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const mx = Math.max(3, (x1 - x0) * 0.18), my = Math.max(2, (y1 - y0) * 0.18)
+  return [[x0 - mx, y0 - my], [x1 + mx, y1 + my]]
 })
 </script>
 
@@ -96,8 +101,9 @@ const fit = computed<[number, number][]>(() => {
           <NuxtLink
             v-else
             :to="localePath(`/kurasi/${(pin.d as Destination).slug}`)"
-            class="kpin"
+            class="kpin pin-drop"
             :class="{ hot: hot === (pin.d as Destination).id }"
+            :style="{ '--d': 200 + (pin.i as number) * 140 + 'ms' }"
             :aria-label="$t('app.kurasi.openDest', { name: (pin.d as Destination).name })"
             @mouseenter="hot = (pin.d as Destination).id"
             @mouseleave="hot = null"
