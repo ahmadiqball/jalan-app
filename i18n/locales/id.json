@@ -560,7 +560,8 @@
       "stat3": "1.800 ulasan",
       "collageDay": "Hari 3",
       "collageAct": "Air Terjun Tanggedu",
-      "collageToday": "Rp 745.000 hari ini"
+      "collageToday": "Rp 745.000 hari ini",
+      "scroll": "Gulir untuk berangkat"
     },
     "carousel": {
       "heading": "Belum tahu mau ke mana? Mulai dari rute yang sudah jadi.",
@@ -708,7 +709,8 @@
       "loading": "Memuat peta…",
       "globeAria": "Bola dunia berputar ke Indonesia, lalu rute contoh dari Jakarta ke Sumba tergambar dengan foto di tiap pemberhentian.",
       "mapAria": "Peta Indonesia dengan rute contoh yang mengikuti hari yang sedang dibaca."
-    }
+    },
+    "globeAria": "Bola dunia yang berputar ke Indonesia saat digulir, lalu menggambar rute contoh dari Jakarta ke Sumba."
   },
   "confirm": {
     "cancel": "Batal",
@@ -861,94 +863,5 @@
     "packing": "Barang",
     "total": "Rencana",
     "noActs": "Belum ada aktivitas."
-  },
-  "landing2": {
-    "metaTitle": "Kelana · rencanakan perjalanan yang layak diceritakan",
-    "nav": {
-      "label": "Navigasi utama",
-      "routes": "Rute",
-      "guides": "Kurasi",
-      "plans": "Paket",
-      "signIn": "Masuk",
-      "start": "Mulai",
-      "open": "Buka app"
-    },
-    "hero": {
-      "eyebrow": "Perencana trip untuk rombongan",
-      "title": "Rencanakan perjalanan yang layak diceritakan.",
-      "lede": "Jadwal tiap hari, anggaran, patungan dan barang bawaan, untuk satu rombongan. Gulir untuk melihat satu trip berjalan.",
-      "cta": "Mulai rencana",
-      "secondary": "Lihat contoh trip",
-      "scroll": "Gulir untuk berangkat",
-      "sample": "Contoh trip: Jakarta sampai Sumba",
-      "km": "km",
-      "days": "hari",
-      "islands": "pulau"
-    },
-    "app": {
-      "eyebrow": "Satu trip, semua orang",
-      "title": "Semua yang dibahas di grup WA, jadi satu tempat.",
-      "lede": "Jadwal, uang dan barang bawaan tersusun rapi. Tiap orang lihat yang sama, dan bisa ikut mengubah.",
-      "live": "Sedang jalan",
-      "dayTitle": "Timur ke barat",
-      "paid": "lunas",
-      "free": "gratis",
-      "budget": "Anggaran terpakai",
-      "split": "Siapa bayar ke siapa",
-      "settled": "LUNAS",
-      "packing": "Barang bawaan",
-      "bringer": "dibawa Aldo"
-    },
-    "journey": {
-      "title": "Gulir, dan trip-nya berjalan.",
-      "lede": "Tiap hari punya tempat, waktu dan biaya. Peta mengikuti hari yang sedang kamu baca."
-    },
-    "routes": {
-      "eyebrow": "Rute Kelana",
-      "title": "Mulai dari rute yang sudah jadi.",
-      "prev": "Rute sebelumnya",
-      "next": "Rute berikutnya",
-      "all": "Lihat semua rute"
-    },
-    "bento": {
-      "title": "Yang ada di dalamnya.",
-      "days": {
-        "t": "Hari demi hari",
-        "d": "Aktivitas per jam, jarak antar tempat, dan peta tiap hari."
-      },
-      "budget": {
-        "t": "Anggaran",
-        "d": "Beberapa versi rencana, dan langsung tahu sisa uangnya."
-      },
-      "split": {
-        "t": "Patungan",
-        "d": "Catat siapa bayar apa. Kelana menghitung siapa transfer ke siapa, sesedikit mungkin."
-      },
-      "packing": {
-        "t": "Barang bawaan",
-        "d": "Centang punya sendiri, dan tahu siapa yang bawa P3K."
-      },
-      "offline": {
-        "t": "Tanpa sinyal",
-        "d": "Trip yang pernah dibuka tetap bisa dibuka di pesawat atau di gunung."
-      },
-      "guides": {
-        "t": "Kurasi Kelana",
-        "d": "Tempat pilihan di tiap destinasi, tinggal masukkan ke trip."
-      }
-    },
-    "plans": {
-      "eyebrow": "Paket",
-      "title": "Bayar sekali, jalan berkali-kali.",
-      "period": "Lama paket"
-    },
-    "close": {
-      "title": "Ayo berangkat.",
-      "lede": "Buat trip pertamamu dalam semenit, lalu ajak rombonganmu.",
-      "cta": "Buat trip pertama",
-      "demo": "Lihat contoh trip"
-    },
-    "foot": "Dibuat di Indonesia, untuk jalan bareng.",
-    "globeAria": "Bola dunia yang berputar ke Indonesia saat digulir, lalu menggambar rute contoh dari Jakarta ke Sumba."
   }
 }

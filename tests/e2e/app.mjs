@@ -1,4 +1,4 @@
-import { runCase, Backend, ME, trip, BASE } from './harness.mjs'
+import { runCase, Backend, ME, trip, BASE, OUT } from './harness.mjs'
 
 const contrast = (a, b) => {
   const lum = (hex) => { const c = hex.match(/\d+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
@@ -107,7 +107,7 @@ export async function appCases() {
       const [bg, fg] = await btn.evaluate((el) => { const s = getComputedStyle(el); return [s.backgroundColor, s.color] })
       const r = contrast(bg, fg)
       t.check(r >= 4.5, `kontras ${r.toFixed(2)}:1 (${bg} dengan ${fg})`)
-      await btn.screenshot({ path: `${process.env.E2E_OUT}/M2/02-tombol.png` })
+      await btn.screenshot({ path: `${OUT}/M2/02-tombol.png` })
       await t.shot('tombol utama')
     })
 

@@ -8,12 +8,8 @@ import { JOURNEY, JOURNEY_LEGS_KM } from '~/utils/journey'
  * stays put. The route grows with the card you're reading, the view eases to
  * that stop, and at the last day it pulls back to show the whole route.
  */
-const props = defineProps<{ night?: boolean }>()
 const { locale } = useI18n()
-// the same map in day or night colours
-const C = computed(() => (props.night
-  ? { sea: '#0b1426', land: '#1a2a47', indo: '#21385e', coast: '#2c4670', route: '#ff6a4d', label: '#eef2f8', halo: '#0b1426' }
-  : { sea: '#cfe5e3', land: '#eef0e6', indo: '#fbfaf5', coast: '#b9d3cf', route: '#f0713a', label: '#10262b', halo: '#fbfaf5' }))
+const C = { sea: '#cfe5e3', land: '#eef0e6', indo: '#fbfaf5', coast: '#b9d3cf', route: '#f0713a', label: '#10262b', halo: '#fbfaf5' }
 const lang = computed<'id' | 'en'>(() => (locale.value === 'en' ? 'en' : 'id'))
 const W = 800, H = 640
 const proj = geoMercator().fitExtent([[40, 60], [W - 40, H - 60]], {
@@ -86,7 +82,7 @@ const s = (n: number) => n / cam.value.k // keep marks the same size while zoome
 
 <template>
   <div class="grid gap-6 md:gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] items-start">
-    <div class="journey-map sticky top-[calc(var(--topbar-h,64px)+12px)] md:top-6 z-[2] h-[44vh] md:h-[min(78vh,640px)] rounded-hero overflow-hidden border" :class="night ? 'is-night border-white/10' : 'border-sand-line'">
+    <div class="journey-map sticky top-[calc(var(--topbar-h,64px)+12px)] md:top-6 z-[2] h-[44vh] md:h-[min(78vh,640px)] rounded-hero overflow-hidden border border-sand-line">
       <svg :viewBox="`0 0 ${W} ${H}`" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" role="img" :aria-label="$t('landing.journey.mapAria')">
         <rect :width="W" :height="H" :fill="C.sea" />
         <g class="cam" :style="{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})` }">
@@ -115,10 +111,10 @@ const s = (n: number) => n / cam.value.k // keep marks the same size while zoome
         :key="stop.key"
         :ref="(el) => { if (el) cards[i] = el as HTMLElement }"
         class="journey-card border rounded-hero overflow-hidden transition-[border-color,box-shadow,transform] duration-300"
-        :class="[night ? 'is-night' : 'bg-white', i === active ? 'is-on' : night ? 'border-white/10' : 'border-sand-line']"
+        :class="['bg-white', i === active ? 'is-on' : 'border-sand-line']"
       >
         <img v-if="stop.photo" :src="stop.photo" alt="" loading="lazy" class="w-full h-[180px] md:h-[200px] object-cover">
-        <div v-else class="journey-noimg h-[120px] flex items-end p-4 text-[14px] font-600" :class="night ? 'is-night' : 'bg-teal-700 text-teal-soft'">
+        <div v-else class="journey-noimg h-[120px] flex items-end p-4 text-[14px] font-600 bg-teal-700 text-teal-soft">
           <span><i class="i-lucide-map-pin text-[15px] align-[-2px]" aria-hidden="true" /> {{ i ? stop.name : $t('landing.journey.start') }}</span>
         </div>
         <div class="p-[16px_18px_18px]">
@@ -148,12 +144,6 @@ const s = (n: number) => n / cam.value.k // keep marks the same size while zoome
   box-shadow: 0 12px 30px -22px rgba(16, 38, 43, .6);
 }
 .journey-card { min-height: 0; }
-.journey-noimg.is-night { color: #ffe3d6; background: radial-gradient(120% 140% at 0% 100%, rgba(255, 154, 61, .45), transparent 60%), radial-gradient(120% 140% at 100% 0%, rgba(255, 61, 122, .35), transparent 60%), #141b2e; }
-.journey-card.is-night { background: rgba(255, 255, 255, .04); color: #eef2f8; }
-.journey-card.is-night :deep(.text-muted), .journey-card.is-night .text-muted { color: #8d9bb3; }
-.journey-card.is-night .text-ink-2 { color: #b9c4d6; }
-.is-night .journey-badge, .journey-map.is-night .journey-badge { background: rgba(14, 20, 36, .62); border-color: rgba(255, 255, 255, .14); color: #eef2f8; }
-.journey-map.is-night .journey-badge .text-ink-2 { color: #9fb0c8; }
 .journey-card.is-on { border-color: rgba(255, 106, 77, .6); box-shadow: 0 24px 50px -34px rgba(240, 113, 58, .7); transform: translateY(-2px); }
 @media (min-width: 768px) { .journey-card { min-height: 46vh; } }
 @media (prefers-reduced-motion: reduce) { .cam, .route { transition: none; } }

@@ -35,7 +35,7 @@ export const JOURNEY: JourneyStop[] = [
     { time: '08.00', id: 'Sawah Tegallalang', en: 'Tegallalang rice terraces', cost: '25rb' },
     { time: '16.00', id: 'Pura Tirta Empul', en: 'Tirta Empul temple', cost: '50rb' },
   ] },
-  { key: 'lombok', name: 'Lombok', at: [116.32, -8.65], day: { id: 'Hari 7', en: 'Day 7' }, island: 'Lombok', photo: '/img/cat-culinary.jpg', acts: [
+  { key: 'lombok', name: 'Lombok', at: [116.32, -8.65], day: { id: 'Hari 7', en: 'Day 7' }, island: 'Lombok', photo: '/img/cat-island.avif', acts: [
     { time: '10.00', id: 'Kapal ke Gili Air', en: 'Boat to Gili Air', cost: '85rb' },
     { time: '18.30', id: 'Ayam taliwang', en: 'Ayam taliwang dinner', cost: '60rb' },
   ] },
