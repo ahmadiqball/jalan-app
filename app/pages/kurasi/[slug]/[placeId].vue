@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PlaceDetail } from '~/types/guide'
-import { placeTypeLabel, placeTypeIcon, placeTypeToCat } from '~/utils/guide'
+import { placeTypeColor, placeTypeLabel, placeTypeIcon, placeTypeToCat } from '~/utils/guide'
 import { tone } from '~/utils/categories'
 
 definePageMeta({ public: true })
@@ -152,6 +152,22 @@ function onSave() {
         <div class="card p-[16px_18px] h-fit md:sticky md:top-[calc(var(--topbar-h)+16px)]">
           <div class="font-display text-[16px] font-600 mb-1">{{ $t('app.kurasi.location') }}</div>
           <div class="text-[14px] text-ink-2 line-clamp-2 break-words" :title="place.area || place.destination.name">{{ place.area || place.destination.name }}</div>
+          <!-- where it is, on our paper map -->
+          <ClientOnly v-if="place.lat != null && place.lng != null">
+            <MapsCanvas
+              variant="paper"
+              :pins="[{ id: place.id, at: [place.lng, place.lat] }]"
+              :center="[place.lng, place.lat]"
+              :zoom="14.5"
+              :interactive="false"
+              :label="$t('app.kurasi.mapOf', { name: place.name })"
+              class="place-map mt-3"
+            >
+              <template #pin>
+                <span class="place-pin" :style="{ background: placeTypeColor(place.type) }"><i :class="placeTypeIcon(place.type)" aria-hidden="true" /></span>
+              </template>
+            </MapsCanvas>
+          </ClientOnly>
           <a :href="mapHref" target="_blank" rel="noopener" class="mt-3 block"><CoreButton variant="ghost" block class="!py-[11px] !text-[14px]"><i class="i-lucide-map text-[16px]" /> {{ $t('app.kurasi.seeInMaps') }}</CoreButton></a>
           <a v-if="place.url" :href="place.url" target="_blank" rel="noopener" class="mt-2 block"><CoreButton variant="ghost" block class="!py-[11px] !text-[14px]"><i class="i-lucide-external-link text-[16px]" /> {{ $t('app.kurasi.site') }}</CoreButton></a>
         </div>
@@ -168,3 +184,8 @@ function onSave() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.place-map { height: 200px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(16, 38, 43, .08); }
+.place-pin { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; color: #fff; font-size: 16px; border: 3px solid #fff; box-shadow: 0 10px 18px -8px rgba(16, 38, 43, .7); }
+</style>

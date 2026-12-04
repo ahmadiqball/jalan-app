@@ -576,7 +576,8 @@
       "openDest": "Open {name}",
       "areasTitle": "Where to?",
       "areasSub": "Pick a destination on the map or from the list. Each one has places to eat, stay and do that we have tried.",
-      "typeMix": "What is inside"
+      "typeMix": "What is inside",
+      "mapOf": "Map of {name}"
     }
   },
   "landing": {

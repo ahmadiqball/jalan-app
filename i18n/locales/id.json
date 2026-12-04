@@ -576,7 +576,8 @@
       "openDest": "Buka {name}",
       "areasTitle": "Mau ke mana?",
       "areasSub": "Pilih destinasi di peta atau dari daftar. Tiap destinasi berisi tempat makan, menginap, dan aktivitas yang sudah kami coba.",
-      "typeMix": "Isi destinasi"
+      "typeMix": "Isi destinasi",
+      "mapOf": "Peta lokasi {name}"
     }
   },
   "landing": {
