@@ -4,7 +4,6 @@ import type { GuideDetail } from '~/types/guide'
 definePageMeta({ public: true })
 const route = useRoute()
 const localePath = useLocalePath()
-const { searchUrl } = useMaps()
 const { flash } = useToast()
 const trips = useTripsStore()
 const session = useSessionStore()
@@ -50,11 +49,11 @@ function onSaveGuide() {
 
 // tab + type filter live in the query string so Back from a place, refresh and shared links keep them
 const router = useRouter()
+// two tabs: the finder (where the map already shows every place, so no
+// separate Lokasi list) and the overview with the destination's tips
 const TABS = [
   ['tempat', 'app.kurasi.tabPlaces'],
-  ['ringkasan', 'app.kurasi.tabSummary'],
-  ['lokasi', 'app.kurasi.tabLocation'],
-  ['tips', 'app.kurasi.tabTips'],
+  ['ringkasan', 'app.kurasi.tabSummaryTips'],
 ] as const
 type TabKey = (typeof TABS)[number][0]
 const TAB_KEYS = TABS.map((t) => t[0]) as readonly TabKey[]
@@ -62,7 +61,8 @@ function setQuery(key: string, value: string | undefined) {
   router.replace({ query: { ...route.query, [key]: value } })
 }
 const tab = computed<TabKey>({
-  get: () => (TAB_KEYS.includes(route.query.tab as TabKey) ? (route.query.tab as TabKey) : 'tempat'),
+  // older links: ?tab=tips opens the overview (tips live there now), ?tab=lokasi the finder
+  get: () => (route.query.tab === 'tips' ? 'ringkasan' : TAB_KEYS.includes(route.query.tab as TabKey) ? (route.query.tab as TabKey) : 'tempat'),
   set: (v) => setQuery('tab', v === 'tempat' ? undefined : v),
 })
 const typeFilter = computed<string>({
@@ -82,6 +82,20 @@ function onTabKey(e: KeyboardEvent, i: number) {
 }
 
 const places = computed(() => guide.value?.places ?? [])
+
+// the tab bar sticks under the floating top bar; once stuck, paper fills the
+// strip above it so the page doesn't show through around the pill
+const tabSentinel = ref<HTMLElement | null>(null)
+const stuck = ref(false)
+let io: IntersectionObserver | undefined
+watch(tabSentinel, (el) => {
+  io?.disconnect()
+  if (!el) return
+  const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 68
+  io = new IntersectionObserver(([e]) => { stuck.value = !!e && !e.isIntersecting && e.boundingClientRect.top < top + 1 }, { rootMargin: `-${top + 1}px 0px 0px 0px` })
+  io.observe(el)
+})
+onBeforeUnmount(() => io?.disconnect())
 
 const facts = computed(() => {
   const g = guide.value
@@ -134,7 +148,8 @@ const facts = computed(() => {
       </div>
 
       <!-- tabs -->
-      <div class="border-b border-sand-line sticky top-[var(--topbar-h)] bg-paper z-20">
+      <div ref="tabSentinel" aria-hidden="true" />
+      <div class="ktabs border-b border-sand-line sticky top-[var(--topbar-h)] bg-paper z-20" :class="{ stuck }">
         <div class="max-w-[1000px] mx-auto px-[20px] md:px-[32px] flex gap-[2px] overflow-x-auto" role="tablist" :aria-label="$t('app.kurasi.sections')">
           <button
             v-for="([k, label], i) in TABS"
@@ -154,62 +169,68 @@ const facts = computed(() => {
       </div>
 
       <div id="kurasi-panel" role="tabpanel" :aria-labelledby="`tab-${tab}`" class="mx-auto p-[26px_20px_64px] md:p-[30px_32px_72px]" :class="tab === 'tempat' ? 'max-w-[1320px]' : 'max-w-[1000px]'">
-        <!-- Ringkasan -->
-        <div v-if="tab === 'ringkasan'" class="flex flex-col gap-5 anim-rise-fast">
-          <div>
-            <div class="font-display text-[24px] font-600">{{ $t('app.kurasi.about', { name: guide.name }) }}</div>
-            <p class="text-[14px] text-ink-2 leading-[1.6] mt-2 max-w-[68ch]">{{ guide.summary }}</p>
-          </div>
-          <div class="grid gap-[12px]" style="grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))">
-            <div v-for="f in facts" :key="f[1]" class="card p-[14px_16px] flex items-start gap-3">
-              <i :class="f[0]" class="text-[20px] text-teal-700 mt-[1px]" />
-              <div><div class="text-[12px] text-muted font-600">{{ f[1] }}</div><div class="text-[14px] font-600 mt-[1px]">{{ f[2] }}</div></div>
+        <!-- Ringkasan & tips: what it's like, when to go, and what we learned -->
+        <div v-if="tab === 'ringkasan'" class="grid gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start anim-rise-fast">
+          <div class="flex flex-col gap-6">
+            <div>
+              <h2 class="font-display text-[26px] md:text-[30px] font-700 leading-tight tracking-[-.01em]">{{ $t('app.kurasi.about', { name: guide.name }) }}</h2>
+              <p class="text-[16px] text-ink-2 leading-[1.65] mt-3 max-w-[62ch]">{{ guide.summary }}</p>
+            </div>
+            <!-- the facts as a ticket stub -->
+            <dl v-if="facts.length" class="kfacts">
+              <div v-for="f in facts" :key="f[1]" class="kfact">
+                <dt><i :class="f[0]" aria-hidden="true" />{{ f[1] }}</dt>
+                <dd>{{ f[2] }}</dd>
+              </div>
+            </dl>
+            <!-- the Rute Kelana for this destination -->
+            <div v-if="linkedTemplate" class="kroute">
+              <NuxtLink :to="localePath(`/rute/${routeSlug(linkedTemplate)}`)" class="kroute-book">
+                <span class="text-[11px] font-800 uppercase tracking-[.12em] opacity-80">{{ $t('app.kurasi.routeLabel') }}</span>
+                <span class="font-display text-[22px] font-700 leading-tight mt-1">{{ linkedTemplate.name }}</span>
+                <span class="text-[13px] mt-1 tabular-nums opacity-85">{{ $t('app.kurasi.routeDays', { n: linkedTemplate.days.length }) }}</span>
+              </NuxtLink>
+              <CoreButton variant="primary" class="!px-[16px] !py-[11px] !text-[14px]" :disabled="usingTemplate" @click="useTemplate">
+                <i class="i-lucide-wand-sparkles text-[16px]" aria-hidden="true" /> {{ usingTemplate ? $t('app.kurasi.creating') : $t('app.kurasi.createSimilar') }}
+              </CoreButton>
             </div>
           </div>
-
-          <!-- linked itinerary template (optional) -->
-          <div v-if="linkedTemplate" class="card p-[16px_18px] flex items-center gap-4 flex-wrap">
-            <span class="w-[42px] h-[42px] rounded-[12px] bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><i class="i-lucide-map text-[20px]" /></span>
-            <div class="flex-1 min-w-[180px]">
-              <div class="text-[12px] text-muted font-600">{{ $t('app.kurasi.routeLabel') }}</div>
-              <div class="font-display text-[20px] font-600 mt-[1px]">{{ linkedTemplate.name }}</div>
-              <div class="text-[12px] text-muted mt-[1px] money">{{ $t('app.kurasi.routeDays', { n: linkedTemplate.days.length }) }}</div>
-            </div>
-            <CoreButton variant="primary" class="!px-[16px] !py-[10px] !text-[14px] shrink-0" :disabled="usingTemplate" @click="useTemplate">
-              <i class="i-lucide-wand-sparkles text-[16px]" /> {{ usingTemplate ? $t('app.kurasi.creating') : $t('app.kurasi.createSimilar') }}
-            </CoreButton>
-          </div>
+          <!-- tips on a sticky note -->
+          <aside class="knote" :aria-label="$t('app.kurasi.tipsTitle')">
+            <h3 class="font-display text-[20px] font-700 flex items-center gap-2"><i class="i-lucide-lightbulb text-[18px]" aria-hidden="true" />{{ $t('app.kurasi.tipsTitle') }}</h3>
+            <ol v-if="guide.tips?.length" class="mt-3 flex flex-col gap-3">
+              <li v-for="(tip, i) in guide.tips" :key="i" class="flex gap-3 text-[15px] leading-[1.55] text-ink">
+                <span class="knote-n">{{ i + 1 }}</span><span>{{ tip }}</span>
+              </li>
+            </ol>
+            <p v-else class="mt-3 text-[14px] text-ink-2">{{ $t('app.kurasi.noTips') }}</p>
+          </aside>
         </div>
 
         <!-- Rekomendasi Tempat: the finder, list and map in step -->
-        <div v-else-if="tab === 'tempat'" class="anim-rise-fast">
+        <div v-else class="anim-rise-fast">
           <GuideFinder v-model:type="typeFilter" :places="places" :slug="guide.slug" />
         </div>
 
-        <!-- Lokasi: a list of Google Maps links, not an embedded map -->
-        <div v-else-if="tab === 'lokasi'" class="flex flex-col gap-3 anim-rise-fast">
-          <p class="text-[14px] text-muted">{{ $t('app.kurasi.openInMaps') }}</p>
-          <div class="card divide-y divide-sand-100">
-            <a v-for="p in places" :key="p.id" :href="searchUrl({ name: p.localName || p.name, placeId: p.gmapsPlaceId }, raw?.name || guide.name)" target="_blank" rel="noopener" class="flex items-center gap-3 p-[13px_16px] hover:bg-sand-100 transition-colors">
-              <i class="i-lucide-map-pin text-[16px] text-teal-700 shrink-0" aria-hidden="true" />
-              <div class="flex-1 min-w-0"><div class="text-[14px] font-600 truncate">{{ p.name }}</div><div v-if="p.area" class="text-[12px] text-muted truncate">{{ p.area }}</div></div>
-              <i class="i-lucide-external-link text-[16px] text-muted shrink-0" aria-hidden="true" />
-              <span class="sr-only">{{ $t('app.kurasi.mapsNewTab') }}</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- Tips -->
-        <div v-else class="flex flex-col gap-3 anim-rise-fast max-w-[68ch]">
-          <div class="font-display text-[20px] font-600">{{ $t('app.kurasi.tipsTitle') }}</div>
-          <div v-if="guide.tips?.length" class="card p-[16px_20px] flex flex-col gap-[11px]">
-            <div v-for="(t, i) in guide.tips" :key="i" class="flex items-start gap-3 text-[14px] text-ink-2">
-              <i class="i-lucide-lightbulb text-[16px] text-warn-fg shrink-0 mt-[2px]" /> <span>{{ t }}</span>
-            </div>
-          </div>
-          <div v-else class="card p-8 text-center text-muted text-[14px]">{{ $t('app.kurasi.noTips') }}</div>
-        </div>
       </div>
     </template>
   </div>
 </template>
+
+<style scoped>
+.ktabs::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--topbar-h); background: inherit; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.ktabs.stuck::before { opacity: 1; }
+.ktabs.stuck { box-shadow: 0 10px 18px -16px rgba(16, 38, 43, .5); }
+.kfacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); background: #fff; border-radius: 16px; box-shadow: 0 18px 30px -26px rgba(16, 38, 43, .7), inset 0 0 0 1px rgba(16, 38, 43, .07); overflow: hidden; }
+.kfact { padding: 14px 18px; border-bottom: 2px dashed #ECE5D4; }
+.kfact dt { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #5E6E71; }
+.kfact dt i { color: #0E6E76; font-size: 14px; }
+.kfact dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: #10262B; }
+.kroute { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.kroute-book { display: flex; flex-direction: column; min-width: 220px; padding: 16px 20px 16px 26px; border-radius: 4px 12px 12px 4px; background: #0E6E76; color: #fff; box-shadow: inset 8px 0 0 rgba(0, 0, 0, .18), 0 18px 28px -20px rgba(16, 38, 43, .8); transition: translate .2s; }
+.kroute-book:hover { translate: 0 -2px; color: #fff; }
+.knote { position: relative; background: #FFE9A8; padding: 26px 22px 24px; rotate: 1deg; box-shadow: 0 22px 30px -24px rgba(16, 38, 43, .7); border-radius: 2px 2px 14px 2px; }
+.knote::before { content: ''; position: absolute; top: -10px; left: 50%; width: 92px; height: 22px; margin-left: -46px; rotate: -3deg; background: rgba(158, 211, 230, .85); }
+.knote-n { flex: none; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: #10262B; color: #FFE9A8; font-size: 12px; font-weight: 800; margin-top: 1px; }
+@media (prefers-reduced-motion: reduce) { .ktabs::before { transition: none; } }
+</style>

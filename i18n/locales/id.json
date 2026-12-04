@@ -587,7 +587,20 @@
       "areasTitle": "Mau ke mana?",
       "areasSub": "Pilih destinasi di peta atau dari daftar. Tiap destinasi berisi tempat makan, menginap, dan aktivitas yang sudah kami coba.",
       "typeMix": "Isi destinasi",
-      "mapOf": "Peta lokasi {name}"
+      "mapOf": "Peta lokasi {name}",
+      "saveAria": "Simpan {name}",
+      "unsaveAria": "Hapus {name} dari Tersimpan",
+      "savedCount": "Tersimpan ({n})",
+      "tabSummaryTips": "Ringkasan & tips",
+      "heroSub": "Tempat makan, menginap, dan aktivitas yang sudah kami coba sendiri. Cari apa saja, atau pilih destinasi di peta.",
+      "searchAllPh": "Cari sunset, gudeg, snorkeling…",
+      "hitCount": "Tidak ada tempat yang cocok | 1 tempat cocok | {n} tempat cocok",
+      "moreHits": "dan {n} lagi di peta",
+      "destTitle": "Semua destinasi",
+      "suggest": "sunset,snorkeling,kopi,pantai",
+      "nearTitle": "Di dekat sini",
+      "nearM": "± {n} m",
+      "nearKm": "± {n} km"
     }
   },
   "landing": {

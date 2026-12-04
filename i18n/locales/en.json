@@ -587,7 +587,20 @@
       "areasTitle": "Where to?",
       "areasSub": "Pick a destination on the map or from the list. Each one has places to eat, stay and do that we have tried.",
       "typeMix": "What is inside",
-      "mapOf": "Map of {name}"
+      "mapOf": "Map of {name}",
+      "saveAria": "Save {name}",
+      "unsaveAria": "Remove {name} from Saved",
+      "savedCount": "Saved ({n})",
+      "tabSummaryTips": "Overview & tips",
+      "heroSub": "Places to eat, stay, and things to do that we tried ourselves. Search for anything, or pick a destination on the map.",
+      "searchAllPh": "Search sunset, coffee, snorkeling…",
+      "hitCount": "No places match | 1 place matches | {n} places match",
+      "moreHits": "and {n} more on the map",
+      "destTitle": "All destinations",
+      "suggest": "sunset,snorkeling,coffee,beach",
+      "nearTitle": "Close by",
+      "nearM": "about {n} m",
+      "nearKm": "about {n} km"
     }
   },
   "landing": {

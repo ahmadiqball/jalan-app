@@ -85,6 +85,21 @@ export async function kurasiCases() {
       t.check(!!field && field[1].src, `English tersimpan bersama teks Indonesia sumbernya (kolom "${field?.[0]}")`)
       await t.shot('setelah simpan english')
     })
+  await runCase({ id: 'K4', area: 'Rute & Kurasi', title: 'Kurasi: satu pencarian untuk semua tempat, dan simpan tempat', story: 'Pengunjung mengetik "sunset" di kartu peta Kurasi dan melihat tempat dari semua destinasi; menyimpan tempat di Bali meminta masuk dulu lalu kembali ke halaman yang sama.' },
+    { user: null }, async (t) => {
+      const p = t.page
+      await t.go('/kurasi')
+      await p.getByRole('searchbox').fill('sunset')
+      await p.locator('.kres-row').first().waitFor({ timeout: 15000 })
+      const n = await p.locator('.kres-row').count()
+      t.check(n > 0, `hasil pencarian muncul (${n})`)
+      t.check(/tempat cocok/.test(await p.locator('.kres').innerText()), 'jumlah hasil disebut')
+      await t.shot('cari sunset')
+      await t.go('/kurasi/bali')
+      await p.getByRole('button', { name: /^Simpan / }).first().click()
+      await p.waitForURL(/\/masuk\?next=/)
+      t.check(decodeURIComponent(p.url()).includes('/kurasi/bali'), 'diminta masuk, lalu kembali ke Kurasi Bali')
+    })
 }
 
 /** what an AI chat sends back: the file with "en" filled, wrapped in chatter and a code fence */
@@ -92,6 +107,7 @@ function aiAnswer(json, fill) {
   const f = JSON.parse(json)
   f.items.forEach((it, i) => { it.en = fill(it, i) })
   return 'Here is the translated file:\n```json\n' + JSON.stringify(f, null, 2) + '\n```\nLet me know if anything should change!'
+
 }
 
 export async function roundTripCases() {
@@ -161,4 +177,5 @@ export async function roundTripCases() {
       t.check(withEn.length === puts.length && puts.length > 1, `${puts.length} simpanan (destinasi dan tempat), semuanya berisi English dari file`)
       await t.shot('setelah simpan')
     })
+
 }

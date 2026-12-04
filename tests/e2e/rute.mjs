@@ -49,7 +49,7 @@ export async function ruteCases() {
       t.check(created[0] && !created[0].story && !created[0].published, 'data khusus rute (cerita, status tayang) tidak ikut disalin')
     })
 
-  await runCase({ id: 'R3', area: 'Rute & Kurasi', title: 'Kurasi Kelana: tab dan filter tersimpan di URL', story: 'Pengunjung membuka Kurasi Bali, pindah ke tab Tips Perjalanan; link yang dibagikan membuka tab yang sama.' },
+  await runCase({ id: 'R3', area: 'Rute & Kurasi', title: 'Kurasi Kelana: tab dan filter tersimpan di URL', story: 'Pengunjung membuka Kurasi Bali, pindah ke tab Ringkasan & tips; link lama ke tab Tips tetap terbuka di sana.' },
     { user: null }, async (t) => {
       await t.go('/kurasi')
       await t.shot('daftar kurasi')
@@ -57,14 +57,16 @@ export async function ruteCases() {
       await t.page.waitForURL(/\/kurasi\/bali/)
       await t.pause(800)
       await t.shot('kurasi bali')
-      await t.page.getByRole('tab', { name: 'Tips Perjalanan' }).click()
+      await t.page.getByRole('tab', { name: 'Ringkasan & tips' }).click()
       await t.pause(500)
-      t.check(/tab=tips/.test(t.page.url()), `URL menyimpan tab: ${new URL(t.page.url()).search}`)
-      await t.shot('tab tips')
-      await t.go('/kurasi/bali?tab=lokasi')
-      t.check(await t.page.getByRole('tab', { name: 'Lokasi' }).getAttribute('aria-selected') === 'true', 'membuka link dengan ?tab=lokasi langsung ke tab Lokasi')
+      t.check(/tab=ringkasan/.test(t.page.url()), `URL menyimpan tab: ${new URL(t.page.url()).search}`)
+      t.check(await t.page.getByRole('complementary', { name: /Tips perjalanan/i }).isVisible(), 'tips ada di tab ringkasan')
+      await t.shot('tab ringkasan dan tips')
+      await t.go('/kurasi/bali?tab=tips')
+      t.check(await t.page.getByRole('tab', { name: 'Ringkasan & tips' }).getAttribute('aria-selected') === 'true', 'link lama ?tab=tips membuka Ringkasan & tips')
+      t.check(await t.page.getByRole('tab', { name: 'Lokasi' }).count() === 0, 'tab Lokasi sudah tidak ada (peta ada di Rekomendasi Tempat)')
       await t.page.keyboard.press('Tab')
-      await t.shot('dibuka dari link tab lokasi')
+      await t.shot('dibuka dari link lama tab tips')
     })
 
   await runCase({ id: 'R4', area: 'Beranda', title: 'Beranda: banner rute yang bisa digeser dan kartu trip', story: 'Di beranda, Ahmad melihat trip-tripnya sebagai kartu lebar dengan chip filter, dan banner Rute Kelana yang bisa digeser.' },

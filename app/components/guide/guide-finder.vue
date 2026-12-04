@@ -15,6 +15,15 @@ const type = defineModel<string>('type', { default: 'all' })
 const localePath = useLocalePath()
 const { open: addToTrip } = useAddToTrip()
 const { t } = useI18n()
+const route = useRoute()
+const session = useSessionStore()
+const { isSaved, toggle: toggleSaved, refresh: refreshSaved } = useSaved()
+onMounted(refreshSaved)
+function onSave(p: Place) {
+  if (!session.authed) return navigateTo(localePath(`/masuk?next=${encodeURIComponent(route.fullPath)}`))
+  toggleSaved('place', p.id)
+}
+const savedCount = computed(() => props.places.filter((p) => isSaved('place', p.id)).length)
 
 const areas = computed(() => areaGroups(props.places.map((p) => p.area)))
 const areaOf = (p: Place) => areas.value[props.places.indexOf(p)] || null
@@ -30,7 +39,8 @@ const featuredCount = computed(() => props.places.filter((p) => p.featured).leng
 const typeCount = (id: string) => props.places.filter((p) => p.type === id).length
 
 const shown = computed(() => props.places.filter((p) => {
-  if (type.value === 'featured' ? !p.featured : type.value !== 'all' && p.type !== type.value) return false
+  if (type.value === 'saved') { if (!isSaved('place', p.id)) return false }
+  else if (type.value === 'featured' ? !p.featured : type.value !== 'all' && p.type !== type.value) return false
   return !area.value || areaOf(p) === area.value
 }))
 const located = computed(() => shown.value.filter((p) => p.lat != null && p.lng != null))
@@ -62,6 +72,9 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
     <div class="flex flex-col gap-3">
       <div class="fscroll flex gap-2 sm:flex-wrap" role="group" :aria-label="$t('app.kurasi.typeFilter')">
         <button type="button" class="fchip" :aria-pressed="type === 'all'" @click="type = 'all'">{{ $t('app.kurasi.allCount', { n: places.length }) }}</button>
+        <button v-if="savedCount || type === 'saved'" type="button" class="fchip" :aria-pressed="type === 'saved'" @click="type = 'saved'">
+          <i class="i-lucide-bookmark text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.savedCount', { n: savedCount }) }}
+        </button>
         <button v-if="featuredCount" type="button" class="fchip" :aria-pressed="type === 'featured'" @click="type = 'featured'">
           <i class="i-lucide-sparkles text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.featuredCount', { n: featuredCount }) }}
         </button>
@@ -99,6 +112,16 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
             @mouseenter="hover = p.id"
             @mouseleave="hover = null"
           >
+            <button
+              type="button"
+              class="frow-save"
+              :class="{ saved: isSaved('place', p.id) }"
+              :aria-pressed="isSaved('place', p.id)"
+              :aria-label="$t(isSaved('place', p.id) ? 'app.kurasi.unsaveAria' : 'app.kurasi.saveAria', { name: p.name })"
+              @click="onSave(p)"
+            >
+              <i :class="isSaved('place', p.id) ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'" class="text-[16px]" aria-hidden="true" />
+            </button>
             <span class="frow-thumb" aria-hidden="true">
               <img v-if="thumb(p)" :src="thumb(p)" alt="" loading="lazy">
               <i v-else :class="placeTypeIcon(p.type)" />
@@ -169,7 +192,17 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
               <p v-if="picked.shortDesc" class="text-[13.5px] text-ink-2 leading-snug mt-2 line-clamp-3">{{ picked.shortDesc }}</p>
               <div class="flex items-center gap-2 mt-3">
                 <NuxtLink :to="to(picked)" class="frow-btn">{{ $t('app.kurasi.seePlace') }} <i class="i-lucide-arrow-right text-[14px]" aria-hidden="true" /></NuxtLink>
-                <button type="button" class="frow-btn primary ml-auto" @click="addToTrip(picked)"><i class="i-lucide-plus text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.add') }}</button>
+                <button
+                  type="button"
+                  class="frow-btn ml-auto"
+                  :class="{ saved: isSaved('place', picked.id) }"
+                  :aria-pressed="isSaved('place', picked.id)"
+                  :aria-label="$t(isSaved('place', picked.id) ? 'app.kurasi.unsaveAria' : 'app.kurasi.saveAria', { name: picked.name })"
+                  @click="onSave(picked)"
+                >
+                  <i :class="isSaved('place', picked.id) ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'" class="text-[14px]" aria-hidden="true" />
+                </button>
+                <button type="button" class="frow-btn primary" @click="addToTrip(picked)"><i class="i-lucide-plus text-[14px]" aria-hidden="true" /> {{ $t('app.kurasi.add') }}</button>
               </div>
             </div>
           </div>
@@ -206,6 +239,12 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
 .frow-type { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--c); white-space: nowrap; }
 .frow-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #0A4F55; box-shadow: inset 0 0 0 1.5px rgba(14, 110, 118, .35); transition: background .15s, color .15s; }
 .frow-btn:hover { background: #DEEEEC; }
+.frow .frow-name { padding-right: 34px; }
+.frow-save { position: absolute; top: 8px; right: 8px; z-index: 2; width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; color: #5E6E71; transition: background .15s, color .15s; }
+.frow-save:hover { background: #F2EEE4; color: #10262B; }
+.frow-save.saved { background: #10262B; color: #F6C453; }
+.frow-btn.saved { background: #10262B; color: #F6C453; box-shadow: none; }
+.frow-btn.saved:hover { background: #10262B; }
 .frow-btn.primary { background: #0E6E76; color: #fff; box-shadow: none; }
 .frow-btn.primary:hover { background: #0A4F55; }
 
