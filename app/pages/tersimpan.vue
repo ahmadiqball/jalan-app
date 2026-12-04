@@ -59,7 +59,7 @@ const fit = computed<[number, number][]>(() => pins.value.map((p) => p.at))
       <div v-else class="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start">
         <!-- the pinboard map -->
         <div v-if="pins.length" class="lg:sticky lg:top-[calc(var(--topbar-h)+16px)] order-first lg:order-last">
-          <MapsCanvas variant="paper" :pins="pins" :fit="fit" :pad="{ top: 50, bottom: 40, left: 40, right: 40 }" :max-zoom="14" :label="$t('app.saved.mapAria')" class="sv-map">
+          <MapsCanvas variant="paper" :pins="pins" :fit="fit" :pad="{ top: 50, bottom: 40, left: 40, right: 64 }" :max-zoom="14" :label="$t('app.saved.mapAria')" class="sv-map">
             <template #pin="{ pin }">
               <NuxtLink
                 :to="localePath(`/kurasi/${(pin.p as SavedPlace).destinationSlug}/${pin.id}`)"
@@ -129,7 +129,7 @@ const fit = computed<[number, number][]>(() => pins.value.map((p) => p.at))
 .sv-empty { display: grid; place-items: center; padding: 40px 0 20px; }
 .sv-note { position: relative; max-width: 400px; text-align: center; background: #FFE9A8; padding: 38px 30px 30px; rotate: -1.5deg; border-radius: 2px 2px 16px 2px; box-shadow: 0 30px 40px -30px rgba(16, 38, 43, .7); color: #10262B; }
 .sv-pin { position: absolute; top: -9px; left: 50%; width: 20px; height: 20px; margin-left: -10px; border-radius: 999px; background: #F0713A; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .18), 0 6px 8px -4px rgba(0, 0, 0, .5); }
-.sv-map { height: clamp(300px, 52vh, 560px); border-radius: 20px; box-shadow: 0 24px 40px -30px rgba(16, 38, 43, .7), inset 0 0 0 1px rgba(16, 38, 43, .08); }
+.sv-map { height: clamp(220px, 34vh, 300px); border-radius: 20px; box-shadow: 0 24px 40px -30px rgba(16, 38, 43, .7), inset 0 0 0 1px rgba(16, 38, 43, .08); }
 .sv-mpin { position: relative; width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 15px; border: 2.5px solid #fff; box-shadow: 0 8px 14px -6px rgba(16, 38, 43, .7); transition: scale .2s; }
 .sv-mpin:hover, .sv-mpin.hot { scale: 1.25; color: #fff; }
 .sv-mtag { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; white-space: nowrap; background: #fff; color: #10262B; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .15s; pointer-events: none; }
@@ -148,4 +148,5 @@ const fit = computed<[number, number][]>(() => pins.value.map((p) => p.at))
 .sv-add { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; min-width: 38px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; background: #0E6E76; transition: background .15s; }
 .sv-add:hover { background: #0A4F55; }
 @media (max-width: 639px) { .sv-add { padding: 0; } }
+@media (min-width: 1024px) { .sv-map { height: clamp(300px, 52vh, 560px); } }
 </style>
