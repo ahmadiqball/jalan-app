@@ -248,12 +248,12 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- routes: their photos pinned on the map, like a phone's photo map -->
-      <section id="rute" class="sheet bg-teal-700 text-white px-4 sm:px-6 pt-16 md:pt-20 pb-12 scroll-mt-16" aria-labelledby="rute-title">
+      <section id="rute" class="sheet bg-teal-700 text-white px-4 sm:px-6 pt-16 md:pt-20 pb-12 scroll-mt-16" aria-labelledby="rute-title" style="--sheet:#0A4F55">
+        <span class="sheet-tab" style="--tab-fg:#F6C453">{{ $t('landing.routes.eyebrow') }}</span>
         <div class="max-w-[1200px] mx-auto">
           <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 mb-8">
             <div class="max-w-[640px]">
-              <p class="eyebrow-pill bg-sun text-ink">{{ $t('landing.routes.eyebrow') }}</p>
-              <h2 id="rute-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] mt-4">{{ $t('landing.routes.title') }}</h2>
+              <h2 id="rute-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1]">{{ $t('landing.routes.title') }}</h2>
             </div>
             <div class="max-w-[40ch]">
               <p class="text-[16px] leading-[1.6] text-teal-100">{{ $t('landing.routes.sub') }}</p>
@@ -265,12 +265,12 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- the sample trip, day by day, as postcards beside the map -->
-      <section id="jalan" class="sheet sheet-warm px-4 sm:px-6 pt-16 md:pt-20 pb-24 scroll-mt-16" aria-labelledby="jalan-title">
+      <section id="jalan" class="sheet sheet-warm px-4 sm:px-6 pt-16 md:pt-20 pb-24 scroll-mt-16" aria-labelledby="jalan-title" style="--sheet:#FFF3E3">
+        <span class="sheet-tab" style="--tab-fg:#B8521F">{{ $t('landing.journey.eyebrow') }}</span>
         <div class="max-w-[1200px] mx-auto">
           <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
             <div>
-              <p class="eyebrow-pill bg-coral text-ink">{{ $t('landing.journey.eyebrow') }}</p>
-              <h2 id="jalan-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] mt-4 max-w-[14ch]">{{ $t('landing.journey.title') }}</h2>
+              <h2 id="jalan-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] max-w-[14ch]">{{ $t('landing.journey.title') }}</h2>
             </div>
             <p class="text-[16px] leading-[1.6] text-ink-2 max-w-[40ch]">{{ $t('landing.journey.sub') }}</p>
           </div>
@@ -279,10 +279,10 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- everything a trip needs: luggage tags on a line -->
-      <section id="fitur" class="sheet bg-sun px-4 sm:px-6 pt-16 md:pt-20 pb-16 scroll-mt-16" aria-labelledby="fitur-title">
+      <section id="fitur" class="sheet bg-sun px-4 sm:px-6 pt-16 md:pt-20 pb-24 scroll-mt-16" aria-labelledby="fitur-title" style="--sheet:#F6C453">
+        <span class="sheet-tab" style="--tab-fg:#10262B">{{ $t('landing.rail.eyebrow') }}</span>
         <div class="max-w-[1200px] mx-auto">
-          <p class="eyebrow-pill bg-ink text-sun">{{ $t('landing.rail.eyebrow') }}</p>
-          <h2 id="fitur-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] mt-4 max-w-[16ch]">{{ $t('landing.rail.title') }}</h2>
+          <h2 id="fitur-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] max-w-[16ch]">{{ $t('landing.rail.title') }}</h2>
           <ul class="tagline" role="list">
             <li v-for="(r, i) in rail" :key="r.href" class="tag-wrap">
               <a v-pop :href="r.href" class="ltag" :style="{ '--bg': TAGS[i % TAGS.length]!.bg, '--fg': TAGS[i % TAGS.length]!.fg, '--r': TAGS[i % TAGS.length]!.r + 'deg', '--d': i * 80 + 'ms' }">
@@ -297,7 +297,8 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- feature boards: each its own colour, the app pinned on like paper -->
-      <div class="sheet bg-paper px-4 sm:px-6 pt-14 md:pt-20 pb-6">
+      <div class="sheet bg-paper px-4 sm:px-6 pt-14 md:pt-20 pb-28 md:pb-36" style="--sheet:#FBFAF5">
+        <span class="sheet-tab" style="--tab-fg:#0A4F55">{{ $t('landing.boardsTab') }}</span>
         <div class="max-w-[1200px] mx-auto flex flex-col gap-8">
           <!-- hari -->
           <section id="hari" class="board" style="--bg:#CFE7F0" aria-labelledby="hari-title">
@@ -452,8 +453,11 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- a peek inside: screens pinned on a map, a route string running between them -->
-      <section id="dalam" ref="wall" class="wall sheet px-4 sm:px-6 py-20 md:py-24 scroll-mt-16" aria-labelledby="dalam-title">
-        <LandingMapBackdrop />
+      <section id="dalam" ref="wall" class="wall sheet px-4 sm:px-6 py-20 md:py-24 scroll-mt-16" aria-labelledby="dalam-title" style="--sheet:#CFE6E3">
+        <span class="sheet-tab" style="--tab-fg:#0A4F55">{{ $t('landing.inside.eyebrow') }}</span>
+        <div class="absolute inset-0 overflow-hidden rounded-t-[22px]" aria-hidden="true">
+          <LandingMapBackdrop />
+        </div>
         <svg v-if="wallPath" class="wall-route" :class="{ on: wallOn }" aria-hidden="true">
           <defs><mask id="wall-reveal"><path :d="wallPath" fill="none" stroke="#fff" stroke-width="8" :stroke-dasharray="wallLen" :stroke-dashoffset="wallOn ? 0 : wallLen" class="wall-draw" /></mask></defs>
           <path :d="wallPath" fill="none" stroke="#B8521F" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round" mask="url(#wall-reveal)" />
@@ -461,8 +465,7 @@ onBeforeUnmount(() => {
         <div class="relative max-w-[1200px] mx-auto">
           <div class="flex flex-wrap gap-5 justify-between items-end">
             <div class="max-w-[560px]">
-              <p class="eyebrow-pill bg-teal-700 text-white">{{ $t('landing.inside.eyebrow') }}</p>
-              <h2 id="dalam-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] mt-4">{{ $t('landing.inside.title') }}</h2>
+              <h2 id="dalam-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1]">{{ $t('landing.inside.title') }}</h2>
               <p class="text-[16px] leading-[1.6] text-ink-2 mt-4">{{ $t('landing.inside.body') }}</p>
             </div>
             <NuxtLink :to="localePath('/demo')" class="bg-ink hover:bg-ink-2 text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center gap-2 text-[16px] font-600 whitespace-nowrap transition-colors"><i class="i-lucide-play text-[16px]" aria-hidden="true" />{{ $t('landing.inside.tryLive') }}</NuxtLink>
@@ -487,11 +490,11 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- stories, as postcards -->
-      <section id="cerita" class="sheet bg-ink text-teal-100 px-4 sm:px-6 py-20 scroll-mt-16" aria-labelledby="cerita-title">
+      <section id="cerita" class="sheet bg-ink text-teal-100 px-4 sm:px-6 py-20 scroll-mt-16" aria-labelledby="cerita-title" style="--sheet:#10262B">
+        <span class="sheet-tab" style="--tab-fg:#F6C453">{{ $t('landing.stories.eyebrow') }}</span>
         <div class="max-w-[1200px] mx-auto">
           <div class="max-w-[600px]">
-            <p class="eyebrow-pill bg-sun text-ink">{{ $t('landing.stories.eyebrow') }}</p>
-            <h2 id="cerita-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] mt-4 text-white">{{ $t('landing.stories.title') }}</h2>
+            <h2 id="cerita-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] text-white">{{ $t('landing.stories.title') }}</h2>
           </div>
           <div class="grid gap-8 mt-12" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">
             <figure v-for="(s, i) in stories" :key="s.who" v-pop class="postcard" :style="{ '--r': [-1.6, 1.2, -0.8][i] + 'deg', '--d': i * 120 + 'ms', '--tint': ['#F6C453', '#9ED3E6', '#F4A6A0'][i] }">
@@ -510,12 +513,12 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- harga -->
-      <section id="harga" class="sheet bg-paper px-4 sm:px-6 pt-20 pb-20 scroll-mt-16" aria-labelledby="harga-title">
+      <section id="harga" class="sheet bg-paper px-4 sm:px-6 pt-20 pb-20 scroll-mt-16" aria-labelledby="harga-title" style="--sheet:#FBFAF5">
+        <span class="sheet-tab" style="--tab-fg:#B8521F">{{ $t('landing.pricing.eyebrow') }}</span>
         <div class="max-w-[1200px] mx-auto">
           <div class="flex flex-wrap gap-5 justify-between items-end">
             <div class="max-w-[560px]">
-              <p class="eyebrow-pill bg-coral text-ink">{{ $t('landing.pricing.eyebrow') }}</p>
-              <h2 id="harga-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] mt-4">{{ $t('landing.pricing.title') }}</h2>
+              <h2 id="harga-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1]">{{ $t('landing.pricing.title') }}</h2>
             </div>
             <BillingPeriodSwitch v-model="period" />
           </div>
@@ -525,15 +528,15 @@ onBeforeUnmount(() => {
       </section>
 
       <!-- final cta -->
-      <section class="sheet bg-primary text-white px-4 sm:px-6 pt-16 pb-16 overflow-hidden" aria-labelledby="cta-title">
+      <section class="sheet bg-[#F6E2CE] text-ink px-4 sm:px-6 pt-16 pb-20" aria-labelledby="cta-title" style="--sheet:#F6E2CE">
+        <span class="sheet-tab" style="--tab-fg:#9C4718">{{ $t('landing.finalCta.eyebrow') }}</span>
         <div class="max-w-[1200px] mx-auto flex flex-wrap gap-10 items-center justify-between">
           <div class="flex-1 basis-[380px] min-w-[280px]">
-            <p class="eyebrow-pill bg-white/20 text-white">{{ $t('landing.finalCta.eyebrow') }}</p>
-            <h2 id="cta-title" class="font-display text-[clamp(36px,5vw,64px)] font-600 tracking-[-.035em] leading-[1] mt-4">{{ $t('landing.finalCta.title') }}</h2>
-            <p class="text-[16px] leading-[1.6] text-white/85 mt-4 max-w-[420px]">{{ $t('landing.finalCta.body') }}</p>
+            <h2 id="cta-title" class="font-display text-[clamp(36px,5vw,64px)] font-600 tracking-[-.035em] leading-[1]">{{ $t('landing.finalCta.title') }}</h2>
+            <p class="text-[16px] leading-[1.6] text-ink-2 mt-4 max-w-[420px]">{{ $t('landing.finalCta.body') }}</p>
             <div class="flex gap-3 flex-wrap mt-8">
-              <NuxtLink :to="appHref" class="bg-white hover:bg-paper text-ink hover:text-ink rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-700 transition-colors">{{ $t('landing.finalCta.tryFree') }}</NuxtLink>
-              <a href="#harga" class="border-2 border-white/60 hover:border-white text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.finalCta.seePricing') }}</a>
+              <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-700 transition-colors">{{ $t('landing.finalCta.tryFree') }}</NuxtLink>
+              <a href="#harga" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.finalCta.seePricing') }}</a>
             </div>
           </div>
           <div class="flex-[0_1_420px] min-w-[260px] relative h-[300px] hidden sm:block" aria-hidden="true">
@@ -642,7 +645,7 @@ onBeforeUnmount(() => {
 .ticket::after { right: -11px; }
 
 /* the wall */
-.wall { overflow: hidden; background: #CFE6E3; }
+.wall { background: #CFE6E3; }
 .wall-route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .wall-draw { transition: stroke-dashoffset 3.2s cubic-bezier(.5, 0, .3, 1) .4s; }
 .wall > .relative { z-index: 2; }
@@ -659,9 +662,26 @@ onBeforeUnmount(() => {
 
 <style>
 /* landing-wide pieces, also used by the landing components */
-.sheet { position: relative; z-index: 3; margin-top: -36px; border-radius: 36px 36px 0 0; }
+/* sections are documents in a pile: the pages behind peek out above each one,
+   and its label sits on an index tab */
+.sheet {
+  position: relative; z-index: 3; margin-top: -40px; border-radius: 20px 20px 0 0;
+  box-shadow:
+    0 -7px 0 -3px color-mix(in srgb, var(--sheet, #FBFAF5) 90%, #10262B),
+    0 -14px 0 -7px color-mix(in srgb, var(--sheet, #FBFAF5) 80%, #10262B),
+    0 -20px 34px -22px rgba(16, 38, 43, .45);
+}
 .sheet-warm { background: #FFF3E3; }
-@media (max-width: 640px) { .sheet { margin-top: -26px; border-radius: 26px 26px 0 0; } }
+.sheet-tab {
+  position: absolute; top: -33px; left: max(24px, calc(50% - 600px)); height: 34px; padding: 0 18px;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: var(--sheet); color: var(--tab-fg); border-radius: 12px 12px 0 0;
+  font-size: 13px; font-weight: 800; letter-spacing: .02em;
+}
+.sheet-tab::before, .sheet-tab::after { content: ''; position: absolute; bottom: 0; width: 12px; height: 12px; }
+.sheet-tab::before { left: -12px; background: radial-gradient(circle at 0 0, transparent 11.5px, var(--sheet) 12px); }
+.sheet-tab::after { right: -12px; background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--sheet) 12px); }
+@media (max-width: 640px) { .sheet { margin-top: -30px; border-radius: 16px 16px 0 0; } .sheet-tab { left: 16px; height: 30px; top: -29px; padding: 0 14px; font-size: 12px; } }
 /* v-pop: dropped in and pinned */
 .pop { opacity: 0; }
 .pop.is-in { animation: lx-drop .8s cubic-bezier(.2, 1.25, .35, 1) var(--d, 0ms) both; }

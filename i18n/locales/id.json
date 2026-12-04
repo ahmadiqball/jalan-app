@@ -712,7 +712,10 @@
       "loading": "Memuat peta…",
       "globeAria": "Bola dunia berputar ke Indonesia, lalu rute contoh dari Jakarta ke Sumba tergambar dengan foto di tiap pemberhentian.",
       "mapAria": "Peta Indonesia dengan rute contoh yang mengikuti hari yang sedang dibaca.",
-      "eyebrow": "Contoh trip · 10 hari"
+      "eyebrow": "Contoh trip · 10 hari",
+      "stay": "Menginap",
+      "perRoom": "{cost} / kamar / malam",
+      "perPerson": "Per orang"
     },
     "globeAria": "Bola dunia yang berputar ke Indonesia saat digulir, lalu menggambar rute contoh dari Jakarta ke Sumba.",
     "routes": {
@@ -721,8 +724,10 @@
       "sub": "Mulai dari rute yang sudah jadi. Ketuk foto di peta: tiap rute lengkap dengan jadwal harian dan perkiraan biayanya.",
       "mapAria": "Peta Indonesia dengan foto tiap rute di tujuannya",
       "open": "Lihat rutenya",
-      "all": "Semua rute ({n})"
-    }
+      "all": "Semua rute ({n})",
+      "day": "Hari {n}"
+    },
+    "boardsTab": "Lebih dekat"
   },
   "confirm": {
     "cancel": "Batal",

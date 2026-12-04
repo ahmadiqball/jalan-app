@@ -44,25 +44,40 @@ const landD = computed(() => {
 })
 const gridD = computed(() => (proj.value ? geoPath(proj.value)(geoGraticule10()) || '' : ''))
 
-// stack routes whose pins would overlap into one pin
-const clusters = computed(() => {
+// one pin per route at its destination; pins that would overlap are nudged
+// apart, with a thin line back to the real spot
+const pins = computed(() => {
   const p = proj.value
   if (!p) return []
-  const out: { x: number; y: number; routes: Trip[]; idx: number[] }[] = []
-  for (const q of pinned.value) {
+  const gap = THUMB.value * 1.08
+  const ps = pinned.value.map((q, k) => {
     const [x, y] = p(q.at)!
-    const near = out.find((c) => Math.hypot(c.x - x, c.y - y) < THUMB.value * 0.8)
-    if (near) { near.routes.push(q.r); near.idx.push(q.i) } else out.push({ x, y, routes: [q.r], idx: [q.i] })
+    return { ...q, x0: x, y0: y, x: x + Math.cos(k * 2.4) * 0.5, y: y + Math.sin(k * 2.4) * 0.5 }
+  })
+  for (let it = 0; it < 120; it++) {
+    for (let a = 0; a < ps.length; a++) for (let b = a + 1; b < ps.length; b++) {
+      const A = ps[a]!, B = ps[b]!
+      const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 0.01
+      if (d >= gap) continue
+      const push = (gap - d) / 2, ux = dx / d, uy = dy / d
+      A.x -= ux * push; A.y -= uy * push; B.x += ux * push; B.y += uy * push
+    }
+    // keep every photo inside the map
+    for (const q of ps) {
+      q.x = Math.min(Math.max(q.x, THUMB.value / 2 + 10), w.value - THUMB.value / 2 - 10)
+      q.y = Math.min(Math.max(q.y, THUMB.value + 22), h.value - 12)
+    }
   }
-  return out
+  return ps
 })
 const sel = ref(0)
-const selected = computed(() => clusters.value[sel.value]?.idx ?? [])
+const picked = computed(() => props.routes[pins.value[sel.value]?.i ?? 0])
+const pickedIndex = computed(() => pins.value[sel.value]?.i ?? 0)
+const outline = computed(() => (picked.value?.days || []).slice(0, 4).map((d, k) => ({ k: k + 1, title: d.title || '' })).filter((d) => d.title))
 
-function choose(ci: number) {
-  sel.value = ci
-  const first = clusters.value[ci]?.idx[0]
-  const el = strip.value?.children[first ?? -1] as HTMLElement | undefined
+function choose(k: number) {
+  sel.value = k
+  const el = strip.value?.children[pins.value[k]?.i ?? -1] as HTMLElement | undefined
   if (el && strip.value) strip.value.scrollTo({ left: el.offsetLeft - strip.value.offsetLeft - 16, behavior: 'smooth' })
 }
 function slide(dir: number) {
@@ -78,7 +93,6 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => ro?.disconnect())
 
-const label = (c: { routes: Trip[] }) => c.routes.map((r) => r.name).join(', ')
 const TILT = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5]
 const TAPE = ['#F6C453', '#9ED3E6', '#F4A6A0', '#B9DCC4', '#F6E2CE']
 </script>
@@ -90,50 +104,54 @@ const TAPE = ['#F6C453', '#9ED3E6', '#F4A6A0', '#B9DCC4', '#F6E2CE']
         <svg v-if="w" :viewBox="`0 0 ${w} ${h}`" class="absolute inset-0 w-full h-full" aria-hidden="true">
           <path :d="gridD" fill="none" stroke="rgba(255,255,255,.07)" />
           <path v-for="(l, i) in landD" :key="i" :d="l.d" :fill="l.indo ? '#1C7A7C' : '#145F63'" stroke="rgba(255,255,255,.16)" stroke-width=".7" />
-          <circle v-for="(c, ci) in clusters" :key="'d' + ci" :cx="c.x" :cy="c.y" r="4" fill="#F6C453" stroke="#0A4F55" stroke-width="2" />
+          <template v-for="(q, k) in pins" :key="'d' + q.i">
+            <line v-if="Math.hypot(q.x - q.x0, q.y - q.y0) > 6" :x1="q.x0" :y1="q.y0" :x2="q.x" :y2="q.y" stroke="#F6C453" stroke-width="1.5" stroke-dasharray="3 3" />
+            <circle :cx="q.x0" :cy="q.y0" :r="k === sel ? 5.5 : 4" fill="#F6C453" stroke="#0A4F55" stroke-width="2" />
+          </template>
         </svg>
         <button
-          v-for="(c, ci) in clusters"
-          :key="c.idx.join('-')"
+          v-for="(q, k) in pins"
+          :key="q.r.id"
           v-pop
           type="button"
           class="rm-pin"
-          :class="{ on: ci === sel }"
-          :style="{ left: c.x + 'px', top: c.y + 'px', '--d': ci * 110 + 'ms', '--s': THUMB + 'px' }"
-          :aria-label="label(c)"
-          :aria-pressed="ci === sel"
-          @click="choose(ci)"
+          :class="{ on: k === sel }"
+          :style="{ left: q.x + 'px', top: q.y + 'px', '--d': k * 90 + 'ms', '--s': THUMB + 'px' }"
+          :aria-label="q.r.name"
+          :aria-pressed="k === sel"
+          @click="choose(k)"
         >
           <span class="rm-photo">
-            <img v-if="c.routes[0]!.cover" :src="sized(c.routes[0]!.cover, 330)" alt="" loading="lazy">
-            <CoreCover v-else :mat="c.routes[0]!.mat" :photo-size="0" class="!absolute inset-0" />
+            <img v-if="q.r.cover" :src="sized(q.r.cover, 330)" alt="" loading="lazy">
+            <CoreCover v-else :mat="q.r.mat" :photo-size="0" class="!absolute inset-0" />
           </span>
-          <span v-if="c.routes.length > 1" class="rm-count">{{ c.routes.length }}</span>
-          <span class="rm-tag">{{ c.routes[0]!.name.replace(/\s\d+\s*hari$/i, '') }}</span>
+          <span class="rm-tag">{{ q.r.name }}</span>
         </button>
       </div>
 
-      <!-- the picked pin's routes -->
-      <div class="flex flex-col gap-3" aria-live="polite">
+      <!-- the picked route: always one card -->
+      <Transition name="rm-swap" mode="out-in">
         <NuxtLink
-          v-for="i in selected"
-          :key="routes[i]!.id"
-          :to="localePath(`/rute/${routeSlug(routes[i]!)}`)"
+          v-if="picked"
+          :key="picked.id"
+          :to="localePath(`/rute/${routeSlug(picked)}`)"
           class="rm-pick group"
-          :class="{ 'is-compact': selected.length > 1 }"
         >
-          <img v-if="routes[i]!.cover" :src="sized(routes[i]!.cover, 960)" alt="" class="rm-pick-img">
+          <img v-if="picked.cover" :src="sized(picked.cover, 960)" alt="" class="rm-pick-img">
           <div class="rm-pick-body">
-            <div class="flex gap-1 items-center text-[12px] font-600 text-teal-soft2"><i class="i-lucide-map-pin text-[14px]" aria-hidden="true" />{{ routes[i]!.place }}</div>
-            <h3 class="font-display text-[22px] font-600 text-white mt-1">{{ routes[i]!.name }}</h3>
-            <div class="rm-meta flex justify-between gap-3 mt-2 text-[14px] tabular-nums text-teal-100">
-              <span>{{ routeLength(routes[i]!, locale) }}</span>
-              <span class="font-600 text-white">{{ $t('app.templates.perPerson', { price: rp(routePerPerson(routes[i]!)) }) }}</span>
+            <div class="flex gap-1 items-center text-[12px] font-600 text-teal-soft2"><i class="i-lucide-map-pin text-[14px]" aria-hidden="true" />{{ picked.place }}</div>
+            <h3 class="font-display text-[24px] font-600 text-white mt-1">{{ picked.name }}</h3>
+            <div class="flex justify-between gap-3 mt-1 text-[14px] tabular-nums text-teal-100">
+              <span>{{ routeLength(picked, locale) }}</span>
+              <span class="font-600 text-white">{{ $t('app.templates.perPerson', { price: rp(routePerPerson(picked)) }) }}</span>
             </div>
+            <ol v-if="outline.length" class="rm-days">
+              <li v-for="d in outline" :key="d.k"><span>{{ $t('landing.routes.day', { n: d.k }) }}</span>{{ d.title }}</li>
+            </ol>
             <span class="rm-go">{{ $t('landing.routes.open') }} <i class="i-lucide-arrow-right text-[16px] transition-transform group-hover:translate-x-1" aria-hidden="true" /></span>
           </div>
         </NuxtLink>
-      </div>
+      </Transition>
     </div>
 
     <!-- every route, as polaroids -->
@@ -151,7 +169,7 @@ const TAPE = ['#F6C453', '#9ED3E6', '#F4A6A0', '#B9DCC4', '#F6E2CE']
         v-pop
         :to="localePath(`/rute/${routeSlug(r)}`)"
         class="polaroid lx-tape"
-        :class="{ on: selected.includes(i) }"
+        :class="{ on: i === pickedIndex }"
         :style="{ '--r': TILT[i % TILT.length] + 'deg', '--d': (i % 4) * 90 + 'ms', '--tape': TAPE[i % TAPE.length] }"
       >
         <span class="block relative aspect-[4/3.4] overflow-hidden bg-sand-100">
@@ -178,21 +196,20 @@ const TAPE = ['#F6C453', '#9ED3E6', '#F4A6A0', '#B9DCC4', '#F6E2CE']
 .rm-pin::after { content: ''; position: absolute; left: 50%; bottom: -9px; translate: -50% 0; border: 7px solid transparent; border-top: 8px solid #fff; border-bottom: 0; }
 .rm-pin.on .rm-photo { border-color: #F6C453; }
 .rm-pin.on::after { border-top-color: #F6C453; }
-.rm-count { position: absolute; right: -9px; top: -9px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: #F0713A; color: #fff; font-size: 13px; font-weight: 700; line-height: 24px; box-shadow: 0 4px 10px -3px rgba(0, 0, 0, .4); }
 .rm-tag { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; white-space: nowrap; background: #fff; color: #10262B; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .rm-pin:hover .rm-tag, .rm-pin.on .rm-tag { opacity: 1; }
-.rm-pick { display: block; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); border-radius: 22px; padding: 10px; color: #fff; transition: background .2s; animation: pick-in .45s cubic-bezier(.2, 1.2, .4, 1) both; }
+.rm-pick { display: block; align-self: start; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); border-radius: 22px; padding: 10px; color: #fff; transition: background .2s; }
 .rm-pick:hover { background: rgba(255, 255, 255, .12); color: #fff; }
-.rm-pick-img { width: 100%; height: 170px; object-fit: cover; border-radius: 14px; background: #0A4F55; }
+.rm-pick-img { width: 100%; height: 190px; object-fit: cover; border-radius: 14px; background: #0A4F55; }
 .rm-pick-body { padding: 12px 4px 4px; }
-.rm-pick.is-compact { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: center; }
-.rm-pick.is-compact .rm-pick-img { height: 100%; min-height: 128px; }
-.rm-pick.is-compact .rm-pick-body { padding: 2px 4px 2px 0; }
-.rm-pick.is-compact h3 { font-size: 19px; }
-.rm-pick.is-compact .rm-meta { flex-direction: column; gap: 0; margin-top: 4px; font-size: 13px; }
-.rm-pick.is-compact .rm-go { margin-top: 8px; padding: 6px 12px; }
+.rm-days { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, .2); display: grid; gap: 7px; font-size: 14px; color: #DEEEEC; }
+.rm-days li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; }
+.rm-days span { color: #F6C453; font-weight: 700; font-size: 12px; padding-top: 2px; }
+.rm-swap-enter-active { transition: opacity .25s, transform .35s cubic-bezier(.2, 1.2, .4, 1); }
+.rm-swap-leave-active { transition: opacity .15s; }
+.rm-swap-enter-from { opacity: 0; transform: translateY(10px) rotate(-1deg); }
+.rm-swap-leave-to { opacity: 0; }
 .rm-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; background: #F6C453; color: #10262B; font-size: 14px; font-weight: 700; border-radius: 12px; padding: 8px 14px; }
-@keyframes pick-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 .rm-arrow { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(255, 255, 255, .1); transition: background .2s; }
 .rm-arrow:hover { background: rgba(255, 255, 255, .2); }
 .rm-strip { display: flex; gap: 22px; overflow-x: auto; padding: 30px 16px 34px; margin: 0 -16px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
@@ -202,5 +219,5 @@ const TAPE = ['#F6C453', '#9ED3E6', '#F4A6A0', '#B9DCC4', '#F6E2CE']
 .polaroid.on { outline: 3px solid #F6C453; outline-offset: 3px; }
 .pol-place { position: absolute; left: 8px; bottom: 8px; display: inline-flex; gap: 4px; align-items: center; max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(255, 255, 255, .94); color: #10262B; border-radius: 999px; padding: 3px 9px 3px 7px; font-size: 12px; font-weight: 600; }
 @media (max-width: 559px) { .rm-pin { translate: -50% calc(-100% - 8px); } .rm-photo { border-radius: 10px; border-width: 2px; } }
-@media (prefers-reduced-motion: reduce) { .rm-pick { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rm-swap-enter-active, .rm-swap-leave-active { transition: none; } }
 </style>

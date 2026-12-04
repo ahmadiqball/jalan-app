@@ -131,7 +131,7 @@ const dayNo = (i: number) => JOURNEY_DAYS[i]!
       </div>
     </div>
 
-    <ol class="flex flex-col gap-10 md:gap-14 list-none p-0 m-0 pt-2">
+    <ol class="flex flex-col gap-[84px] list-none p-0 m-0 pt-2 pb-4">
       <li
         v-for="(stop, i) in JOURNEY"
         :key="stop.key"
@@ -155,7 +155,23 @@ const dayNo = (i: number) => JOURNEY_DAYS[i]!
               <span class="pc-time">{{ a.time }}</span><span class="min-w-0">{{ a[lang] }}</span><span v-if="a.cost" class="pc-cost">{{ a.cost === 'gratis' ? $t('landing.journey.free') : a.cost }}</span>
             </li>
           </ul>
+          <div class="pc-foot">
+            <div class="min-w-0">
+              <div class="pc-label"><i class="i-lucide-bed-double" aria-hidden="true" />{{ $t('landing.journey.stay') }}</div>
+              <div class="text-[14px] font-600 mt-1">{{ stop.stay[lang] }}</div>
+              <div v-if="stop.stay.cost !== '—'" class="text-[12px] text-ink-2 tabular-nums">{{ $t('landing.journey.perRoom', { cost: stop.stay.cost }) }}</div>
+            </div>
+            <div class="pc-total">
+              <div class="pc-label justify-end">{{ $t('landing.journey.perPerson') }}</div>
+              <div class="font-display text-[26px] font-600 leading-none mt-1 tabular-nums">{{ stop.total }}</div>
+            </div>
+          </div>
+          <div class="pc-tip lx-pin" :style="{ '--pin': stop.tint }">
+            <span>{{ stop.tip[lang] }}</span>
+            <em>— {{ stop.tip.who }}</em>
+          </div>
         </div>
+        <div v-if="stop.next" class="pc-next" aria-hidden="true"><i :class="stop.next.icon" />{{ stop.next[lang] }}</div>
       </li>
     </ol>
   </div>
@@ -194,6 +210,19 @@ const dayNo = (i: number) => JOURNEY_DAYS[i]!
 .pc-act { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .pc-time { font-size: 12px; font-weight: 700; color: #0A4F55; background: #DEEEEC; border-radius: 8px; padding: 3px 7px; }
 .pc-cost { font-size: 12px; font-weight: 700; color: #9C4718; border: 1.5px dashed #F0B48C; border-radius: 8px; padding: 2px 7px; }
-@media (min-width: 768px) { .pc { min-height: 44vh; } .pc-photo { height: 240px; } }
+@media (min-width: 768px) { .pc-photo { height: 230px; } }
+.pc-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; margin-top: 16px; padding-top: 14px; border-top: 2px dashed #EDE9DA; }
+.pc-label { display: flex; gap: 5px; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #566669; }
+.pc-label i { font-size: 14px; }
+.pc-total { text-align: right; background: var(--tint); border-radius: 12px; padding: 8px 12px 10px; }
+.pc-total .pc-label { color: #10262B; opacity: .75; }
+.pc-tip { position: relative; margin: 18px 6px 4px auto; width: min(290px, 92%); rotate: 1.5deg; background: #FFF6D6; border-radius: 4px; padding: 16px 14px 12px; font-size: 14px; line-height: 1.45; box-shadow: 0 14px 20px -14px rgba(16, 38, 43, .5); }
+.pc:nth-child(even) .pc-tip { margin-left: 6px; margin-right: auto; rotate: -1.8deg; }
+.pc-tip em { display: block; margin-top: 4px; font-style: normal; font-size: 12px; font-weight: 700; color: #566669; }
+.pc-next { position: absolute; left: 50%; bottom: -60px; translate: -50% 0; rotate: calc(var(--r) * -1); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; background: #10262B; color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 6px 12px; box-shadow: 0 10px 16px -10px rgba(16, 38, 43, .7); }
+.pc-next::before, .pc-next::after { content: ''; position: absolute; left: 50%; width: 0; height: 14px; border-left: 2px dashed #B8521F; }
+.pc-next::before { bottom: 100%; }
+.pc-next::after { top: 100%; }
+.pc-next i { font-size: 14px; color: #F6C453; }
 @media (prefers-reduced-motion: reduce) { .cam, .route, .jpin, .pc { transition: none; } .traveller-bob { animation: none; } }
 </style>

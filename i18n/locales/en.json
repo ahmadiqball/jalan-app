@@ -712,7 +712,10 @@
       "loading": "Loading map…",
       "globeAria": "A globe turns to Indonesia, then the sample route from Jakarta to Sumba is drawn with a photo at each stop.",
       "mapAria": "Map of Indonesia with the sample route following the day you are reading.",
-      "eyebrow": "Sample trip · 10 days"
+      "eyebrow": "Sample trip · 10 days",
+      "stay": "Stay",
+      "perRoom": "{cost} / room / night",
+      "perPerson": "Per person"
     },
     "globeAria": "A globe that turns to Indonesia as you scroll, then draws the sample route from Jakarta to Sumba.",
     "routes": {
@@ -721,8 +724,10 @@
       "sub": "Start from a ready-made route. Tap a photo on the map: each route comes with a day-by-day plan and an estimated cost.",
       "mapAria": "Map of Indonesia with a photo of each route at its destination",
       "open": "See the route",
-      "all": "All routes ({n})"
-    }
+      "all": "All routes ({n})",
+      "day": "Day {n}"
+    },
+    "boardsTab": "Up close"
   },
   "confirm": {
     "cancel": "Cancel",
