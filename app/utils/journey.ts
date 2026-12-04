@@ -15,31 +15,33 @@ export interface JourneyStop {
   /** island this stop is on, for the "pulau" counter */
   island: string
   photo?: string
+  /** accent for this stop's postcard and stamp */
+  tint: string
   acts: JourneyAct[]
 }
 
 export const JOURNEY: JourneyStop[] = [
-  { key: 'jakarta', name: 'Jakarta', at: [106.85, -6.21], day: { id: 'Hari 1', en: 'Day 1' }, island: 'Jawa', acts: [
+  { key: 'jakarta', tint: '#F0713A', name: 'Jakarta', at: [106.85, -6.21], day: { id: 'Hari 1', en: 'Day 1' }, island: 'Jawa', photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Jakarta_Panorama.jpg/500px-Jakarta_Panorama.jpg', acts: [
     { time: '09.00', id: 'Kumpul di Stasiun Gambir', en: 'Meet at Gambir station', cost: '' },
     { time: '21.15', id: 'Kereta malam ke Yogyakarta', en: 'Night train to Yogyakarta', cost: '350rb' },
   ] },
-  { key: 'yogya', name: 'Yogyakarta', at: [110.37, -7.8], day: { id: 'Hari 2–3', en: 'Days 2–3' }, island: 'Jawa', acts: [
+  { key: 'yogya', tint: '#F6C453', name: 'Yogyakarta', at: [110.37, -7.8], day: { id: 'Hari 2–3', en: 'Days 2–3' }, island: 'Jawa', photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg/500px-Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg', acts: [
     { time: '05.00', id: 'Matahari terbit di Borobudur', en: 'Sunrise at Borobudur', cost: '450rb' },
     { time: '19.00', id: 'Gudeg di Wijilan', en: 'Gudeg at Wijilan', cost: '35rb' },
   ] },
-  { key: 'bromo', name: 'Bromo', at: [112.95, -7.94], day: { id: 'Hari 4', en: 'Day 4' }, island: 'Jawa', photo: '/img/photo-bromo.jpg', acts: [
+  { key: 'bromo', tint: '#9ED3E6', name: 'Bromo', at: [112.95, -7.94], day: { id: 'Hari 4', en: 'Day 4' }, island: 'Jawa', photo: '/img/photo-bromo.jpg', acts: [
     { time: '03.30', id: 'Jeep ke Penanjakan', en: 'Jeep to Penanjakan', cost: '200rb' },
     { time: '07.00', id: 'Naik ke kawah Bromo', en: 'Climb to the Bromo crater', cost: '20rb' },
   ] },
-  { key: 'ubud', name: 'Ubud', at: [115.26, -8.51], day: { id: 'Hari 5–6', en: 'Days 5–6' }, island: 'Bali', photo: '/img/photo-ubud.jpg', acts: [
+  { key: 'ubud', tint: '#8CC7A1', name: 'Ubud', at: [115.26, -8.51], day: { id: 'Hari 5–6', en: 'Days 5–6' }, island: 'Bali', photo: '/img/photo-ubud.jpg', acts: [
     { time: '08.00', id: 'Sawah Tegallalang', en: 'Tegallalang rice terraces', cost: '25rb' },
     { time: '16.00', id: 'Pura Tirta Empul', en: 'Tirta Empul temple', cost: '50rb' },
   ] },
-  { key: 'lombok', name: 'Lombok', at: [116.32, -8.65], day: { id: 'Hari 7', en: 'Day 7' }, island: 'Lombok', photo: '/img/cat-island.avif', acts: [
+  { key: 'lombok', tint: '#F4A6A0', name: 'Lombok', at: [116.32, -8.65], day: { id: 'Hari 7', en: 'Day 7' }, island: 'Lombok', photo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Gili_Air_Island_from_Gili_Meno_Island%2C_Indonesia.jpg/500px-Gili_Air_Island_from_Gili_Meno_Island%2C_Indonesia.jpg', acts: [
     { time: '10.00', id: 'Kapal ke Gili Air', en: 'Boat to Gili Air', cost: '85rb' },
     { time: '18.30', id: 'Ayam taliwang', en: 'Ayam taliwang dinner', cost: '60rb' },
   ] },
-  { key: 'sumba', name: 'Sumba', at: [119.99, -9.65], day: { id: 'Hari 8–10', en: 'Days 8–10' }, island: 'Sumba', photo: '/img/photo-sumba.jpg', acts: [
+  { key: 'sumba', tint: '#F6C453', name: 'Sumba', at: [119.99, -9.65], day: { id: 'Hari 8–10', en: 'Days 8–10' }, island: 'Sumba', photo: '/img/photo-sumba.jpg', acts: [
     { time: '07.30', id: 'Bukit Wairinding', en: 'Wairinding hills', cost: '40rb' },
     { time: '16.30', id: 'Senja di Pantai Walakiri', en: 'Sunset at Walakiri beach', cost: 'gratis' },
   ] },

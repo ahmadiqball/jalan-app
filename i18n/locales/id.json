@@ -546,7 +546,8 @@
       "guides": "Kurasi Kelana",
       "menu": "Menu",
       "signin": "Masuk",
-      "tryFree": "Mulai sekarang"
+      "tryFree": "Mulai sekarang",
+      "routes": "Rute"
     },
     "hero": {
       "badge": "Perencana jalan-jalan buatan Indonesia",
@@ -561,7 +562,8 @@
       "collageDay": "Hari 3",
       "collageAct": "Air Terjun Tanggedu",
       "collageToday": "Rp 745.000 hari ini",
-      "scroll": "Gulir untuk berangkat"
+      "scroll": "Gulir untuk berangkat",
+      "seeRoutes": "Lihat rute jadi"
     },
     "carousel": {
       "heading": "Belum tahu mau ke mana? Mulai dari rute yang sudah jadi.",
@@ -663,7 +665,8 @@
       "cap5": "Outfit · per hari atau per aktivitas",
       "cap6": "Ringkasan · yang dilihat pertama",
       "note3label": "Barang bawaan",
-      "note3body": "3 dari 8 dicentang — 2 wajib belum masuk tas"
+      "note3body": "3 dari 8 dicentang — 2 wajib belum masuk tas",
+      "note2label": "Sisa anggaran"
     },
     "stories": {
       "eyebrow": "Cerita yang jalan",
@@ -708,9 +711,18 @@
       "replay": "Putar ulang",
       "loading": "Memuat peta…",
       "globeAria": "Bola dunia berputar ke Indonesia, lalu rute contoh dari Jakarta ke Sumba tergambar dengan foto di tiap pemberhentian.",
-      "mapAria": "Peta Indonesia dengan rute contoh yang mengikuti hari yang sedang dibaca."
+      "mapAria": "Peta Indonesia dengan rute contoh yang mengikuti hari yang sedang dibaca.",
+      "eyebrow": "Contoh trip · 10 hari"
     },
-    "globeAria": "Bola dunia yang berputar ke Indonesia saat digulir, lalu menggambar rute contoh dari Jakarta ke Sumba."
+    "globeAria": "Bola dunia yang berputar ke Indonesia saat digulir, lalu menggambar rute contoh dari Jakarta ke Sumba.",
+    "routes": {
+      "eyebrow": "Rute Kelana",
+      "title": "Belum tahu mau ke mana?",
+      "sub": "Mulai dari rute yang sudah jadi. Ketuk foto di peta: tiap rute lengkap dengan jadwal harian dan perkiraan biayanya.",
+      "mapAria": "Peta Indonesia dengan foto tiap rute di tujuannya",
+      "open": "Lihat rutenya",
+      "all": "Semua rute ({n})"
+    }
   },
   "confirm": {
     "cancel": "Batal",

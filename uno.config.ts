@@ -56,6 +56,9 @@ export default defineConfig({
       warn: { bg: '#FCE3D3', fg: { DEFAULT: '#C85A28', 2: '#8A6314' } },
       brand: { orange: '#F0713A', green: '#2F6B54', amber: '#D98F3B' },
       peach: { bg: '#F6E2CE', fg: '#9C4718' },
+      // landing accents: sun yellow and coral (ink text on both for contrast)
+      sun: '#F6C453',
+      coral: '#F0713A',
     },
     fontFamily: {
       sans: "'Plus Jakarta Sans', system-ui, sans-serif",

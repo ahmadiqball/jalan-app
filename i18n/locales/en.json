@@ -546,7 +546,8 @@
       "guides": "Kurasi Kelana",
       "menu": "Menu",
       "signin": "Sign in",
-      "tryFree": "Get started"
+      "tryFree": "Get started",
+      "routes": "Routes"
     },
     "hero": {
       "badge": "A trip planner made in Indonesia",
@@ -561,7 +562,8 @@
       "collageDay": "Day 3",
       "collageAct": "Tanggedu Waterfall",
       "collageToday": "Rp 745,000 today",
-      "scroll": "Scroll to set off"
+      "scroll": "Scroll to set off",
+      "seeRoutes": "Browse ready routes"
     },
     "carousel": {
       "heading": "Not sure where to go? Start from a ready-made route.",
@@ -663,7 +665,8 @@
       "cap5": "Outfit · per day or per activity",
       "cap6": "Overview · the first thing you see",
       "note3label": "Packing list",
-      "note3body": "3 of 8 checked — 2 must-haves not in the bag yet"
+      "note3body": "3 of 8 checked — 2 must-haves not in the bag yet",
+      "note2label": "Budget left"
     },
     "stories": {
       "eyebrow": "Stories from the road",
@@ -708,9 +711,18 @@
       "replay": "Replay",
       "loading": "Loading map…",
       "globeAria": "A globe turns to Indonesia, then the sample route from Jakarta to Sumba is drawn with a photo at each stop.",
-      "mapAria": "Map of Indonesia with the sample route following the day you are reading."
+      "mapAria": "Map of Indonesia with the sample route following the day you are reading.",
+      "eyebrow": "Sample trip · 10 days"
     },
-    "globeAria": "A globe that turns to Indonesia as you scroll, then draws the sample route from Jakarta to Sumba."
+    "globeAria": "A globe that turns to Indonesia as you scroll, then draws the sample route from Jakarta to Sumba.",
+    "routes": {
+      "eyebrow": "Kelana routes",
+      "title": "Not sure where to go?",
+      "sub": "Start from a ready-made route. Tap a photo on the map: each route comes with a day-by-day plan and an estimated cost.",
+      "mapAria": "Map of Indonesia with a photo of each route at its destination",
+      "open": "See the route",
+      "all": "All routes ({n})"
+    }
   },
   "confirm": {
     "cancel": "Cancel",
