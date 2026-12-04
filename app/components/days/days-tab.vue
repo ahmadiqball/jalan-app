@@ -239,7 +239,7 @@ async function removeCurrentDay() {
       <DaysKurasiPicker v-if="template" v-model:open="kurasiOpen" :trip="trip" :day-idx="dayIdx" :start-time="nextStart" />
     </div>
 
-    <div v-if="!template" class="w-full md:w-[300px] md:shrink-0 flex flex-col gap-4">
+    <div v-if="!template" class="days-side w-full lg:w-[300px] lg:shrink-0 flex flex-col gap-4">
       <div class="flat flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="font-display text-[16px] font-600">Ringkasan anggaran</div>
@@ -319,3 +319,10 @@ async function removeCurrentDay() {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* tablets: the day keeps the full width, the summary, map and outfit sit two-up underneath */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .days-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+</style>

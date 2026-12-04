@@ -84,7 +84,7 @@ function cta(p: Plan) {
 .plan-cta.primary { background: #B8521F; color: #fff; box-shadow: none; }
 .plan-cta.primary:hover:not(:disabled) { background: #9A4318; }
 .plan-cta:disabled { opacity: .45; cursor: not-allowed; }
-.plans { display: grid; gap: 28px 22px; padding-top: 14px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.plans { display: grid; gap: 28px 18px; padding-top: 14px; grid-template-columns: repeat(auto-fit, minmax(min(228px, 100%), 1fr)); }
 @media (max-width: 639px) {
   .plans { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding: 18px 16px 24px; scroll-padding-inline: 16px; gap: 14px; }
   .plans::-webkit-scrollbar { display: none; }
