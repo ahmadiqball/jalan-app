@@ -46,7 +46,7 @@ const empty = computed(() => fit.value.length === 0)
         :lines="lines"
         :pins="pins"
         :fit="fit"
-        :pad="{ top: photos ? 110 : 44, bottom: 36, left: 44, right: 44 }"
+        :pad="{ top: photos ? 110 : 44, bottom: 58, left: 44, right: 44 }"
         :max-zoom="15"
         :label="label"
         class="absolute inset-0"

@@ -81,12 +81,18 @@ function syncPins() {
 function frame(animate: boolean) {
   if (!map || !ml || !props.fit.length) return
   const b = props.fit.reduce((bb, c) => bb.extend(c), new ml.LngLatBounds(props.fit[0], props.fit[0]))
-  const padding = typeof props.pad === 'number' ? props.pad : props.pad
+  // a small box (a phone, a page) gets proportionally less padding, so the stops never squeeze off the edge
+  const { clientWidth: w, clientHeight: h } = map.getContainer()
+  if (w < 40 || h < 40) return
+  const p = typeof props.pad === 'number' ? { top: props.pad, bottom: props.pad, left: props.pad, right: props.pad } : props.pad
+  const fx = Math.min(1, (w * 0.5) / (p.left + p.right)), fy = Math.min(1, (h * 0.55) / (p.top + p.bottom))
+  const padding = { top: p.top * fy, bottom: p.bottom * fy, left: p.left * fx, right: p.right * fx }
   const opts = { padding, maxZoom: props.maxZoom, duration: animate && !still() ? 1400 : 0, essential: true }
   try { map.fitBounds(b, opts) } catch { /* box too small to pad; try again on resize */ }
 }
 
 let ro: ResizeObserver | undefined
+let touched = false
 onMounted(async () => {
   ml = await import('maplibre-gl')
   if (!box.value) return
@@ -113,7 +119,10 @@ onMounted(async () => {
     ready.value = true
     emit('ready', map!)
   })
-  ro = new ResizeObserver(() => map?.resize())
+  // the reader moving the map stops the automatic reframing
+  map.on('movestart', (e) => { if ((e as { originalEvent?: unknown }).originalEvent) touched = true })
+  // boxes that start hidden (a closed book page) or change size reframe until the reader takes over
+  ro = new ResizeObserver(() => { if (!map) return; map.resize(); if (!touched && ready.value) frame(false) })
   ro.observe(box.value)
 })
 onBeforeUnmount(() => { ro?.disconnect(); for (const mk of markers.values()) mk.remove(); markers.clear(); map?.remove(); map = null })
