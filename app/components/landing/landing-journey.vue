@@ -88,7 +88,7 @@ const dayNo = (i: number) => JOURNEY_DAYS[i]!
 
 <template>
   <div class="grid gap-6 md:gap-12 md:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] items-start">
-    <div class="journey-map sticky top-[calc(var(--topbar-h,64px)+12px)] md:top-24 z-[2] h-[44vh] md:h-[min(74vh,620px)] rounded-[28px] overflow-hidden">
+    <div class="journey-map sticky top-[calc(var(--topbar-h,64px)+12px)] md:top-24 z-[2] h-[clamp(190px,30vh,260px)] md:h-[min(74vh,620px)] rounded-[28px] overflow-hidden">
       <svg :viewBox="`0 0 ${W} ${H}`" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" role="img" :aria-label="$t('landing.journey.mapAria')">
         <defs>
           <clipPath id="jr-photo"><rect x="-25" y="-66" width="50" height="50" rx="9" /></clipPath>
@@ -131,7 +131,7 @@ const dayNo = (i: number) => JOURNEY_DAYS[i]!
       </div>
     </div>
 
-    <ol class="flex flex-col gap-[84px] list-none p-0 m-0 pt-2 pb-4">
+    <ol class="flex flex-col gap-[68px] md:gap-[84px] list-none p-0 m-0 pt-2 pb-4">
       <li
         v-for="(stop, i) in JOURNEY"
         :key="stop.key"
@@ -224,5 +224,19 @@ const dayNo = (i: number) => JOURNEY_DAYS[i]!
 .pc-next::before { bottom: 100%; }
 .pc-next::after { top: 100%; }
 .pc-next i { font-size: 14px; color: #F6C453; }
+/* phones: the map is the photo album already, so the postcards slim down to the day itself */
+@media (max-width: 767px) {
+  .pc { padding: 8px 8px 12px; }
+  .pc-photo { height: 96px; }
+  .pc-stamp { width: 62px; height: 62px; bottom: -18px; right: 10px; outline-offset: -5px; }
+  .pc-stamp small { font-size: 8px; }
+  .pc-stamp b { font-size: 11px; max-width: 48px; }
+  .pc h3 { font-size: 22px; }
+  .pc-act { gap: 8px; font-size: 13px; }
+  .pc-foot { margin-top: 12px; padding-top: 10px; }
+  .pc-total .font-display { font-size: 21px; }
+  .pc-tip { display: none; }
+  .pc-next { bottom: -50px; }
+}
 @media (prefers-reduced-motion: reduce) { .cam, .route, .jpin, .pc { transition: none; } .traveller-bob { animation: none; } }
 </style>

@@ -495,7 +495,7 @@ onBeforeUnmount(() => {
           <div class="max-w-[600px]">
             <h2 id="cerita-title" class="font-display text-[clamp(34px,4.6vw,60px)] font-600 tracking-[-.035em] leading-[1] text-white">{{ $t('landing.stories.title') }}</h2>
           </div>
-          <div class="grid gap-8 mt-12" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">
+          <div class="stories mt-12">
             <figure v-for="(s, i) in stories" :key="s.who" v-pop class="postcard" :style="{ '--r': [-1.6, 1.2, -0.8][i] + 'deg', '--d': i * 120 + 'ms', '--tint': ['#F6C453', '#9ED3E6', '#F4A6A0'][i] }">
               <span class="postcard-stamp" aria-hidden="true"><i class="i-lucide-plane" /></span>
               <blockquote class="flex flex-col gap-3">
@@ -655,9 +655,32 @@ onBeforeUnmount(() => {
 .wall-photo { position: relative; height: clamp(110px, 22vw, 150px); border: 8px solid #fff; border-radius: 4px; background: #fff; rotate: var(--r); box-shadow: 0 24px 36px -24px rgba(16, 38, 43, .6); }
 
 /* stories and the close */
+.stories { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
 .postcard { position: relative; display: flex; flex-direction: column; padding: 26px 24px 22px; background: #FFFDF7; color: #10262B; border-radius: 14px; border-top: 10px solid var(--tint); rotate: var(--r); box-shadow: 0 34px 54px -30px rgba(0, 0, 0, .8); }
 .postcard-stamp { position: absolute; top: 20px; right: 20px; width: 46px; height: 54px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: var(--tint); border-radius: 3px; rotate: 6deg; outline: 2px dashed rgba(16, 38, 43, .4); outline-offset: -5px; }
 .cta-photo { position: absolute; rotate: var(--r); border: 8px solid #fff; border-radius: 4px; background: #fff; box-shadow: 0 34px 50px -30px rgba(0, 0, 0, .6); }
+</style>
+
+<style scoped>
+/* phones: shorter pinned globe, slimmer boards, and stories you swipe instead of scroll past */
+@media (max-width: 767px) {
+  .hero { height: 230vh; }
+  .board { gap: 24px; padding: 22px 18px; border-radius: 24px; }
+  .board-title { font-size: 27px; margin-top: 10px; }
+  .board-title.is-sm { font-size: 24px; }
+  .board-body { font-size: 15px; line-height: 1.55; }
+  .board-points { margin-top: 10px; gap: 6px; font-size: 13.5px; }
+  .board-art { flex-basis: 100%; }
+  .guide-pin:nth-child(2) { display: none; }
+  .paper { padding: 12px; }
+  .row { padding: 8px 10px; gap: 10px; }
+  .sticky-note { padding: 14px 13px 13px; font-size: 13.5px; }
+  .stories { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 32px -16px 0; padding: 12px 16px 28px; scroll-padding-inline: 16px; }
+  .stories::-webkit-scrollbar { display: none; }
+  .postcard { flex: 0 0 min(84%, 320px); scroll-snap-align: start; padding: 22px 18px 18px; }
+  .postcard-stamp { width: 38px; height: 46px; font-size: 18px; top: 16px; right: 16px; }
+  .postcard p.font-display { font-size: 18px; }
+}
 </style>
 
 <style>
