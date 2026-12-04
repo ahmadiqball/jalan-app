@@ -1,617 +1,448 @@
 <script setup lang="ts">
-import type { BillingPeriod } from '#shared/utils/plans'
+import { PLAN_LIST, type BillingPeriod, type Plan } from '#shared/utils/plans'
+import { JOURNEY } from '~/utils/journey'
 
+/**
+ * Landing, night edition. One idea runs the page: a trip is a journey you can
+ * see. The hero is a globe that scroll drives to Indonesia and along a sample
+ * route; then the app assembles in floating panels, the route plays day by
+ * day, real routes slide by as photo cards, and the plans close it out.
+ * Self-contained look (night palette, Funnel type) scoped to this page.
+ */
 definePageMeta({ layout: 'blank', public: true })
 const { t, locale } = useI18n()
-useHead({ title: () => t('landing.metaTitle') })
+useHead({ title: () => t('landing2.metaTitle'), htmlAttrs: { class: 'landing-night-html' } })
 const session = useSessionStore()
 const localePath = useLocalePath()
 const appHref = computed(() => localePath(session.authed ? '/beranda' : '/masuk'))
 const { busy, start } = useCheckout()
-
-// public guides for the guides feature (cards hidden when none published)
-const { data: guidesData } = await useFetch('/api/guides', { key: 'landing-guides' })
-const guides = computed(() => (guidesData.value || []).slice(0, 4))
-
-const anchors = [
-  { href: '#fitur', label: 'landing.nav.features' },
-  { href: '#dalam', label: 'landing.nav.inside' },
-  { href: '#cerita', label: 'landing.nav.stories' },
-  { href: '#harga', label: 'landing.nav.pricing' },
-]
-// route carousel: published Rute Kelana routes, so admins control what shows here
-const { templates } = useTemplatesList()
-const routes = computed(() => templates.value.slice(0, 8))
 const { rp } = useMoney()
-// counters under the hero follow the globe as it draws the sample trip
-const trip = ref({ km: 0, days: 1, islands: 1 })
+
+/* ---- hero: scroll drives the globe ---- */
+const hero = ref<HTMLElement>()
+const heroP = ref(0)
+const trip = ref({ km: 0, days: 0, islands: 0 })
 function onGlobe(t: number) {
+  if (t <= 0) { trip.value = { km: 0, days: 0, islands: 0 }; return }
   const a = journeyAt(t)
   trip.value = { km: a.km, days: a.days, islands: a.islands }
 }
-const rail = [
-  { label: 'tabs.days', href: '#hari', desc: 'landing.rail.days', icon: 'i-lucide-calendar-days' },
-  { label: 'tabs.budget', href: '#anggaran', desc: 'landing.rail.budget', icon: 'i-lucide-wallet' },
-  { label: 'tabs.expenses', href: '#pengeluaran', desc: 'landing.rail.expenses', icon: 'i-lucide-receipt' },
-  { label: 'tabs.packing', href: '#barang', desc: 'landing.rail.packing', icon: 'i-lucide-backpack' },
-  { label: 'tabs.outfit', href: '#outfit', desc: 'landing.rail.outfit', icon: 'i-lucide-shirt' },
-  { label: 'landing.rail.sharingLabel', href: '#anggota', desc: 'landing.rail.sharing', icon: 'i-lucide-users' },
-  { label: 'landing.guides.label', href: '#panduan', desc: 'landing.guides.desc', icon: 'i-lucide-compass' },
-]
-const budgetCats = [
-  { k: 'cat1', color: 'var(--teal-600)', v: '1,4jt' },
-  { k: 'cat2', color: 'var(--brand-green)', v: '780rb' },
-  { k: 'cat3', color: 'var(--brand-amber)', v: '450rb' },
-  { k: 'cat4', color: 'var(--teal-soft-2)', v: '900rb' },
-]
-const expenseRows = [
-  { k: 'row1', icon: 'i-lucide-car', v: '700rb' },
-  { k: 'row2', icon: 'i-lucide-coffee', v: '48rb' },
-  { k: 'row3', icon: 'i-lucide-square-parking', v: '20rb' },
-]
-const outfitRows = [
-  { icon: 'i-lucide-shirt', k: 'top' },
-  { icon: 'i-lucide-rectangle-vertical', k: 'bottom' },
-  { icon: 'i-lucide-footprints', k: 'shoes' },
-]
-const members = [
-  { ini: 'DP', name: 'Dimas Prayoga', k: 'm1' },
-  { ini: 'AL', name: 'Ayu Larasati', k: 'm2' },
-]
-const stories = [
-  { k: 's1', who: 'Dimas P.', ini: 'DP' },
-  { k: 's2', who: 'Ayu L.', ini: 'AL' },
-  { k: 's3', who: 'Sari H.', ini: 'SR' },
-]
+function onScroll() {
+  const el = hero.value
+  if (!el) return
+  const r = el.getBoundingClientRect()
+  const span = el.offsetHeight - window.innerHeight
+  heroP.value = Math.max(0, Math.min(1, -r.top / Math.max(1, span)))
+}
+// the intro text clears out while the globe flies in
+const introOut = computed(() => Math.min(1, heroP.value / 0.22))
 
+/* ---- routes gallery ---- */
+const { templates } = useTemplatesList()
+const routes = computed(() => templates.value.slice(0, 8))
+const gallery = ref<HTMLElement>()
+function slide(dir: number) {
+  const g = gallery.value
+  if (g) g.scrollBy({ left: dir * Math.min(g.clientWidth * 0.8, 420), behavior: 'smooth' })
+}
+
+/* ---- plans ---- */
 const period = ref<BillingPeriod>('1m')
-
-// mobile menu
-const menuOpen = ref(false)
-function onKey(e: KeyboardEvent) { if (e.key === 'Escape') menuOpen.value = false }
-
-// destination carousel: autoplay stops on hover, focus, off-screen, hidden tab,
-// reduced motion, or as soon as the visitor takes control
-const railEl = ref<HTMLElement | null>(null)
-const slide = ref(0)
-const playing = ref(true)
-const hovering = ref(false)
-const focused = ref(false)
-const onScreen = ref(true)
-const pageVisible = ref(true)
-const reduceMotion = ref(false)
-const autoplaying = computed(() => playing.value && !hovering.value && !focused.value && onScreen.value && pageVisible.value)
-let timer: ReturnType<typeof setInterval> | undefined
-let scrollT: ReturnType<typeof setTimeout> | undefined
-let io: IntersectionObserver | undefined
-
-function cardOffsets() {
-  const track = railEl.value?.firstElementChild as HTMLElement | undefined
-  if (!track) return []
-  return Array.from(track.children).map(c => (c as HTMLElement).offsetLeft - track.offsetLeft)
+const PERIODS: BillingPeriod[] = ['1m', '3m', '12m']
+function feats(p: Plan): string[] {
+  return [
+    p.maxTrips === 1 ? t('billing.feat.tripOne') : t('billing.feat.trips', { n: p.maxTrips }),
+    t('billing.feat.members', { n: p.maxMembers }),
+    p.maxBudgetVersions == null ? t('billing.feat.versions') : t('billing.feat.versionOne'),
+    p.guides ? t('billing.feat.guides') : t('billing.feat.publicGuides'),
+  ]
 }
-function go(i: number) {
-  const n = routes.value.length
-  if (!n) return
-  slide.value = ((i % n) + n) % n
-  const left = cardOffsets()[slide.value]
-  if (railEl.value && left !== undefined) railEl.value.scrollTo({ left, behavior: reduceMotion.value ? 'auto' : 'smooth' })
-}
-function nav(i: number) { playing.value = false; go(i) }
-// keep the counter and dots in sync when the rail is swiped or scrolled by hand
-function onRailScroll() {
-  clearTimeout(scrollT)
-  scrollT = setTimeout(() => {
-    const el = railEl.value
-    if (!el) return
-    const offs = cardOffsets()
-    const max = el.scrollWidth - el.clientWidth
-    // the last cards can't reach the left edge; keep the chosen slide there
-    if (el.scrollLeft >= max - 2 && (offs[slide.value] ?? 0) >= max - 2) return
-    let best = 0
-    offs.forEach((o, i) => { if (Math.abs(o - el.scrollLeft) < Math.abs((offs[best] ?? 0) - el.scrollLeft)) best = i })
-    slide.value = best
-  }, 120)
-}
-function onFocusOut(e: FocusEvent) {
-  const root = e.currentTarget as HTMLElement
-  if (!root.contains(e.relatedTarget as Node | null)) focused.value = false
-}
-function onVisibility() { pageVisible.value = !document.hidden }
 
-onMounted(() => {
-  reduceMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (reduceMotion.value) playing.value = false
-  document.addEventListener('visibilitychange', onVisibility)
-  window.addEventListener('keydown', onKey)
-  if (railEl.value) {
-    io = new IntersectionObserver(([entry]) => { onScreen.value = !!entry?.isIntersecting })
-    io.observe(railEl.value)
+/* ---- reveal on scroll (GSAP), parallax panels ---- */
+onMounted(async () => {
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll)
+  onScroll()
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const { gsap } = await import('gsap')
+  const { ScrollTrigger } = await import('gsap/ScrollTrigger')
+  gsap.registerPlugin(ScrollTrigger)
+  gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+    gsap.from(el, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } })
+  })
+  if (window.innerWidth > 860) {
+    gsap.utils.toArray<HTMLElement>('[data-depth]').forEach((el) => {
+      const d = Number(el.dataset.depth || 1)
+      gsap.fromTo(el, { y: 90 * d }, { y: -60 * d, ease: 'none', scrollTrigger: { trigger: '#rakit', start: 'top bottom', end: 'bottom top', scrub: true } })
+    })
   }
-  timer = setInterval(() => { if (autoplaying.value) go(slide.value + 1) }, 5000)
+  gsap.from('.word', { yPercent: 110, opacity: 0, stagger: 0.06, duration: 0.9, ease: 'power4.out', delay: 0.1 })
 })
-onBeforeUnmount(() => {
-  clearInterval(timer)
-  clearTimeout(scrollT)
-  io?.disconnect()
-  document.removeEventListener('visibilitychange', onVisibility)
-  window.removeEventListener('keydown', onKey)
-})
+onBeforeUnmount(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) })
+
+const words = computed(() => t('landing2.hero.title').split(' '))
+const lang = computed<'id' | 'en'>(() => (locale.value === 'en' ? 'en' : 'id'))
+const sumba = JOURNEY[JOURNEY.length - 1]!
+const BENTO = [
+  { k: 'days', icon: 'i-lucide-calendar-days' },
+  { k: 'budget', icon: 'i-lucide-wallet' },
+  { k: 'split', icon: 'i-lucide-split' },
+  { k: 'packing', icon: 'i-lucide-backpack' },
+  { k: 'guides', icon: 'i-lucide-compass' },
+  { k: 'offline', icon: 'i-lucide-wifi-off' },
+]
 </script>
 
 <template>
-  <div class="min-h-[100svh] overflow-x-clip">
-    <!-- header -->
-    <header class="sticky top-0 z-[60] pt-[var(--safe-t)] bg-paper/95 backdrop-blur border-b border-sand-line">
-      <div class="max-w-[1200px] mx-auto px-4 md:px-6 h-16 flex gap-3 md:gap-5 items-center">
-        <CoreLogo :size="28" :text-size="19" variant="ink" :weight="800" class="shrink-0" />
-        <nav :aria-label="$t('landing.nav.menu')" class="flex-1 hidden md:flex gap-6 items-center justify-center text-[14px] font-500">
-          <a v-for="a in anchors" :key="a.href" :href="a.href" class="text-ink-2 hover:text-ink transition-colors">{{ $t(a.label) }}</a>
-          <NuxtLink :to="localePath('/kurasi')" class="text-ink-2 hover:text-ink transition-colors">{{ $t('landing.nav.guides') }}</NuxtLink>
-        </nav>
-        <div class="ml-auto md:ml-0 flex gap-2 sm:gap-3 items-center shrink-0">
-          <LayoutLangSwitch />
-          <NuxtLink :to="appHref" class="text-[14px] font-600 text-ink hover:text-teal-700 px-1 hidden sm:block transition-colors">{{ $t('landing.nav.signin') }}</NuxtLink>
-          <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-10 px-4 sm:px-5 inline-flex items-center text-[14px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.nav.tryFree') }}</NuxtLink>
-          <button
-            type="button"
-            class="md:hidden w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-ink hover:bg-sand-100 transition-colors"
-            :aria-label="$t('landing.nav.menu')"
-            :aria-expanded="menuOpen"
-            aria-controls="landing-menu"
-            @click="menuOpen = !menuOpen"
-          >
-            <i :class="menuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="text-[20px]" aria-hidden="true" />
-          </button>
+  <div class="night">
+    <!-- floating glass navigation -->
+    <header class="nav-wrap">
+      <nav class="nav" :aria-label="$t('landing2.nav.label')">
+        <NuxtLink :to="localePath('/')" class="brand"><span class="brand-dot" aria-hidden="true" />kelana</NuxtLink>
+        <div class="nav-links">
+          <NuxtLink :to="localePath('/rute')">{{ $t('landing2.nav.routes') }}</NuxtLink>
+          <NuxtLink :to="localePath('/kurasi')">{{ $t('landing2.nav.guides') }}</NuxtLink>
+          <a href="#paket">{{ $t('landing2.nav.plans') }}</a>
         </div>
-      </div>
-      <nav v-show="menuOpen" id="landing-menu" :aria-label="$t('landing.nav.menu')" class="md:hidden border-t border-sand-line bg-paper px-4 py-2">
-        <ul class="flex flex-col">
-          <li v-for="a in anchors" :key="a.href">
-            <a :href="a.href" class="flex items-center h-12 text-[16px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t(a.label) }}</a>
-          </li>
-          <li><NuxtLink :to="localePath('/kurasi')" class="flex items-center h-12 text-[16px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t('landing.nav.guides') }}</NuxtLink></li>
-          <li class="border-t border-sand-line mt-2 pt-2"><NuxtLink :to="appHref" class="flex items-center h-12 text-[16px] font-600 text-ink hover:text-teal-700">{{ $t('landing.nav.signin') }}</NuxtLink></li>
-        </ul>
+        <LayoutLangSwitch class="lang" />
+        <ClientOnly>
+          <NuxtLink v-if="!session.authed" :to="localePath('/masuk')" class="nav-in">{{ $t('landing2.nav.signIn') }}</NuxtLink>
+          <NuxtLink :to="appHref" class="btn-sun btn-sm">{{ session.authed ? $t('landing2.nav.open') : $t('landing2.nav.start') }}</NuxtLink>
+          <template #fallback><NuxtLink :to="localePath('/masuk')" class="btn-sun btn-sm">{{ $t('landing2.nav.start') }}</NuxtLink></template>
+        </ClientOnly>
       </nav>
     </header>
 
     <main>
-      <!-- hero -->
-      <section class="relative overflow-hidden">
-
-        <div class="relative z-[2] max-w-[1200px] mx-auto px-6 pt-14 pb-8 flex flex-wrap gap-10 items-center">
-          <div class="flex-1 basis-[420px] min-w-[300px] max-w-[560px] anim-rise">
-            <p class="flex gap-2 items-center text-[14px] font-600 text-teal-700">
-              <span class="w-1.5 h-1.5 rounded-full bg-teal-600" aria-hidden="true" /> {{ $t('landing.hero.badge') }}
-            </p>
-            <h1 class="font-display text-[clamp(40px,5.2vw,64px)] font-600 tracking-[-.03em] leading-[1.02] mt-4 [text-wrap:balance]">
-              {{ $t('landing.hero.title1') }}<br><span class="text-teal-700">{{ $t('landing.hero.title2') }}</span>
-            </h1>
-            <p class="text-[16px] leading-[1.6] text-ink-2 mt-5 max-w-[470px]">
-              {{ $t('landing.hero.blurb') }}
-            </p>
-            <div class="flex gap-3 flex-wrap mt-8">
-              <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 shadow-[0_18px_30px_-18px_rgba(16,38,43,.32)] transition-colors">{{ $t('landing.hero.tryFree') }}</NuxtLink>
-              <a href="#jalan" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.journey.watch') }}</a>
-            </div>
-            <!-- follows the globe: the sample trip as it's drawn (on phones it sits under the globe) -->
-            <div class="mt-9 hidden md:block">
-              <div class="text-[12px] text-muted">{{ $t('landing.journey.sample') }}</div>
-              <dl class="flex gap-7 mt-2 tabular-nums" aria-live="off">
-                <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.km') }}</dt><dd class="font-display text-[32px] font-600 leading-none">{{ trip.km.toLocaleString('id-ID') }}</dd></div>
-                <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.days') }}</dt><dd class="font-display text-[32px] font-600 leading-none">{{ trip.days }}</dd></div>
-                <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.islands') }}</dt><dd class="font-display text-[32px] font-600 leading-none">{{ trip.islands }}</dd></div>
-              </dl>
+      <!-- 1. hero: the scroll flies the globe to Indonesia and along the trip -->
+      <section ref="hero" class="hero" aria-labelledby="hero-title">
+        <div class="hero-stick">
+          <LandingNightGlobe :progress="heroP" @at="onGlobe" />
+          <div class="hero-shade" aria-hidden="true" />
+          <div class="hero-intro" :style="{ opacity: 1 - introOut, transform: `translateY(${-introOut * 60}px)`, pointerEvents: introOut > 0.6 ? 'none' : 'auto' }">
+            <p class="eyebrow-n">{{ $t('landing2.hero.eyebrow') }}</p>
+            <h1 id="hero-title" class="hero-title"><span v-for="(w, i) in words" :key="i" class="word-mask"><span class="word" :class="{ sun: i >= words.length - 2 }">{{ w }}</span></span></h1>
+            <p class="hero-lede">{{ $t('landing2.hero.lede') }}</p>
+            <div class="hero-cta">
+              <NuxtLink :to="appHref" class="btn-sun">{{ $t('landing2.hero.cta') }}</NuxtLink>
+              <a href="#jalan" class="btn-glass">{{ $t('landing2.hero.secondary') }}</a>
             </div>
           </div>
-
-          <!-- the sample trip, drawn on a globe -->
-          <div class="flex-1 basis-[440px] min-w-[300px] max-w-[600px] w-full">
-            <LandingGlobe @progress="onGlobe" />
-            <dl class="md:hidden flex gap-6 mt-4 tabular-nums" aria-hidden="true">
-              <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.km') }}</dt><dd class="font-display text-[28px] font-600 leading-none">{{ trip.km.toLocaleString('id-ID') }}</dd></div>
-              <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.days') }}</dt><dd class="font-display text-[28px] font-600 leading-none">{{ trip.days }}</dd></div>
-              <div class="flex flex-col-reverse"><dt class="text-[14px] text-ink-2">{{ $t('landing.journey.islands') }}</dt><dd class="font-display text-[28px] font-600 leading-none">{{ trip.islands }}</dd></div>
+          <div class="hero-hint" :style="{ opacity: heroP < 0.04 ? 1 : 0 }" aria-hidden="true"><span class="hint-line" />{{ $t('landing2.hero.scroll') }}</div>
+          <!-- trip so far, appears once the route starts -->
+          <div class="hero-stats glass" :class="{ on: trip.days > 0 }" aria-live="off">
+            <div class="text-[12px] text-dim">{{ $t('landing2.hero.sample') }}</div>
+            <dl class="flex gap-6 mt-1 tabular-nums">
+              <div><dt>{{ $t('landing2.hero.km') }}</dt><dd>{{ trip.km.toLocaleString('id-ID') }}</dd></div>
+              <div><dt>{{ $t('landing2.hero.days') }}</dt><dd>{{ trip.days }}</dd></div>
+              <div><dt>{{ $t('landing2.hero.islands') }}</dt><dd>{{ trip.islands }}</dd></div>
             </dl>
           </div>
         </div>
-
-        <!-- destination carousel -->
-        <section
-          v-if="routes.length"
-          class="relative z-[2] max-w-[1200px] mx-auto px-6 pt-2"
-          aria-roledescription="carousel"
-          aria-labelledby="carousel-heading"
-          @mouseenter="hovering = true"
-          @mouseleave="hovering = false"
-          @focusin="focused = true"
-          @focusout="onFocusOut"
-        >
-          <div class="flex gap-3 items-end justify-between flex-wrap pb-4">
-            <div class="min-w-0">
-              <h2 id="carousel-heading" class="font-display text-[clamp(22px,2.4vw,28px)] font-600 tracking-[-.02em] leading-[1.15] max-w-[560px] [text-wrap:balance]">{{ $t('landing.carousel.heading') }}</h2>
-              <div class="flex gap-4 items-baseline mt-2">
-                <p class="text-[14px] text-ink-2 tabular-nums" :aria-live="autoplaying ? 'off' : 'polite'">{{ $t('landing.carousel.position', { n: slide + 1, total: routes.length }) }}</p>
-                <NuxtLink :to="localePath('/rute')" class="text-[14px] font-600 text-teal-700 hover:text-ink inline-flex items-center gap-1 transition-colors">{{ $t('landing.carousel.seeAll') }} <i class="i-lucide-arrow-right text-[16px]" aria-hidden="true" /></NuxtLink>
-              </div>
-            </div>
-            <div class="flex gap-1 items-center">
-              <button type="button" class="w-11 h-11 rounded-full bg-white border border-sand-line flex items-center justify-center text-ink hover:border-sand-line3 transition-colors" :aria-label="playing ? $t('landing.carousel.pause') : $t('landing.carousel.play')" @click="playing = !playing">
-                <i :class="playing ? 'i-lucide-pause' : 'i-lucide-play'" class="text-[16px]" aria-hidden="true" />
-              </button>
-              <button type="button" class="w-11 h-11 rounded-full bg-white border border-sand-line flex items-center justify-center text-ink hover:border-sand-line3 transition-colors" :aria-label="$t('landing.carousel.prev')" @click="nav(slide - 1)">
-                <i class="i-lucide-chevron-left text-[16px]" aria-hidden="true" />
-              </button>
-              <button type="button" class="w-11 h-11 rounded-full bg-white border border-sand-line flex items-center justify-center text-ink hover:border-sand-line3 transition-colors" :aria-label="$t('landing.carousel.next')" @click="nav(slide + 1)">
-                <i class="i-lucide-chevron-right text-[16px]" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-          <div
-            ref="railEl"
-            class="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[20px] snap-x snap-proximity"
-            @scroll.passive="onRailScroll"
-            @pointerdown="playing = false"
-          >
-            <div class="flex gap-4 w-max">
-              <div
-                v-for="(r, i) in routes"
-                :key="r.id"
-                role="group"
-                aria-roledescription="slide"
-                :aria-label="$t('landing.carousel.position', { n: i + 1, total: routes.length })"
-                class="flex-[0_0_300px] h-[232px] snap-start"
-              >
-                <NuxtLink
-                  :to="localePath(`/rute/${routeSlug(r)}`)"
-                  class="group block h-full rounded-[20px] overflow-hidden relative bg-sand-100 text-white hover:text-white focus-visible:outline-3 focus-visible:outline-teal-600 focus-visible:outline-offset-2"
-                >
-                  <img v-if="r.cover" :src="r.cover" alt="" :loading="i === 0 ? 'eager' : 'lazy'" class="absolute inset-0 w-full h-full object-cover object-[center_58%] transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100">
-                  <CoreCover v-else :mat="r.mat" :photo-size="0" class="!absolute inset-0" />
-                  <div class="absolute inset-0" style="background:linear-gradient(180deg,rgba(16,38,43,0) 40%,rgba(16,38,43,.85) 100%)" />
-                  <div v-if="r.place" class="absolute left-4 top-4 max-w-[calc(100%-32px)] truncate bg-paper/95 text-ink-2 rounded-pill px-3 py-1 text-[12px] font-600">{{ r.place }}</div>
-                  <div class="absolute left-4 right-4 bottom-4">
-                    <h3 class="font-display text-[20px] font-600">{{ r.name }}</h3>
-                    <div class="flex gap-x-3 gap-y-0.5 flex-wrap items-center justify-between mt-1 text-[14px] tabular-nums">
-                      <span class="text-teal-deep">{{ routeLength(r, locale) }}</span>
-                      <span class="font-600">{{ $t('app.templates.perPerson', { price: rp(routePerPerson(r)) }) }}</span>
-                    </div>
-                  </div>
-                </NuxtLink>
-              </div>
-            </div>
-          </div>
-          <div class="flex justify-center mt-1">
-            <button
-              v-for="(p, i) in routes"
-              :key="p.id"
-              type="button"
-              class="h-11 px-1.5 flex items-center"
-              :aria-label="$t('landing.carousel.goTo', { n: i + 1, name: p.name })"
-              :aria-current="i === slide ? 'true' : undefined"
-              @click="nav(i)"
-            >
-              <span class="block h-2 rounded-pill transition-colors" :class="i === slide ? 'w-6 bg-teal-600' : 'w-2 bg-teal-soft hover:bg-teal-soft2'" />
-            </button>
-          </div>
-        </section>
-        <img src="/img/teal-hills.svg" alt="" aria-hidden="true" class="block w-screen ml-[calc(50%-50vw)] mt-6 mb-[-2px] pointer-events-none">
       </section>
 
-      <!-- the sample trip, day by day, as you scroll -->
-      <section id="jalan" class="px-6 pt-16 pb-20 scroll-mt-20" aria-labelledby="jalan-title">
-        <div class="max-w-[1200px] mx-auto">
-          <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
-            <h2 id="jalan-title" class="font-display text-[clamp(28px,3.6vw,44px)] font-600 tracking-[-.03em] leading-[1.05] max-w-[18ch]">{{ $t('landing.journey.title') }}</h2>
-            <p class="text-[16px] text-ink-2 max-w-[44ch]">{{ $t('landing.journey.sub') }}</p>
-          </div>
-          <LandingJourney />
-        </div>
-      </section>
-
-      <!-- feature rail -->
-      <section id="fitur" class="bg-sand-100 px-6 pt-16 pb-20 scroll-mt-20" aria-labelledby="fitur-title">
-        <div class="max-w-[1200px] mx-auto">
-          <div class="max-w-[560px]">
-            <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.rail.eyebrow') }}</p>
-            <h2 id="fitur-title" class="font-display text-[clamp(28px,3.2vw,40px)] font-600 tracking-[-.025em] leading-[1.12] mt-2">{{ $t('landing.rail.title') }}</h2>
-          </div>
-          <ul class="flex flex-wrap gap-4 mt-8">
-            <li v-for="r in rail" :key="r.href" class="flex-[1_1_144px] min-w-[144px] flex">
-              <a :href="r.href" class="flex-1 bg-white border border-sand-line rounded-card p-5 flex flex-col gap-2 text-ink hover:text-ink hover:border-sand-line3 transition-colors">
-                <span class="w-9 h-9 rounded-[10px] bg-teal-100 text-teal-700 flex items-center justify-center mb-1"><i :class="r.icon" class="text-[20px]" aria-hidden="true" /></span>
-                <span class="text-[16px] font-600">{{ $t(r.label) }}</span>
-                <span class="text-[14px] leading-[1.5] text-ink-2">{{ $t(r.desc) }}</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- feature detail -->
-      <div class="max-w-[1200px] mx-auto px-6 pt-20 pb-4 flex flex-col gap-8">
-        <!-- hari -->
-        <section id="hari" class="bg-white border border-sand-line rounded-hero p-6 md:p-8 flex flex-wrap gap-6 md:gap-8 items-center scroll-mt-24" aria-labelledby="hari-title">
-          <div class="flex-1 basis-[300px] min-w-[280px] max-w-[440px]">
-            <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.hari.tag') }}</p>
-            <h3 id="hari-title" class="font-display text-[28px] font-600 tracking-[-.02em] leading-[1.15] mt-2">{{ $t('landing.hari.title') }}</h3>
-            <p class="text-[16px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.hari.body') }}</p>
-            <ul class="flex flex-col gap-2 mt-4 text-[14px] text-ink-2">
-              <li v-for="k in ['p1', 'p2']" :key="k" class="flex gap-2"><i class="i-lucide-corner-down-right text-[16px] text-teal-700 shrink-0 mt-0.5" aria-hidden="true" /> {{ $t('landing.hari.' + k) }}</li>
-            </ul>
-          </div>
-          <div class="flex-1 basis-[320px] min-w-[280px] bg-paper border border-sand-line rounded-[20px] p-4 flex flex-col gap-2">
-            <div class="flex justify-between items-baseline px-1 pb-1"><div class="text-[16px] font-600">{{ $t('landing.hari.demoDate') }}</div><div class="text-[14px] font-600 text-teal-700 tabular-nums">Rp 745.000</div></div>
-            <div class="bg-white border border-sand-line rounded-[12px] px-3 py-3 flex gap-3 items-center">
-              <div class="w-9 h-9 rounded-[10px] bg-teal-100 text-teal-700 flex items-center justify-center shrink-0"><i class="i-lucide-ticket text-[16px]" aria-hidden="true" /></div>
-              <div class="w-11 shrink-0 text-[14px] font-600 text-ink-2 tabular-nums">05.30</div>
-              <div class="flex-1 min-w-0"><div class="text-[14px] font-600">{{ $t('landing.hari.demoAct1') }}</div><div class="text-[12px] text-ink-2 mt-0.5">{{ $t('landing.hari.demoAct1sub') }}</div></div>
-              <div class="text-[14px] font-600 whitespace-nowrap tabular-nums">150rb</div>
-            </div>
-            <div class="bg-white border border-sand-line rounded-[12px] px-3 py-3 flex gap-3 items-center">
-              <div class="w-9 h-9 rounded-[10px] bg-sand-100 text-ink-2 flex items-center justify-center shrink-0"><i class="i-lucide-utensils text-[16px]" aria-hidden="true" /></div>
-              <div class="w-11 shrink-0 text-[14px] font-600 text-ink-2 tabular-nums">12.30</div>
-              <div class="flex-1 min-w-0"><div class="text-[14px] font-600">{{ $t('landing.hari.demoAct2') }}</div><div class="text-[12px] text-ink-2 mt-0.5">{{ $t('landing.hari.demoAct2sub') }}</div></div>
-              <div class="text-[14px] font-600 whitespace-nowrap tabular-nums">185rb</div>
-            </div>
-            <div class="bg-teal-100 rounded-[12px] px-3 py-2 text-[14px] text-teal-700 flex gap-2 items-center"><i class="i-lucide-corner-down-right text-[16px] shrink-0" aria-hidden="true" /> {{ $t('landing.hari.demoNote') }}</div>
-          </div>
-        </section>
-
-        <!-- anggaran -->
-        <section id="anggaran" class="bg-white border border-sand-line rounded-hero p-6 md:p-8 flex flex-wrap-reverse gap-6 md:gap-8 items-center scroll-mt-24" aria-labelledby="anggaran-title">
-          <div class="flex-1 basis-[320px] min-w-[280px] bg-paper border border-sand-line rounded-[20px] p-4 flex gap-5 flex-wrap items-center">
-            <div class="w-36 h-36 shrink-0 rounded-full flex items-center justify-center" style="background:conic-gradient(var(--teal-600) 0% 34%,var(--brand-green) 34% 58%,var(--brand-amber) 58% 74%,var(--teal-soft-2) 74% 92%,var(--sand-line) 92% 100%)" role="img" :aria-label="`Rp 2,4jt ${$t('landing.anggaran.of')} Rp 3,1jt`">
-              <div class="w-24 h-24 rounded-full bg-paper flex flex-col items-center justify-center">
-                <div class="text-[20px] font-600 tabular-nums">Rp 2,4jt</div>
-                <div class="text-[12px] text-ink-2 mt-0.5 tabular-nums">{{ $t('landing.anggaran.of') }} Rp 3,1jt</div>
-              </div>
-            </div>
-            <div class="flex-1 min-w-[160px] flex flex-col gap-2">
-              <div v-for="c in budgetCats" :key="c.k" class="flex justify-between text-[14px]">
-                <span class="flex gap-2 items-center"><span class="w-2.5 h-2.5 rounded-[3px]" :style="{ background: c.color }" aria-hidden="true" />{{ $t('landing.anggaran.' + c.k) }}</span>
-                <span class="font-600 tabular-nums">{{ c.v }}</span>
-              </div>
-              <div class="bg-teal-100 text-teal-700 rounded-[10px] px-3 py-2 text-[14px] font-600 mt-1">{{ $t('landing.anggaran.versionNote') }}</div>
-            </div>
-          </div>
-          <div class="flex-1 basis-[300px] min-w-[280px] max-w-[440px]">
-            <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.anggaran.tag') }}</p>
-            <h3 id="anggaran-title" class="font-display text-[28px] font-600 tracking-[-.02em] leading-[1.15] mt-2">{{ $t('landing.anggaran.title') }}</h3>
-            <p class="text-[16px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.anggaran.body') }}</p>
-            <ul class="flex flex-col gap-2 mt-4 text-[14px] text-ink-2">
-              <li v-for="k in ['p1', 'p2']" :key="k" class="flex gap-2"><i class="i-lucide-corner-down-right text-[16px] text-teal-700 shrink-0 mt-0.5" aria-hidden="true" /> {{ $t('landing.anggaran.' + k) }}</li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- guides -->
-        <section id="panduan" class="bg-white border border-sand-line rounded-hero p-6 md:p-8 flex flex-wrap gap-6 md:gap-8 items-center scroll-mt-24" aria-labelledby="panduan-title">
-          <div class="flex-1 basis-[300px] min-w-[280px] max-w-[440px]">
-            <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.guides.tag') }}</p>
-            <h3 id="panduan-title" class="font-display text-[28px] font-600 tracking-[-.02em] leading-[1.15] mt-2">{{ $t('landing.guides.title') }}</h3>
-            <p class="text-[16px] leading-[1.65] text-ink-2 mt-3">{{ $t('landing.guides.body') }}</p>
-            <ul class="flex flex-col gap-2 mt-4 text-[14px] text-ink-2">
-              <li v-for="k in ['p1', 'p2', 'p3', 'p4']" :key="k" class="flex gap-2"><i class="i-lucide-corner-down-right text-[16px] text-teal-700 shrink-0 mt-0.5" aria-hidden="true" /> {{ $t('landing.guides.' + k) }}</li>
-            </ul>
-            <NuxtLink :to="localePath('/kurasi')" class="text-[14px] font-600 text-teal-700 hover:text-ink inline-flex items-center gap-1 mt-5 transition-colors">{{ $t('landing.guides.cta') }} <i class="i-lucide-arrow-right text-[16px]" aria-hidden="true" /></NuxtLink>
-          </div>
-          <div v-if="guides.length" class="flex-1 basis-[320px] min-w-[280px] grid gap-4" style="grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))">
-            <GuideDestinationCard v-for="d in guides.slice(0, 2)" :key="d.id" :destination="d" />
-          </div>
-        </section>
-
-        <!-- pengeluaran + barang -->
-        <div class="grid gap-8" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
-          <section id="pengeluaran" class="bg-white border border-sand-line rounded-hero overflow-hidden flex flex-col scroll-mt-24" aria-labelledby="pengeluaran-title">
-            <img src="/img/img-budget.jpg" alt="" width="1000" height="667" loading="lazy" class="h-44 w-full object-cover bg-sand-100">
-            <div class="p-6 md:p-7 flex flex-col gap-4">
-              <div>
-                <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.expenses.tag') }}</p>
-                <h3 id="pengeluaran-title" class="font-display text-[24px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.expenses.title') }}</h3>
-                <p class="text-[14px] leading-[1.65] text-ink-2 mt-2">{{ $t('landing.expenses.body') }}</p>
-              </div>
-              <ul class="bg-paper border border-sand-line rounded-card p-4 flex flex-col gap-3">
-                <li v-for="r in expenseRows" :key="r.k" class="flex gap-3 items-center text-[14px]">
-                  <i :class="r.icon" class="text-[16px] text-ink-2 shrink-0" aria-hidden="true" /><span class="flex-1">{{ $t('landing.expenses.' + r.k) }}</span><span class="font-600 whitespace-nowrap tabular-nums">{{ r.v }}</span>
-                </li>
+      <!-- 2. the app assembles in floating panels -->
+      <section id="rakit" class="sec" aria-labelledby="rakit-title">
+        <div class="inner">
+          <p class="eyebrow-n" data-reveal>{{ $t('landing2.app.eyebrow') }}</p>
+          <h2 id="rakit-title" class="big" data-reveal>{{ $t('landing2.app.title') }}</h2>
+          <p class="lede-n" data-reveal>{{ $t('landing2.app.lede') }}</p>
+          <div class="panels">
+            <article class="panel glass p-day" data-depth="1.2">
+              <header><span class="text-dim">{{ sumba.day[lang] }} · {{ sumba.name }}</span><span class="live"><i />{{ $t('landing2.app.live') }}</span></header>
+              <h3>{{ $t('landing2.app.dayTitle') }}</h3>
+              <ol>
+                <li><span>07.30</span><b>{{ sumba.acts[0]![lang] }}</b><em>40rb</em></li>
+                <li class="now"><span>11.00</span><b>Kampung Praijing</b><em>{{ $t('landing2.app.paid') }}</em></li>
+                <li><span>16.30</span><b>{{ sumba.acts[1]![lang] }}</b><em>{{ $t('landing2.app.free') }}</em></li>
+              </ol>
+            </article>
+            <article class="panel glass p-budget" data-depth="0.6">
+              <span class="text-dim">{{ $t('landing2.app.budget') }}</span>
+              <div class="ring" style="--p: 41"><b class="tabular-nums">41%</b></div>
+              <div class="tabular-nums text-[14px]"><b class="text-[20px]">Rp 1.240.000</b><span class="text-dim"> / 3jt</span></div>
+            </article>
+            <article class="panel glass p-split" data-depth="1.6">
+              <span class="text-dim">{{ $t('landing2.app.split') }}</span>
+              <ul>
+                <li><span class="av a">R</span>Ridha → Ahmad<b class="tabular-nums">Rp 40.000</b></li>
+                <li><span class="av b">A</span>Aldo → Ahmad<b class="tabular-nums">Rp 130.000</b></li>
               </ul>
-            </div>
-          </section>
-          <section id="barang" class="bg-white border border-sand-line rounded-hero overflow-hidden flex flex-col scroll-mt-24" aria-labelledby="barang-title">
-            <img src="/img/img-items.webp" alt="" loading="lazy" class="h-44 w-full object-cover bg-sand-100">
-            <div class="p-6 md:p-7 flex flex-col gap-4">
-              <div>
-                <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.packing.tag') }}</p>
-                <h3 id="barang-title" class="font-display text-[24px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.packing.title') }}</h3>
-                <p class="text-[14px] leading-[1.65] text-ink-2 mt-2">{{ $t('landing.packing.body') }}</p>
-              </div>
-              <ul class="bg-paper border border-sand-line rounded-card p-4 flex flex-col gap-3 text-[14px]">
-                <li class="flex gap-2 items-center"><span class="w-4 h-4 rounded-[5px] bg-teal-700 flex items-center justify-center shrink-0" aria-hidden="true"><i class="i-lucide-check text-white text-[12px]" /></span><s class="text-ink-2">{{ $t('landing.packing.item1') }}</s></li>
-                <li class="flex gap-2 items-center"><span class="w-4 h-4 rounded-[5px] border-[1.5px] border-teal-600 shrink-0" aria-hidden="true" />{{ $t('landing.packing.item2') }} <span class="bg-warn-bg text-peach-fg rounded-pill px-2 py-0.5 text-[12px] font-600">{{ $t('landing.packing.must') }}</span></li>
-                <li class="flex gap-2 items-center"><span class="w-4 h-4 rounded-[5px] border-[1.5px] border-teal-600 shrink-0" aria-hidden="true" />{{ $t('landing.packing.item3') }}</li>
+              <span class="stamp">{{ $t('landing2.app.settled') }}</span>
+            </article>
+            <article class="panel glass p-pack" data-depth="0.9">
+              <span class="text-dim">{{ $t('landing2.app.packing') }}</span>
+              <ul>
+                <li class="done"><i />Powerbank</li>
+                <li class="done"><i />Sunblock SPF 50</li>
+                <li><i />Kotak P3K · <span class="text-dim">{{ $t('landing2.app.bringer') }}</span></li>
               </ul>
-            </div>
-          </section>
+            </article>
+          </div>
         </div>
+      </section>
 
-        <!-- outfit + anggota -->
-        <div class="grid gap-8" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
-          <section id="outfit" class="bg-white border border-sand-line rounded-hero p-6 md:p-7 flex flex-col gap-4 scroll-mt-24" aria-labelledby="outfit-title">
+      <!-- 3. the route, day by day -->
+      <section id="jalan" class="sec" aria-labelledby="jalan-title">
+        <div class="inner">
+          <div class="sec-head">
+            <h2 id="jalan-title" class="big" data-reveal>{{ $t('landing2.journey.title') }}</h2>
+            <p class="lede-n" data-reveal>{{ $t('landing2.journey.lede') }}</p>
+          </div>
+          <LandingJourney night />
+        </div>
+      </section>
+
+      <!-- 4. real routes as cinematic cards -->
+      <section v-if="routes.length" class="sec" aria-labelledby="rute-title">
+        <div class="inner">
+          <div class="sec-head">
             <div>
-              <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.outfit.tag') }}</p>
-              <h3 id="outfit-title" class="font-display text-[24px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.outfit.title') }}</h3>
-              <p class="text-[14px] leading-[1.65] text-ink-2 mt-2">{{ $t('landing.outfit.body') }}</p>
+              <p class="eyebrow-n" data-reveal>{{ $t('landing2.routes.eyebrow') }}</p>
+              <h2 id="rute-title" class="big" data-reveal>{{ $t('landing2.routes.title') }}</h2>
             </div>
-            <dl class="bg-paper border border-sand-line rounded-card p-4 flex flex-col gap-3">
-              <div v-for="o in outfitRows" :key="o.k" class="flex gap-3 items-center">
-                <div class="w-8 h-8 rounded-[10px] bg-teal-100 text-teal-700 flex items-center justify-center shrink-0" aria-hidden="true"><i :class="o.icon" class="text-[16px]" /></div>
-                <div class="flex-1 min-w-0"><dt class="text-[12px] text-ink-2">{{ $t('landing.outfit.' + o.k) }}</dt><dd class="text-[14px]">{{ $t('landing.outfit.' + o.k + 'Val') }}</dd></div>
-              </div>
-            </dl>
-          </section>
-          <section id="anggota" class="bg-ink rounded-hero overflow-hidden flex flex-col text-white relative scroll-mt-24" aria-labelledby="anggota-title">
-            <img src="/img/teal-palms.svg" alt="" aria-hidden="true" class="absolute right-[-14px] bottom-[-10px] w-[150px] opacity-[.18] pointer-events-none">
-            <div class="p-6 md:p-7 flex flex-col gap-4 relative">
-              <div>
-                <p class="text-[14px] font-600 text-teal-deep">{{ $t('landing.sharing.tag') }}</p>
-                <h3 id="anggota-title" class="font-display text-[24px] font-600 tracking-[-.015em] mt-2">{{ $t('landing.sharing.title') }}</h3>
-                <p class="text-[14px] leading-[1.65] text-teal-deep mt-2">{{ $t('landing.sharing.body') }}</p>
-              </div>
-              <div class="bg-white/10 rounded-card p-4 flex flex-col gap-3">
-                <div class="flex gap-3 items-center">
-                  <div class="flex-1 min-w-0 bg-black/25 rounded-[10px] px-3 py-2 text-[14px] text-teal-deep truncate">kelana.id/t/sumba-4h</div>
-                  <div class="bg-primary text-white rounded-btn px-4 py-2 text-[14px] font-600 whitespace-nowrap" aria-hidden="true">{{ $t('landing.sharing.copy') }}</div>
-                </div>
-                <div v-for="m in members" :key="m.ini" class="flex gap-3 items-center">
-                  <div class="w-8 h-8 rounded-full bg-teal-deep text-ink flex items-center justify-center text-[12px] font-600 shrink-0" aria-hidden="true">{{ m.ini }}</div>
-                  <div class="flex-1 min-w-0"><div class="text-[14px] font-600">{{ m.name }}</div><div class="text-[12px] text-teal-deep">{{ $t('landing.sharing.' + m.k + 'sub') }}</div></div>
-                  <div class="bg-white/20 rounded-pill px-3 py-1 text-[12px] font-600 whitespace-nowrap">{{ $t('landing.sharing.' + m.k + 'role') }}</div>
-                </div>
-              </div>
+            <div class="flex gap-2">
+              <button type="button" class="round" :aria-label="$t('landing2.routes.prev')" @click="slide(-1)"><i class="i-lucide-arrow-left" /></button>
+              <button type="button" class="round" :aria-label="$t('landing2.routes.next')" @click="slide(1)"><i class="i-lucide-arrow-right" /></button>
             </div>
-          </section>
-        </div>
-      </div>
-
-      <!-- isi aplikasi collage -->
-      <section id="dalam" class="relative px-6 py-20 overflow-hidden scroll-mt-20" aria-labelledby="dalam-title">
-        <img src="/img/teal-cloud.svg" alt="" aria-hidden="true" class="absolute left-[-60px] top-16 w-[220px] opacity-90 pointer-events-none">
-        <div class="relative max-w-[1200px] mx-auto">
-          <div class="flex flex-wrap gap-5 justify-between items-end">
-            <div class="max-w-[520px]">
-              <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.inside.eyebrow') }}</p>
-              <h2 id="dalam-title" class="font-display text-[clamp(28px,3.2vw,40px)] font-600 tracking-[-.025em] leading-[1.12] mt-2">{{ $t('landing.inside.title') }}</h2>
-              <p class="text-[16px] leading-[1.6] text-ink-2 mt-3">{{ $t('landing.inside.body') }}</p>
-            </div>
-            <NuxtLink :to="localePath('/demo')" class="bg-ink hover:bg-ink-2 text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.inside.tryLive') }}</NuxtLink>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-start mt-8">
-            <!-- col 1 -->
-            <div class="flex flex-col gap-5 lg:mt-4">
-              <figure class="bg-white border border-sand-line rounded-[18px] p-2 rotate-[-2deg] shadow-lift">
-                <img src="/img/screen-beranda.png" alt="" width="782" height="615" loading="lazy" class="w-full h-auto block rounded-[10px] bg-sand-100">
-                <figcaption class="text-[12px] font-600 text-ink-2 px-1 pt-2">{{ $t('landing.inside.cap1') }}</figcaption>
-              </figure>
-              <div class="bg-teal-100 rounded-[18px] p-4 rotate-[1.4deg]">
-                <div class="text-[12px] font-600 text-teal-700">{{ $t('landing.inside.note1') }}</div>
-                <div class="text-[16px] font-600 leading-[1.4] mt-2">{{ $t('landing.inside.note1body') }}</div>
-              </div>
-              <img src="/img/photo-bromo.jpg" alt="" width="1000" height="521" loading="lazy" class="h-32 w-full object-cover rounded-[18px] rotate-[-1.4deg] shadow-[0_24px_42px_-30px_rgba(16,38,43,.5)] bg-sand-100">
-            </div>
-            <!-- col 2 -->
-            <div class="flex flex-col gap-5">
-              <img src="/img/photo-kota.jpg" alt="" width="1200" height="800" loading="lazy" class="h-36 w-full object-cover rounded-[18px] rotate-[2deg] shadow-[0_24px_42px_-30px_rgba(16,38,43,.5)] bg-sand-100">
-              <figure class="bg-white border border-sand-line rounded-[18px] p-2 rotate-[-1.2deg] shadow-lift">
-                <img src="/img/screen-hari.png" alt="" width="1254" height="823" loading="lazy" class="w-full h-auto block rounded-[10px] bg-sand-100">
-                <figcaption class="text-[12px] font-600 text-ink-2 px-1 pt-2">{{ $t('landing.inside.cap2') }}</figcaption>
-              </figure>
-              <figure class="bg-white border border-sand-line rounded-[18px] p-2 rotate-[2.4deg] shadow-lift">
-                <img src="/img/screen-anggota.png" alt="" width="1252" height="756" loading="lazy" class="w-full h-auto block rounded-[10px] bg-sand-100">
-                <figcaption class="text-[12px] font-600 text-ink-2 px-1 pt-2">{{ $t('landing.inside.cap3') }}</figcaption>
-              </figure>
-            </div>
-            <!-- col 3 -->
-            <div class="flex flex-col gap-5 lg:mt-8">
-              <figure class="bg-white border border-sand-line rounded-[18px] p-2 rotate-[1.8deg] shadow-lift">
-                <img src="/img/screen-anggaran.png" alt="" width="779" height="739" loading="lazy" class="w-full h-auto block rounded-[10px] bg-sand-100">
-                <figcaption class="text-[12px] font-600 text-ink-2 px-1 pt-2">{{ $t('landing.inside.cap4') }}</figcaption>
-              </figure>
-              <div class="bg-ink text-teal-100 rounded-[18px] p-4 rotate-[-2.2deg]">
-                <div class="text-[20px] font-600 tabular-nums">Rp 685.000</div>
-                <div class="text-[14px] text-teal-deep mt-1">{{ $t('landing.inside.note2sub') }}</div>
-              </div>
-              <img src="/img/photo-sumba.jpg" alt="" width="1200" height="798" loading="lazy" class="h-28 w-full object-cover rounded-[18px] rotate-[1.2deg] shadow-[0_24px_42px_-30px_rgba(16,38,43,.5)] bg-sand-100">
-            </div>
-            <!-- col 4 -->
-            <div class="flex flex-col gap-5 lg:mt-2">
-              <figure class="bg-white border border-sand-line rounded-[18px] p-2 rotate-[2.2deg] shadow-lift">
-                <img src="/img/screen-outfit.png" alt="" width="1251" height="760" loading="lazy" class="w-full h-auto block rounded-[10px] bg-sand-100">
-                <figcaption class="text-[12px] font-600 text-ink-2 px-1 pt-2">{{ $t('landing.inside.cap5') }}</figcaption>
-              </figure>
-              <figure class="bg-white border border-sand-line rounded-[18px] p-2 rotate-[-1.8deg] shadow-lift">
-                <img src="/img/screen-ringkasan.png" alt="" width="1254" height="821" loading="lazy" class="w-full h-auto block rounded-[10px] bg-sand-100">
-                <figcaption class="text-[12px] font-600 text-ink-2 px-1 pt-2">{{ $t('landing.inside.cap6') }}</figcaption>
-              </figure>
-              <div class="bg-peach-bg rounded-[18px] p-4 rotate-[1.6deg]">
-                <div class="text-[12px] font-600 text-peach-fg">{{ $t('landing.inside.note3label') }}</div>
-                <div class="text-[16px] font-600 leading-[1.4] mt-2">{{ $t('landing.inside.note3body') }}</div>
-              </div>
+        </div>
+        <div ref="gallery" class="gallery" tabindex="0" :aria-label="$t('landing2.routes.title')" @keydown.left.prevent="slide(-1)" @keydown.right.prevent="slide(1)">
+          <NuxtLink v-for="r in routes" :key="r.id" :to="localePath(`/rute/${routeSlug(r)}`)" class="rcard">
+            <img v-if="r.cover" :src="r.cover" alt="" decoding="async">
+            <CoreCover v-else :mat="r.mat" :photo-size="0" class="!absolute inset-0" />
+            <span class="rcard-shade" aria-hidden="true" />
+            <span v-if="r.place" class="rcard-place">{{ r.place }}</span>
+            <span class="rcard-body">
+              <b>{{ r.name }}</b>
+              <span class="tabular-nums">{{ routeLength(r, locale) }} · {{ $t('app.templates.perPerson', { price: rp(routePerPerson(r)) }) }}</span>
+            </span>
+          </NuxtLink>
+          <NuxtLink :to="localePath('/rute')" class="rcard rcard-all"><span>{{ $t('landing2.routes.all') }}</span><i class="i-lucide-arrow-up-right text-[28px]" /></NuxtLink>
+        </div>
+      </section>
+
+      <!-- 5. what's inside, as a bento -->
+      <section class="sec" aria-labelledby="isi-title">
+        <div class="inner">
+          <h2 id="isi-title" class="big" data-reveal>{{ $t('landing2.bento.title') }}</h2>
+          <div class="bento">
+            <div v-for="b in BENTO" :key="b.k" class="tile glass" :class="`t-${b.k}`" data-reveal>
+              <span class="tile-ico" aria-hidden="true"><i :class="b.icon" /></span>
+              <h3>{{ $t(`landing2.bento.${b.k}.t`) }}</h3>
+              <p>{{ $t(`landing2.bento.${b.k}.d`) }}</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- cerita -->
-      <section id="cerita" class="bg-ink text-teal-100 px-6 py-20 scroll-mt-20" aria-labelledby="cerita-title">
-        <div class="max-w-[1200px] mx-auto">
-          <div class="max-w-[560px]">
-            <p class="text-[14px] font-600 text-teal-deep">{{ $t('landing.stories.eyebrow') }}</p>
-            <h2 id="cerita-title" class="font-display text-[clamp(28px,3.2vw,40px)] font-600 tracking-[-.025em] leading-[1.12] mt-2 text-white">{{ $t('landing.stories.title') }}</h2>
+      <!-- 6. plans -->
+      <section id="paket" class="sec" aria-labelledby="paket-title">
+        <div class="inner">
+          <div class="sec-head">
+            <div>
+              <p class="eyebrow-n" data-reveal>{{ $t('landing2.plans.eyebrow') }}</p>
+              <h2 id="paket-title" class="big" data-reveal>{{ $t('landing2.plans.title') }}</h2>
+            </div>
+            <div class="seg" role="radiogroup" :aria-label="$t('landing2.plans.period')">
+              <button v-for="p in PERIODS" :key="p" type="button" role="radio" :aria-checked="period === p" :class="{ on: period === p }" @click="period = p">{{ $t(`billing.period.${p}`) }}</button>
+            </div>
           </div>
-          <div class="grid gap-5 mt-8" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">
-            <figure v-for="s in stories" :key="s.who" class="bg-white/[.08] rounded-[20px] p-6 flex flex-col gap-3">
-              <blockquote class="flex flex-col gap-3">
-                <p class="font-display text-[20px] font-600 leading-[1.3] text-white">{{ $t('landing.stories.' + s.k + 'quote') }}</p>
-                <p class="text-[14px] leading-[1.65] text-teal-deep">{{ $t('landing.stories.' + s.k + 'body') }}</p>
-              </blockquote>
-              <figcaption class="flex gap-3 items-center mt-auto pt-2">
-                <div class="w-8 h-8 rounded-full bg-teal-100 text-ink flex items-center justify-center text-[12px] font-600" aria-hidden="true">{{ s.ini }}</div>
-                <div><div class="text-[14px] font-600 text-white">{{ s.who }}</div><div class="text-[12px] text-teal-soft2">{{ $t('landing.stories.' + s.k + 'trip') }}</div></div>
-              </figcaption>
-            </figure>
+          <div class="plans">
+            <article v-for="p in PLAN_LIST" :key="p.id" class="plan glass" :class="{ hot: p.id === 'plus' }" data-reveal>
+              <span v-if="p.id === 'plus'" class="plan-hot">{{ $t('billing.popular') }}</span>
+              <h3>{{ p.name.replace('Kelana ', '') }}</h3>
+              <div class="price tabular-nums">{{ rp(p.prices[period]) }}</div>
+              <ul><li v-for="f in feats(p)" :key="f"><i class="i-lucide-check" aria-hidden="true" />{{ f }}</li></ul>
+              <button type="button" :class="p.id === 'plus' ? 'btn-sun' : 'btn-glass'" :disabled="!!busy" @click="start(p.id, period)">{{ busy === p.id ? $t('billing.opening') : $t('billing.choose') }}</button>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- harga -->
-      <section id="harga" class="max-w-[1200px] mx-auto px-6 pt-20 pb-8 scroll-mt-20" aria-labelledby="harga-title">
-        <div class="flex flex-wrap gap-5 justify-between items-end">
-          <div class="max-w-[500px]">
-            <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.pricing.eyebrow') }}</p>
-            <h2 id="harga-title" class="font-display text-[clamp(28px,3.2vw,40px)] font-600 tracking-[-.025em] leading-[1.12] mt-2">{{ $t('landing.pricing.title') }}</h2>
-          </div>
-          <BillingPeriodSwitch v-model="period" />
-        </div>
-        <BillingPlanCards class="mt-8" :period="period" :busy="busy" @select="start($event, period)" />
-        <p class="text-[14px] text-ink-2 mt-5">{{ $t('landing.pricing.fineprint') }}</p>
-      </section>
-
-      <!-- final cta -->
-      <section class="relative mt-16 overflow-hidden" aria-labelledby="cta-title">
-        <img src="/img/teal-hills.svg" alt="" aria-hidden="true" class="block w-screen ml-[calc(50%-50vw)] mb-[-2px] pointer-events-none">
-        <div class="bg-sand-100 px-6 pb-8 relative">
-          <div class="max-w-[1200px] mx-auto flex flex-wrap gap-6 items-center justify-between">
-            <div class="flex-1 basis-[380px] min-w-[280px] pt-8 pb-10">
-              <p class="text-[14px] font-600 text-teal-700">{{ $t('landing.finalCta.eyebrow') }}</p>
-              <h2 id="cta-title" class="font-display text-[clamp(30px,3.6vw,44px)] font-600 tracking-[-.025em] leading-[1.08] mt-2">{{ $t('landing.finalCta.title') }}</h2>
-              <p class="text-[16px] leading-[1.6] text-ink-2 mt-3 max-w-[420px]">{{ $t('landing.finalCta.body') }}</p>
-              <div class="flex gap-3 flex-wrap mt-6">
-                <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.finalCta.tryFree') }}</NuxtLink>
-                <a href="#harga" class="bg-white border border-sand-line hover:border-sand-line3 text-ink hover:text-ink rounded-btn h-12 px-6 inline-flex items-center text-[16px] font-600 transition-colors">{{ $t('landing.finalCta.seePricing') }}</a>
-              </div>
-            </div>
-            <div class="flex-[0_1_380px] min-w-[260px] relative h-[280px] hidden sm:block" aria-hidden="true">
-              <img src="/img/photo-ubud.jpg" alt="" width="1200" height="900" loading="lazy" class="absolute right-[6%] top-2 w-[66%] h-[74%] object-cover rounded-[20px] rotate-[2deg] shadow-[0_30px_54px_-34px_rgba(16,38,43,.5)] bg-sand-line">
-              <img src="/img/photo-sumba.jpg" alt="" width="1200" height="798" loading="lazy" class="absolute left-0 bottom-0 w-[44%] aspect-square object-cover rounded-[16px] rotate-[-4deg] shadow-[0_24px_42px_-28px_rgba(16,38,43,.5)] bg-sand-line">
-            </div>
+      <!-- 7. close -->
+      <section class="sec close" aria-labelledby="close-title">
+        <div class="inner text-center">
+          <h2 id="close-title" class="huge" data-reveal>{{ $t('landing2.close.title') }}</h2>
+          <p class="lede-n mx-auto" data-reveal>{{ $t('landing2.close.lede') }}</p>
+          <div class="flex justify-center gap-3 mt-8 flex-wrap" data-reveal>
+            <NuxtLink :to="appHref" class="btn-sun">{{ $t('landing2.close.cta') }}</NuxtLink>
+            <NuxtLink :to="localePath('/demo')" class="btn-glass">{{ $t('landing2.close.demo') }}</NuxtLink>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- footer -->
-    <footer class="bg-ink text-teal-deep px-6 py-8">
-      <div class="max-w-[1200px] mx-auto flex flex-wrap gap-5 justify-between items-center">
-        <CoreLogo :size="26" :text-size="16" variant="light" :weight="800" />
-        <nav :aria-label="$t('landing.nav.menu')" class="flex gap-x-5 gap-y-2 flex-wrap text-[14px]">
-          <a v-for="a in anchors" :key="a.href" :href="a.href" class="text-teal-deep hover:text-white transition-colors">{{ $t(a.label) }}</a>
-          <NuxtLink :to="localePath('/kurasi')" class="text-teal-deep hover:text-white transition-colors">{{ $t('landing.nav.guides') }}</NuxtLink>
-          <NuxtLink :to="appHref" class="text-teal-deep hover:text-white transition-colors">{{ $t('landing.footer.openApp') }}</NuxtLink>
-        </nav>
-        <p class="text-[14px] text-teal-soft2">{{ $t('landing.footer.madeIn') }}</p>
+    <footer class="foot">
+      <div class="inner flex flex-wrap gap-4 justify-between">
+        <span class="brand"><span class="brand-dot" aria-hidden="true" />kelana</span>
+        <span class="text-dim">{{ $t('landing2.foot') }}</span>
       </div>
     </footer>
   </div>
 </template>
+
+<style>
+/* the landing paints the page itself, behind the phone's bars too */
+html.landing-night-html, html.landing-night-html body { background: #070a12; }
+</style>
+
+<style scoped>
+/* Layout: one night sky. A pinned globe hero, then sections floating on it.
+   The night palette and Funnel type belong to this page only. */
+.night {
+  --bg: #070a12; --bg-2: #0d1322; --text: #eef2f8; --dim: #8d9bb3; --line: rgba(255, 255, 255, .1);
+  --sun-a: #ff9a3d; --sun-b: #ff3d7a; --sea: #3ee0cf;
+  background: var(--bg); color: var(--text); font-family: 'Funnel Sans', 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 100vh; overflow-x: clip;
+}
+.text-dim { color: var(--dim); }
+.inner { max-width: 1200px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.glass {
+  background: rgba(255, 255, 255, .05); border: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 60px -40px rgba(0, 0, 0, .9);
+}
+.btn-sun, .btn-glass {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px;
+  border-radius: 999px; font-weight: 600; font-size: 16px; transition: transform .2s, box-shadow .2s, background .2s; cursor: pointer;
+}
+.btn-sun { background: linear-gradient(100deg, var(--sun-a), var(--sun-b)); color: #fff; box-shadow: 0 14px 34px -14px rgba(255, 61, 122, .8); }
+.btn-sun:hover { transform: translateY(-1px); box-shadow: 0 18px 40px -14px rgba(255, 61, 122, .95); color: #fff; }
+.btn-glass { background: rgba(255, 255, 255, .07); color: var(--text); border: 1px solid var(--line); }
+.btn-glass:hover { background: rgba(255, 255, 255, .12); color: var(--text); }
+.btn-sm { height: 38px; padding: 0 16px; font-size: 14px; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid var(--sea); outline-offset: 3px; }
+
+/* nav */
+.nav-wrap { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 0; right: 0; z-index: 50; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+.nav {
+  pointer-events: auto; display: flex; align-items: center; gap: 18px; padding: 8px 8px 8px 18px; border-radius: 999px;
+  background: rgba(13, 19, 34, .6); border: 1px solid var(--line); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  font-size: 14px; font-weight: 500; max-width: 100%;
+}
+.brand { display: inline-flex; align-items: center; gap: 8px; font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -.02em; color: var(--text); }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--sun-a), var(--sun-b)); box-shadow: 0 0 14px rgba(255, 106, 77, .8); }
+.nav-links { display: flex; gap: 16px; }
+.nav-links a, .nav-in { color: #c4cee0; }
+.nav-links a:hover, .nav-in:hover { color: #fff; }
+.lang { transform: scale(.9); }
+@media (max-width: 720px) { .nav-links, .lang { display: none; } .nav { gap: 12px; } }
+
+/* hero */
+.hero { position: relative; height: 330vh; }
+.hero-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.hero-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7, 10, 18, .6) 0%, rgba(7, 10, 18, 0) 40%, rgba(7, 10, 18, 0) 74%, rgba(7, 10, 18, .92) 100%); }
+.hero-intro { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 16vh); text-align: center; padding: 0 20px; will-change: transform, opacity; }
+.eyebrow-n { font-size: 14px; font-weight: 500; color: var(--sea); letter-spacing: .02em; }
+.hero-title { font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: clamp(44px, 8.4vw, 116px); line-height: .94; letter-spacing: -.045em; margin: 14px auto 0; max-width: 13ch; }
+.word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .06em; margin-right: .24em; }
+.word-mask:last-child { margin-right: 0; }
+.word { display: inline-block; }
+.word.sun { background: linear-gradient(100deg, var(--sun-a), var(--sun-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-lede { font-size: clamp(16px, 1.5vw, 19px); color: #c4cee0; max-width: 46ch; margin: 22px auto 0; line-height: 1.55; }
+.hero-cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+.hero-hint { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 13px; color: var(--dim); transition: opacity .3s; }
+.hint-line { width: 1px; height: 40px; background: linear-gradient(var(--sea), transparent); animation: hint 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes hint { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+.hero-stats { position: absolute; left: max(20px, env(safe-area-inset-left, 0px)); bottom: 28px; border-radius: 20px; padding: 14px 18px; opacity: 0; transform: translateY(12px); transition: opacity .4s, transform .4s; }
+.hero-stats.on { opacity: 1; transform: none; }
+.hero-stats dt { font-size: 12px; color: var(--dim); }
+.hero-stats dd { margin: 0; font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
+
+/* sections */
+.sec { position: relative; padding: 120px 0 40px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 36px; }
+.big { font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: clamp(34px, 5vw, 68px); line-height: .98; letter-spacing: -.04em; max-width: 16ch; margin-top: 10px; }
+.huge { font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; font-size: clamp(56px, 11vw, 160px); line-height: .9; letter-spacing: -.05em; background: linear-gradient(100deg, #fff 30%, var(--sun-a) 70%, var(--sun-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lede-n { font-size: 18px; color: #c4cee0; max-width: 46ch; line-height: 1.55; margin-top: 14px; }
+
+/* floating panels */
+#rakit .inner { text-align: center; }
+#rakit .big, #rakit .lede-n { margin-left: auto; margin-right: auto; }
+.panels { position: relative; height: 640px; margin-top: 40px; }
+.panel { position: absolute; border-radius: 26px; padding: 18px 20px; text-align: left; }
+.panel header { display: flex; justify-content: space-between; font-size: 13px; }
+.panel h3 { font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-top: 6px; }
+.p-day { left: calc(50% - 220px); top: 40px; width: 440px; z-index: 3; }
+.p-day ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 4px; }
+.p-day li { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; padding: 10px; border-radius: 12px; font-size: 15px; }
+.p-day li span { color: var(--dim); font-variant-numeric: tabular-nums; }
+.p-day li em { font-style: normal; color: var(--dim); font-size: 13px; }
+.p-day li.now { background: linear-gradient(90deg, rgba(255, 106, 77, .18), rgba(255, 106, 77, 0)); box-shadow: inset 0 0 0 1px rgba(255, 106, 77, .35); }
+.live { display: inline-flex; align-items: center; gap: 6px; color: var(--sea); font-weight: 600; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--sea); box-shadow: 0 0 10px var(--sea); animation: blink 1.6s infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.p-budget { left: 4%; top: 250px; width: 250px; display: grid; gap: 10px; justify-items: start; z-index: 2; }
+.ring { --p: 40; width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; position: relative; background: conic-gradient(var(--sun-a) 0, var(--sun-b) calc(var(--p) * 1%), rgba(255, 255, 255, .08) 0); }
+.ring::before { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: #121a2c; }
+.ring b { position: relative; font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-size: 24px; }
+.p-split { right: 3%; top: 200px; width: 300px; z-index: 4; }
+.p-split ul, .p-pack ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+.p-split li { display: flex; align-items: center; gap: 10px; }
+.p-split li b { margin-left: auto; }
+.av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #071020; }
+.av.a { background: #ffd08a; } .av.b { background: #9ff3e8; }
+.stamp { display: inline-block; margin-top: 14px; border: 2px solid var(--sea); color: var(--sea); border-radius: 8px; padding: 2px 10px; font-weight: 700; font-size: 13px; letter-spacing: .08em; transform: rotate(-4deg); }
+.p-pack { left: 20%; top: 470px; width: 280px; z-index: 1; }
+.p-pack li { display: flex; align-items: center; gap: 10px; }
+.p-pack li i { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid rgba(255, 255, 255, .3); flex: none; }
+.p-pack li.done i { background: var(--sea); border-color: var(--sea); box-shadow: inset 0 0 0 3px #0d1322; }
+.p-pack li.done { color: var(--dim); text-decoration: line-through; }
+@media (max-width: 860px) {
+  .panels { height: auto; display: grid; gap: 14px; }
+  .panel { position: relative; left: auto; right: auto; top: auto; width: auto; }
+}
+
+/* gallery */
+.gallery { --edge: max(20px, calc((100vw - 1200px) / 2 + 20px)); display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); padding: 6px var(--edge) 30px; scrollbar-width: none; }
+.gallery::-webkit-scrollbar { display: none; }
+.rcard { position: relative; flex: 0 0 min(340px, 78vw); aspect-ratio: 3 / 4; border-radius: 28px; overflow: hidden; scroll-snap-align: start; background: var(--bg-2); color: #fff; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.rcard:hover { transform: translateY(-6px); color: #fff; }
+.rcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .8, .2, 1); }
+.rcard:hover img { transform: scale(1.06); }
+.rcard-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7, 10, 18, 0) 45%, rgba(7, 10, 18, .9)); }
+.rcard-place { position: absolute; left: 14px; top: 14px; max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: rgba(7, 10, 18, .45); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .18); }
+.rcard-body { position: absolute; left: 18px; right: 18px; bottom: 18px; display: grid; gap: 4px; }
+.rcard-body b { font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.rcard-body span { font-size: 14px; color: #d4dceb; }
+.rcard-all { display: flex; flex-direction: column; justify-content: space-between; padding: 22px; background: linear-gradient(140deg, rgba(255, 154, 61, .25), rgba(255, 61, 122, .25)); border: 1px solid var(--line); font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
+.round { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--text); font-size: 18px; }
+.round:hover { background: rgba(255, 255, 255, .12); }
+
+/* bento */
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 14px; margin-top: 36px; }
+.tile { border-radius: 26px; padding: 22px; min-height: 190px; display: flex; flex-direction: column; gap: 8px; position: relative; overflow: hidden; }
+.tile h3 { font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-top: auto; }
+.tile p { color: #b9c4d6; font-size: 15px; line-height: 1.5; }
+.tile-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; background: rgba(255, 255, 255, .07); border: 1px solid var(--line); transition: transform .4s cubic-bezier(.2, 1.4, .4, 1); }
+.tile:hover .tile-ico { transform: rotate(-8deg) scale(1.08); }
+.t-days { grid-column: span 2; background: radial-gradient(120% 120% at 100% 0%, rgba(62, 224, 207, .18), transparent 55%), rgba(255, 255, 255, .05); }
+.t-split { grid-row: span 2; background: radial-gradient(120% 90% at 0% 100%, rgba(255, 61, 122, .22), transparent 60%), rgba(255, 255, 255, .05); }
+.t-offline { grid-column: span 2; }
+@media (max-width: 860px) { .bento { grid-template-columns: minmax(0, 1fr); } .t-days, .t-offline { grid-column: auto; } .t-split { grid-row: auto; } }
+
+/* plans */
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); }
+.seg button { padding: 8px 14px; border-radius: 999px; color: #c4cee0; font-size: 14px; font-weight: 500; }
+.seg button.on { background: #fff; color: #070a12; }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.plan { border-radius: 26px; padding: 24px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.plan.hot { border-color: rgba(255, 106, 77, .55); background: linear-gradient(160deg, rgba(255, 154, 61, .14), rgba(255, 61, 122, .08) 60%), rgba(255, 255, 255, .05); }
+.plan-hot { position: absolute; right: 18px; top: 18px; font-size: 12px; font-weight: 600; color: #ffb38a; }
+.plan h3 { font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-size: 24px; font-weight: 700; }
+.price { font-family: 'Funnel Display', 'Bricolage Grotesque', system-ui, sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -.03em; }
+.plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15px; color: #c4cee0; flex: 1; }
+.plan li { display: flex; gap: 8px; align-items: flex-start; }
+.plan li i { color: var(--sea); margin-top: 4px; flex: none; }
+@media (max-width: 860px) { .plans { grid-template-columns: minmax(0, 1fr); } }
+
+/* close */
+.close { padding: 160px 0 140px; background: radial-gradient(60% 60% at 50% 100%, rgba(255, 106, 77, .2), transparent 70%); }
+.foot { border-top: 1px solid var(--line); padding: 28px 0 calc(28px + env(safe-area-inset-bottom, 0px)); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-line, .live i { animation: none; }
+  .rcard, .rcard img, .tile-ico { transition: none; }
+}
+</style>

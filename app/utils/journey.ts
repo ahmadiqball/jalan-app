@@ -23,7 +23,7 @@ export const JOURNEY: JourneyStop[] = [
     { time: '09.00', id: 'Kumpul di Stasiun Gambir', en: 'Meet at Gambir station', cost: '' },
     { time: '21.15', id: 'Kereta malam ke Yogyakarta', en: 'Night train to Yogyakarta', cost: '350rb' },
   ] },
-  { key: 'yogya', name: 'Yogyakarta', at: [110.37, -7.8], day: { id: 'Hari 2–3', en: 'Days 2–3' }, island: 'Jawa', photo: '/img/cat-culture.jpg', acts: [
+  { key: 'yogya', name: 'Yogyakarta', at: [110.37, -7.8], day: { id: 'Hari 2–3', en: 'Days 2–3' }, island: 'Jawa', acts: [
     { time: '05.00', id: 'Matahari terbit di Borobudur', en: 'Sunrise at Borobudur', cost: '450rb' },
     { time: '19.00', id: 'Gudeg di Wijilan', en: 'Gudeg at Wijilan', cost: '35rb' },
   ] },

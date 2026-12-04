@@ -8,7 +8,12 @@ import { JOURNEY, JOURNEY_LEGS_KM } from '~/utils/journey'
  * stays put. The route grows with the card you're reading, the view eases to
  * that stop, and at the last day it pulls back to show the whole route.
  */
+const props = defineProps<{ night?: boolean }>()
 const { locale } = useI18n()
+// the same map in day or night colours
+const C = computed(() => (props.night
+  ? { sea: '#0b1426', land: '#1a2a47', indo: '#21385e', coast: '#2c4670', route: '#ff6a4d', label: '#eef2f8', halo: '#0b1426' }
+  : { sea: '#cfe5e3', land: '#eef0e6', indo: '#fbfaf5', coast: '#b9d3cf', route: '#f0713a', label: '#10262b', halo: '#fbfaf5' }))
 const lang = computed<'id' | 'en'>(() => (locale.value === 'en' ? 'en' : 'id'))
 const W = 800, H = 640
 const proj = geoMercator().fitExtent([[40, 60], [W - 40, H - 60]], {
@@ -81,20 +86,20 @@ const s = (n: number) => n / cam.value.k // keep marks the same size while zoome
 
 <template>
   <div class="grid gap-6 md:gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] items-start">
-    <div class="journey-map sticky top-[calc(var(--topbar-h,64px)+12px)] md:top-6 z-[2] h-[44vh] md:h-[min(78vh,640px)] rounded-hero overflow-hidden border border-sand-line">
+    <div class="journey-map sticky top-[calc(var(--topbar-h,64px)+12px)] md:top-6 z-[2] h-[44vh] md:h-[min(78vh,640px)] rounded-hero overflow-hidden border" :class="night ? 'is-night border-white/10' : 'border-sand-line'">
       <svg :viewBox="`0 0 ${W} ${H}`" preserveAspectRatio="xMidYMid slice" class="w-full h-full block" role="img" :aria-label="$t('landing.journey.mapAria')">
-        <rect :width="W" :height="H" fill="#cfe5e3" />
+        <rect :width="W" :height="H" :fill="C.sea" />
         <g class="cam" :style="{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.k})` }">
-          <path v-for="(l, i) in land" :key="i" :d="l.d" :fill="l.indo ? '#fbfaf5' : '#eef0e6'" stroke="#b9d3cf" :stroke-width="s(0.8)" />
-          <path :d="routeD" fill="none" stroke="#f0713a" stroke-opacity=".35" :stroke-width="s(2)" :stroke-dasharray="`${s(2)} ${s(7)}`" stroke-linecap="round" />
+          <path v-for="(l, i) in land" :key="i" :d="l.d" :fill="l.indo ? C.indo : C.land" :stroke="C.coast" :stroke-width="s(0.8)" />
+          <path :d="routeD" fill="none" :stroke="C.route" stroke-opacity=".35" :stroke-width="s(2)" :stroke-dasharray="`${s(2)} ${s(7)}`" stroke-linecap="round" />
           <path
-            ref="routeEl" :d="routeD" fill="none" stroke="#f0713a" :stroke-width="s(3.4)" stroke-linecap="round"
+            ref="routeEl" :d="routeD" fill="none" :stroke="C.route" :stroke-width="s(3.4)" stroke-linecap="round"
             :stroke-dasharray="routeLen" :stroke-dashoffset="routeLen * (1 - drawn)" class="route"
           />
           <g v-for="(p, i) in pts" :key="i" :transform="`translate(${p[0]},${p[1]})`" :opacity="i <= active ? 1 : .4" class="pin">
-            <circle :r="s(i === active ? 11 : 8)" fill="#fff" stroke="#f0713a" :stroke-width="s(2.6)" />
-            <circle :r="s(3.4)" fill="#f0713a" />
-            <text :x="s(14)" :y="s(5)" :font-size="s(15)" font-weight="700" fill="#10262b" paint-order="stroke" stroke="#fbfaf5" :stroke-width="s(4)" class="font-display">{{ JOURNEY[i]!.name }}</text>
+            <circle :r="s(i === active ? 11 : 8)" fill="#fff" :stroke="C.route" :stroke-width="s(2.6)" />
+            <circle :r="s(3.4)" :fill="C.route" />
+            <text :x="s(14)" :y="s(5)" :font-size="s(15)" font-weight="700" :fill="C.label" paint-order="stroke" :stroke="C.halo" :stroke-width="s(4)" class="font-display">{{ JOURNEY[i]!.name }}</text>
           </g>
         </g>
       </svg>
@@ -109,11 +114,13 @@ const s = (n: number) => n / cam.value.k // keep marks the same size while zoome
         v-for="(stop, i) in JOURNEY"
         :key="stop.key"
         :ref="(el) => { if (el) cards[i] = el as HTMLElement }"
-        class="journey-card bg-white border rounded-hero overflow-hidden transition-[border-color,box-shadow,transform] duration-300"
-        :class="i === active ? 'is-on' : 'border-sand-line'"
+        class="journey-card border rounded-hero overflow-hidden transition-[border-color,box-shadow,transform] duration-300"
+        :class="[night ? 'is-night' : 'bg-white', i === active ? 'is-on' : night ? 'border-white/10' : 'border-sand-line']"
       >
         <img v-if="stop.photo" :src="stop.photo" alt="" loading="lazy" class="w-full h-[180px] md:h-[200px] object-cover">
-        <div v-else class="h-[96px] bg-teal-700 flex items-end p-4 text-teal-soft text-[14px] font-600">{{ $t('landing.journey.start') }}</div>
+        <div v-else class="journey-noimg h-[120px] flex items-end p-4 text-[14px] font-600" :class="night ? 'is-night' : 'bg-teal-700 text-teal-soft'">
+          <span><i class="i-lucide-map-pin text-[15px] align-[-2px]" aria-hidden="true" /> {{ i ? stop.name : $t('landing.journey.start') }}</span>
+        </div>
         <div class="p-[16px_18px_18px]">
           <div class="flex justify-between text-[12px] text-muted tabular-nums">
             <span>{{ stop.day[lang] }}</span>
@@ -141,7 +148,13 @@ const s = (n: number) => n / cam.value.k // keep marks the same size while zoome
   box-shadow: 0 12px 30px -22px rgba(16, 38, 43, .6);
 }
 .journey-card { min-height: 0; }
-.journey-card.is-on { border-color: rgba(240, 113, 58, .55); box-shadow: 0 24px 50px -34px rgba(240, 113, 58, .7); transform: translateY(-2px); }
+.journey-noimg.is-night { color: #ffe3d6; background: radial-gradient(120% 140% at 0% 100%, rgba(255, 154, 61, .45), transparent 60%), radial-gradient(120% 140% at 100% 0%, rgba(255, 61, 122, .35), transparent 60%), #141b2e; }
+.journey-card.is-night { background: rgba(255, 255, 255, .04); color: #eef2f8; }
+.journey-card.is-night :deep(.text-muted), .journey-card.is-night .text-muted { color: #8d9bb3; }
+.journey-card.is-night .text-ink-2 { color: #b9c4d6; }
+.is-night .journey-badge, .journey-map.is-night .journey-badge { background: rgba(14, 20, 36, .62); border-color: rgba(255, 255, 255, .14); color: #eef2f8; }
+.journey-map.is-night .journey-badge .text-ink-2 { color: #9fb0c8; }
+.journey-card.is-on { border-color: rgba(255, 106, 77, .6); box-shadow: 0 24px 50px -34px rgba(240, 113, 58, .7); transform: translateY(-2px); }
 @media (min-width: 768px) { .journey-card { min-height: 46vh; } }
 @media (prefers-reduced-motion: reduce) { .cam, .route { transition: none; } }
 </style>

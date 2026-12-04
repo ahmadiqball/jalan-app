@@ -861,5 +861,94 @@
     "packing": "Packing",
     "total": "Planned",
     "noActs": "No activities yet."
+  },
+  "landing2": {
+    "metaTitle": "Kelana · plan trips worth telling",
+    "nav": {
+      "label": "Main navigation",
+      "routes": "Routes",
+      "guides": "Guides",
+      "plans": "Plans",
+      "signIn": "Sign in",
+      "start": "Start",
+      "open": "Open app"
+    },
+    "hero": {
+      "eyebrow": "Trip planning for groups",
+      "title": "Plan the trip you will want to tell about.",
+      "lede": "Daily plans, budget, shared costs and packing, for the whole group. Scroll to watch a trip unfold.",
+      "cta": "Start planning",
+      "secondary": "See a sample trip",
+      "scroll": "Scroll to set off",
+      "sample": "Sample trip: Jakarta to Sumba",
+      "km": "km",
+      "days": "days",
+      "islands": "islands"
+    },
+    "app": {
+      "eyebrow": "One trip, everyone",
+      "title": "Everything from the group chat, in one place.",
+      "lede": "Plans, money and packing, neatly organised. Everyone sees the same trip and can help change it.",
+      "live": "Happening now",
+      "dayTitle": "East to west",
+      "paid": "paid",
+      "free": "free",
+      "budget": "Budget used",
+      "split": "Who pays whom",
+      "settled": "PAID",
+      "packing": "Packing",
+      "bringer": "Aldo brings it"
+    },
+    "journey": {
+      "title": "Scroll, and the trip moves.",
+      "lede": "Every day has its places, times and costs. The map follows the day you are reading."
+    },
+    "routes": {
+      "eyebrow": "Kelana routes",
+      "title": "Start from a ready-made route.",
+      "prev": "Previous route",
+      "next": "Next route",
+      "all": "See all routes"
+    },
+    "bento": {
+      "title": "What's inside.",
+      "days": {
+        "t": "Day by day",
+        "d": "Activities by the hour, distances between places, and a map for each day."
+      },
+      "budget": {
+        "t": "Budget",
+        "d": "Several versions of the plan, and always know what is left."
+      },
+      "split": {
+        "t": "Shared costs",
+        "d": "Note who paid for what. Kelana works out who sends money to whom, in as few transfers as possible."
+      },
+      "packing": {
+        "t": "Packing",
+        "d": "Tick off your own things, and know who is bringing the first-aid kit."
+      },
+      "offline": {
+        "t": "No signal needed",
+        "d": "Trips you have opened still open on a plane or up a mountain."
+      },
+      "guides": {
+        "t": "Kelana Guides",
+        "d": "Hand-picked places in each destination, ready to add to your trip."
+      }
+    },
+    "plans": {
+      "eyebrow": "Plans",
+      "title": "Pay once, travel many times.",
+      "period": "Plan length"
+    },
+    "close": {
+      "title": "Let’s go.",
+      "lede": "Create your first trip in a minute, then invite your group.",
+      "cta": "Create your first trip",
+      "demo": "See a sample trip"
+    },
+    "foot": "Made in Indonesia, for travelling together.",
+    "globeAria": "A globe that turns to Indonesia as you scroll, then draws the sample route from Jakarta to Sumba."
   }
 }

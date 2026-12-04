@@ -1,26 +1,30 @@
 import { runCase, ME } from './harness.mjs'
 
 export async function kurasiCases() {
-  await runCase({ id: 'K1', area: 'Rute & Kurasi', title: 'Landing: carousel memakai Rute Kelana yang tayang', story: 'Carousel di halaman depan tidak lagi berisi contoh buatan; isinya rute yang ditayangkan admin, dan tiap kartu membuka halaman rutenya.' },
+  await runCase({ id: 'K1', area: 'Rute & Kurasi', title: 'Landing: globe, perjalanan, dan galeri Rute Kelana', story: 'Halaman depan baru: globe yang digerakkan scroll menggambar rute contoh, lalu galeri kartu foto dari rute yang ditayangkan admin; tiap kartu membuka halaman rutenya.' },
     { user: null }, async (t) => {
       await t.go('/')
-      const heading = t.page.locator('#carousel-heading')
-      await heading.scrollIntoViewIfNeeded()
-      await t.pause(600)
-      await t.shot('carousel rute di landing')
-      const cards = t.page.locator('a[href^="/rute/"]')
+      await t.shot('hero globe')
+      const hero = await t.page.locator('.hero').boundingBox()
+      await t.page.evaluate((h) => window.scrollTo(0, h * 0.75), hero.height)
+      await t.pause(900)
+      t.check(await t.page.locator('.hero-stats.on').count() === 1, 'scroll menggerakkan globe: penghitung km/hari/pulau muncul')
+      await t.shot('rute tergambar')
+      await t.page.evaluate(() => document.getElementById('rute-title').scrollIntoView())
+      await t.pause(1200)
+      const cards = t.page.locator('a.rcard[href^="/rute/"]:not(.rcard-all)')
       const n = await cards.count()
-      t.check(n >= 3, `${n} kartu rute di carousel`)
-      const names = await t.page.locator('a[href^="/rute/"] h3').allInnerTexts()
+      t.check(n >= 3, `${n} kartu rute di galeri`)
+      const names = await t.page.locator('.rcard-body b').allInnerTexts()
       t.check(names.some((x) => /Lombok|Sumba|Bromo|Bali/.test(x)), `kartu memakai rute asli: ${names.slice(0, 4).join(', ')}`)
-      t.check(/per orang|\/ orang/i.test(await t.page.locator('a[href^="/rute/"]').first().innerText()), 'kartu menampilkan perkiraan per orang')
+      t.check(/per orang|\/ orang/i.test(await cards.first().innerText()), 'kartu menampilkan perkiraan per orang')
+      await t.shot('galeri rute')
       const href = await cards.first().getAttribute('href')
       await cards.first().click()
       await t.page.waitForURL(/\/rute\//)
       await t.page.getByText(/Perkiraan anggaran/i).waitFor().catch(() => {})
-      await t.pause(600)
       t.check(new URL(t.page.url()).pathname === href, `kartu membuka ${href}`)
-      await t.shot('halaman rute dari carousel')
+      await t.shot('halaman rute dari galeri')
     })
 
   await runCase({ id: 'K2', area: 'Bahasa Inggris', title: 'Kurasi versi English: harga dan jam buka otomatis', story: 'Pengunjung English membuka Kurasi Bali. Teks halaman sudah English; harga dan jam buka yang berpola ("Rp 25,000/orang") otomatis jadi English, yang lain tetap seperti ditulis tim.' },
