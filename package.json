@@ -11,7 +11,13 @@
     "postinstall": "nuxt prepare",
     "test": "vitest run",
     "typecheck": "nuxt typecheck",
-    "test:e2e": "node --env-file=.env tests/e2e/run.mjs"
+    "test:e2e": "node --env-file=.env tests/e2e/run.mjs",
+    "ui:tour": "node --env-file=.env scripts/ui/tour.mjs",
+    "ui:scroll": "node --env-file=.env scripts/ui/scroll.mjs",
+    "ui:shot": "node --env-file=.env scripts/ui/shot.mjs",
+    "ui:hover": "node --env-file=.env scripts/ui/hover.mjs",
+    "ui:slow": "node --env-file=.env scripts/ui/slow.mjs",
+    "ui:sheet": "node --env-file=.env scripts/ui/sheet.mjs"
   },
   "dependencies": {
     "@internationalized/date": "^3.12.3",

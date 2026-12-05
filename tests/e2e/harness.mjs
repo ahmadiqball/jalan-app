@@ -44,7 +44,10 @@ export class Backend {
 }
 
 let browser
-export async function start() { browser = await chromium.launch({ executablePath: findChromium(), headless: true, args: ['--no-sandbox'] }) }
+export async function start() { browser = await chromium.launch({ executablePath: findChromium(), headless: true, args: ['--no-sandbox', ...(process.env.UI_GL ? GL_ARGS : [])] }) }
+// software WebGL so MapLibre maps render in headless captures (opt-in: slower)
+export const GL_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+export { findChromium }
 export async function stop() { await browser.close() }
 
 const results = []
