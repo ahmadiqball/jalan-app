@@ -29,6 +29,12 @@ export default defineConfig({
   // Icons chosen at runtime (category icons in CAT_ICON + the icon picker's
   // ICON_CHOICES) live in .ts files UnoCSS doesn't scan, so their classes must
   // be pre-generated here. Keep in sync with ICON_CHOICES in utils/categories.ts.
+  // also read the .ts files that name icons (trip tabs, place types, route legs), so new ones can't go missing
+  content: {
+    pipeline: {
+      include: [/\.(vue|svelte|[jt]sx|mdx?|astro|elm|php|phtml|html)($|\?)/, /app\/(utils|composables)\/.*\.ts($|\?)/, /shared\/.*\.ts($|\?)/],
+    },
+  },
   safelist: [
     'i-lucide-utensils', 'i-lucide-coffee', 'i-lucide-bus', 'i-lucide-car',
     'i-lucide-plane', 'i-lucide-ticket', 'i-lucide-bed-double', 'i-lucide-map-pin',

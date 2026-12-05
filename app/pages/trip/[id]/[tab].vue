@@ -23,6 +23,7 @@ const TAB_COMPONENTS = {
 const tripId = computed(() => route.params.id as string)
 const tab = computed(() => route.params.tab as string)
 const trip = computed(() => trips.byId(tripId.value))
+const mark = computed(() => (TRIP_TABS.find((x) => x.key === tab.value) || TRIP_TABS[0]).mark)
 const tabComp = computed(() => TAB_COMPONENTS[tab.value as keyof typeof TAB_COMPONENTS] || OverviewTab)
 
 useHead(() => ({ title: (trip.value?.name ?? 'Trip') + ' · Kelana' }))
@@ -32,10 +33,12 @@ useHead(() => ({ title: (trip.value?.name ?? 'Trip') + ' · Kelana' }))
   <ClientOnly>
     <div v-if="trip" class="flex-1 flex flex-col anim-rise">
       <LayoutTripHeader :trip="trip" />
-      <!-- every section sits on the same cream sheet; its tab sits on top of it -->
-      <div class="trip-sheet flex-1" :style="{ background: TRIP_SHEET, '--sheet': TRIP_SHEET }">
-        <div class="max-w-[1400px] w-full mx-auto p-[20px_16px_60px] md:p-[28px_32px_60px]">
-          <component :is="tabComp" :key="tab" :trip="trip" />
+      <!-- the open folder: a rim in the section's colour around a sheet of white paper, so fields sit on white -->
+      <div class="flex-1 w-full max-w-[1400px] mx-auto px-2 md:px-[32px] pb-8">
+        <div class="folder" :style="{ '--mark': mark }">
+          <div class="folder-paper p-[18px_14px_48px] md:p-[26px_28px_56px]" style="--sheet:#fff">
+            <component :is="tabComp" :key="tab" :trip="trip" />
+          </div>
         </div>
       </div>
       <OverlayActivitySheet :trip="trip" />
@@ -52,3 +55,9 @@ useHead(() => ({ title: (trip.value?.name ?? 'Trip') + ' · Kelana' }))
     </template>
   </ClientOnly>
 </template>
+
+<style scoped>
+.folder { position: relative; background: color-mix(in srgb, var(--mark) 30%, #fff); border-radius: 0 16px 16px 16px; padding: 6px; transition: background-color .25s; }
+.folder-paper { background: #fff; border-radius: 12px; min-height: 60vh; box-shadow: 0 1px 0 rgba(16, 38, 43, .06), 0 18px 30px -28px rgba(16, 38, 43, .5); }
+@media (max-width: 767px) { .folder { border-radius: 0 12px 12px 12px; padding: 4px; } .folder-paper { border-radius: 9px; } }
+</style>

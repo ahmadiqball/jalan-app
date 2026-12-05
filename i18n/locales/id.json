@@ -188,7 +188,8 @@
       "logExpense": "Catat pengeluaran",
       "locked": "terkunci",
       "versions": "{n} versi anggaran",
-      "back": "Kembali ke Beranda"
+      "back": "Kembali ke Beranda",
+      "sections": "Bagian trip"
     },
     "budget": {
       "versions": "Versi anggaran",

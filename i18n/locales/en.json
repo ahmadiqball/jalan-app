@@ -188,7 +188,8 @@
       "logExpense": "Log expense",
       "locked": "locked",
       "versions": "{n} budget version | {n} budget versions",
-      "back": "Back to Home"
+      "back": "Back to Home",
+      "sections": "Trip sections"
     },
     "budget": {
       "versions": "Budget versions",
