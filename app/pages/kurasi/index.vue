@@ -143,10 +143,10 @@ const fit = computed<[number, number][]>(() => {
 
       <div class="kcard">
         <span class="kcard-stamp" aria-hidden="true"><i class="i-lucide-compass" /></span>
-        <h1 class="font-display text-[34px] md:text-[44px] font-800 leading-[1.02] tracking-[-.025em]">{{ $t('app.kurasi.title') }}</h1>
-        <p class="text-[15px] md:text-[16px] text-ink-2 leading-[1.5] mt-2">{{ $t('app.kurasi.heroSub') }}</p>
-        <label class="ksearch mt-5">
-          <i class="i-lucide-search text-[18px] text-muted" aria-hidden="true" />
+        <h1 class="font-display text-[26px] md:text-[32px] font-800 leading-[1.05] tracking-[-.025em] pr-10">{{ $t('app.kurasi.title') }}</h1>
+        <p class="ksub text-[14px] text-ink-2 leading-[1.45] mt-1">{{ $t('app.kurasi.heroSub') }}</p>
+        <label class="ksearch mt-3">
+          <i class="i-lucide-search text-[16px] text-muted" aria-hidden="true" />
           <span class="sr-only">{{ $t('app.kurasi.search') }}</span>
           <input v-model="q" type="search" :placeholder="$t('app.kurasi.searchAllPh')" autocomplete="off">
           <button v-if="q" type="button" class="ksearch-x" :aria-label="$t('app.templates.clearSearch')" @click="q = ''"><i class="i-lucide-x text-[16px]" aria-hidden="true" /></button>
@@ -155,16 +155,16 @@ const fit = computed<[number, number][]>(() => {
         <div v-if="term.length >= 2" class="kres" aria-live="polite">
           <p class="text-[13px] font-700 text-muted">{{ $t('app.kurasi.hitCount', { n: hits.length }, hits.length) }}</p>
           <ul v-if="hits.length" class="kres-list">
-            <li v-for="h in hits.slice(0, 6)" :key="h.p.id" @mouseenter="hotPlace = h.p.id" @mouseleave="hotPlace = null">
+            <li v-for="h in hits.slice(0, 4)" :key="h.p.id" @mouseenter="hotPlace = h.p.id" @mouseleave="hotPlace = null">
               <NuxtLink :to="localePath(`/kurasi/${h.d.slug}/${h.p.id}`)" class="kres-row" :class="{ hot: hotPlace === h.p.id }">
                 <span class="kres-ic" :style="{ '--c': placeTypeColor(h.p.type) }"><img v-if="h.p.gallery?.[0]" :src="sizedPhoto(h.p.gallery[0], 120)" alt=""><i v-else :class="placeTypeIcon(h.p.type)" aria-hidden="true" /></span>
                 <span class="min-w-0"><span class="block font-700 text-[14px] truncate text-ink">{{ h.p.name }}</span><span class="block text-[12px] text-muted truncate">{{ $t('app.kurasi.types.' + h.p.type) }} · {{ h.d.name }}<template v-if="h.p.area"> · {{ h.p.area }}</template></span></span>
               </NuxtLink>
             </li>
           </ul>
-          <p v-if="hits.length > 6" class="text-[12.5px] text-muted mt-1">{{ $t('app.kurasi.moreHits', { n: hits.length - 6 }) }}</p>
+          <p v-if="hits.length > 4" class="text-[12.5px] text-muted mt-1">{{ $t('app.kurasi.moreHits', { n: hits.length - 4 }) }}</p>
         </div>
-        <div v-else class="flex flex-wrap gap-2 mt-4">
+        <div v-else class="ksugs">
           <button v-for="s in t('app.kurasi.suggest').split(',')" :key="s" type="button" class="ksug" @click="q = s">{{ s }}</button>
         </div>
       </div>
@@ -234,23 +234,25 @@ const fit = computed<[number, number][]>(() => {
 </template>
 
 <style scoped>
-.khero { position: relative; margin-top: calc(-1 * var(--topbar-h)); height: clamp(560px, 82vh, 780px); }
+.khero { position: relative; margin-top: calc(-1 * var(--topbar-h)); height: clamp(440px, 66vh, 620px); }
 .kmap { position: absolute; inset: 0; background: #1C7A7C; }
 /* the map runs under the floating top bar: keep its zoom buttons below it */
 .kmap :deep(.maplibregl-ctrl-top-right) { top: calc(var(--topbar-h) + 10px); right: 14px; }
 .kpin.dim { opacity: .45; scale: .8; pointer-events: none; }
 .khero::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 26px; background: var(--paper, #FBFAF5); border-radius: 26px 26px 0 0; pointer-events: none; z-index: 2; }
-.kcard { position: absolute; z-index: 3; left: max(32px, calc((100vw - 1280px) / 2 + 32px)); top: calc(var(--topbar-h) + 36px); width: 420px; background: #FBFAF5; border-radius: 22px; padding: 30px 28px 26px; box-shadow: 0 40px 60px -30px rgba(8, 30, 33, .75); rotate: -1deg; }
-.kcard-stamp { position: absolute; top: -16px; right: 22px; width: 52px; height: 52px; border-radius: 999px; display: grid; place-items: center; background: #F6C453; color: #10262B; font-size: 24px; rotate: 12deg; box-shadow: 0 10px 18px -10px rgba(0, 0, 0, .5); border: 3px dashed rgba(16, 38, 43, .25); }
-.ksearch { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(16, 38, 43, .14); }
+.kcard { position: absolute; z-index: 3; left: max(32px, calc((100vw - 1280px) / 2 + 32px)); top: calc(var(--topbar-h) + 24px); width: 340px; background: #FBFAF5; border-radius: 18px; padding: 18px 20px 16px; box-shadow: 0 40px 60px -30px rgba(8, 30, 33, .75); rotate: -1deg; }
+.kcard-stamp { position: absolute; top: -12px; right: 16px; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: #F6C453; color: #10262B; font-size: 19px; rotate: 12deg; box-shadow: 0 10px 18px -10px rgba(0, 0, 0, .5); border: 3px dashed rgba(16, 38, 43, .25); }
+.ksearch { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 6px 0 14px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(16, 38, 43, .14); }
 .ksearch:focus-within { box-shadow: inset 0 0 0 2px #0E6E76; }
-.ksearch input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; color: #10262B; }
+.ksearch input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; color: #10262B; }
 .ksearch input::-webkit-search-cancel-button { display: none; }
-.ksearch-x { width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; color: #5E6E71; }
-.ksug { padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #0A4F55; background: #DCEFEF; transition: background .15s; }
+.ksearch-x { width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; color: #5E6E71; }
+.ksugs { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.ksugs::-webkit-scrollbar { display: none; }
+.ksug { flex: none; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #0A4F55; background: #DCEFEF; transition: background .15s; }
 .ksug:hover { background: #C5E5E5; }
-.kres { margin-top: 14px; }
-.kres-list { margin-top: 6px; display: grid; gap: 2px; max-height: 300px; overflow: auto; }
+.kres { margin-top: 10px; }
+.kres-list { margin-top: 6px; display: grid; gap: 2px; max-height: 240px; overflow: auto; }
 .kres-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 8px; margin: 0 -8px; border-radius: 12px; transition: background .15s; }
 .kres-row:hover, .kres-row.hot { background: #F1ECDF; }
 .kres-ic { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; color: #fff; background: var(--c); font-size: 16px; }
@@ -261,9 +263,10 @@ const fit = computed<[number, number][]>(() => {
 .khit:hover .khit-tag, .khit.hot .khit-tag, .khit:focus-visible .khit-tag { opacity: 1; }
 @media (max-width: 899px) {
   .khero { height: auto; display: flex; flex-direction: column; }
-  .kmap { position: relative; inset: auto; height: 50vh; min-height: 340px; max-height: 460px; }
+  .kmap { position: relative; inset: auto; height: 40vh; min-height: 260px; max-height: 360px; }
   .khero::after { display: none; }
-  .kcard { position: relative; left: auto; top: auto; width: auto; margin: -64px 14px 0; rotate: 0deg; padding: 24px 20px 20px; }
+  .kcard { position: relative; left: auto; top: auto; width: auto; margin: -44px 14px 0; rotate: 0deg; padding: 16px 16px 14px; }
+  .ksub { display: none; }
 }
 .kdot { display: block; width: 7px; height: 7px; border-radius: 999px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85); }
 .kpin { position: relative; display: block; width: 118px; padding: 6px 6px 8px; background: #fff; border-radius: 6px; rotate: -3deg; box-shadow: 0 18px 30px -14px rgba(0, 0, 0, .6); transition: rotate .3s, scale .3s; }
