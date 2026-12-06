@@ -1,7 +1,7 @@
 import { useSupabase } from '../../utils/supabase'
+import { MAX_IMAGE_BYTES, tooBigMessage } from '../../../shared/utils/upload'
 
 const BUCKET = 'guides'
-const MAX = 6 * 1024 * 1024 // 6MB
 
 /** POST /api/admin/upload — admin image upload to Supabase Storage (public
  *  bucket), returns the public URL. */
@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   const file = parts?.find((p) => p.name === 'file' && p.filename)
   if (!file || !file.data?.length) throw createError({ statusCode: 400, statusMessage: 'Tidak ada file' })
   if (!(file.type || '').startsWith('image/')) throw createError({ statusCode: 400, statusMessage: 'File harus berupa gambar' })
-  if (file.data.length > MAX) throw createError({ statusCode: 400, statusMessage: 'Gambar maksimal 6MB' })
+  if (file.data.length > MAX_IMAGE_BYTES) throw createError({ statusCode: 413, statusMessage: tooBigMessage(file.filename || 'Foto', file.data.length) })
 
   const sb = useSupabase(event)
   // ensure the public bucket exists (idempotent)

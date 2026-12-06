@@ -274,3 +274,9 @@ p,
     backdrop-filter: none;
   }
 }
+
+/* why an upload was refused or failed: stays until closed or the next pick */
+.upload-err { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); border: 1px solid #E9A27C; color: #6B2D10; font-size: 13px; line-height: 1.45; font-weight: 600; white-space: pre-line; }
+.upload-err-x { flex-shrink: 0; width: 24px; height: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #6B2D10; }
+.upload-err-x:hover { background: rgb(255 255 255 / 0.6); }
+.upload-err-x:focus-visible { outline: 2px solid #0E6E76; outline-offset: 1px; }

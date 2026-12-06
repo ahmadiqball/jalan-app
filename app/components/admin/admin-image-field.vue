@@ -1,8 +1,8 @@
 <script setup lang="ts">
-/** Admin single-image field: big preview box + upload button + URL below. */
+/** Admin single-image field: big preview box + upload button + URL below. The size limit is on the box; a refused or failed upload says why underneath. */
 withDefaults(defineProps<{ modelValue?: string; label: string; hint?: string; boxClass?: string }>(), { modelValue: '' })
 const emit = defineEmits<{ 'update:modelValue': [string] }>()
-const { uploading, upload } = useImageUpload()
+const { uploading, error, upload, clearError, maxLabel } = useImageUpload()
 const input = ref<HTMLInputElement | null>(null)
 async function onPick(e: Event) {
   const el = e.target as HTMLInputElement
@@ -28,6 +28,7 @@ async function onPick(e: Event) {
       >
         <i class="i-lucide-image-plus text-[24px]" />
         <span class="text-[12px] font-600">Unggah gambar</span>
+        <span class="text-[12px]">JPG, PNG atau WebP · maks {{ maxLabel }}</span>
       </button>
       <button
         v-if="modelValue" type="button"
@@ -35,6 +36,13 @@ async function onPick(e: Event) {
         :disabled="uploading" @click="input?.click()"
       >{{ uploading ? 'Mengunggah…' : 'Ganti' }}</button>
     </div>
+
+    <p v-if="error" class="upload-err" role="alert">
+      <i class="i-lucide-circle-alert text-[16px] shrink-0 mt-[1px]" aria-hidden="true" />
+      <span class="flex-1">{{ error }}</span>
+      <button type="button" class="upload-err-x" aria-label="Tutup pesan" @click="clearError"><i class="i-lucide-x text-[14px]" /></button>
+    </p>
+    <div v-else-if="modelValue" class="text-[12px] text-muted">Ganti foto: maks {{ maxLabel }}</div>
 
     <input
       :value="modelValue" class="field !py-[8px] !text-[12px] money" placeholder="https://… atau unggah di atas"

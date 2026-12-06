@@ -40,13 +40,20 @@ onMounted(() => {
   })
 })
 
-const { uploading, upload } = useImageUpload()
+const { uploading, error: uploadError, uploadMany, clearError, maxLabel } = useImageUpload()
 const galleryInput = ref<HTMLInputElement | null>(null)
+// several photos at once, as many as still fit; anything refused is listed with the reason
 async function onPickGallery(e: Event) {
   const input = e.target as HTMLInputElement
-  const url = await upload(input.files?.[0])
-  if (url && gallery.value.length < 5) gallery.value.push(url)
+  const files = [...(input.files || [])]
   input.value = ''
+  const urls = await uploadMany(files, 5 - gallery.value.length)
+  gallery.value.push(...urls.slice(0, 5 - gallery.value.length))
+}
+/** the cover is the first photo (cards and the place page use it) */
+function makeCover(i: number) {
+  const [g] = gallery.value.splice(i, 1)
+  if (g) gallery.value.unshift(g)
 }
 function addGalleryUrl() {
   const u = galleryUrl.value.trim()
@@ -106,22 +113,29 @@ function save(andAdd = false) {
       <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Tentang (panjang)</span><textarea v-model="p.longDesc" rows="3" class="field !py-[8px] resize-none" placeholder="Paragraf 'Tentang'" /></label>
       <!-- gallery (max 5; foto pertama = sampul) -->
       <div class="flex flex-col gap-[6px]">
-        <span class="text-[12px] text-muted font-600 flex items-center justify-between"><span>Galeri foto (maks 5) — foto pertama jadi sampul kartu</span><span>{{ gallery.length }}/5</span></span>
+        <span class="text-[12px] text-muted font-600 flex items-center justify-between gap-2"><span>Galeri foto (maks 5) · pilih beberapa sekaligus · maks {{ maxLabel }} per foto</span><span class="shrink-0">{{ gallery.length }}/5</span></span>
+        <span class="text-[12px] text-muted">Foto bertanda <b class="text-teal-700">Sampul</b> tampil di kartu dan di atas halaman tempat. Ketuk <b>Jadikan sampul</b> pada foto lain untuk menggantinya.</span>
         <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
-          <div v-for="(g, i) in gallery" :key="i" class="relative aspect-[4/3] rounded-[10px] overflow-hidden border border-sand-line2 bg-paper">
+          <div v-for="(g, i) in gallery" :key="g + i" class="relative aspect-[4/3] rounded-[10px] overflow-hidden border bg-paper" :class="i === 0 ? 'border-teal-600 ring-2 ring-teal-600' : 'border-sand-line2'">
             <img :src="g" alt="" class="w-full h-full object-cover">
-            <span v-if="i === 0" class="absolute top-1 left-1 rounded-pill bg-teal-600 text-white text-[9.5px] font-700 px-[6px] py-[2px]">Sampul</span>
+            <span v-if="i === 0" class="absolute top-1 left-1 rounded-pill bg-teal-600 text-white text-[12px] font-700 px-[7px] py-[2px] flex items-center gap-1"><i class="i-lucide-star text-[12px]" aria-hidden="true" /> Sampul</span>
+            <button v-else type="button" class="absolute left-1 bottom-1 rounded-pill bg-white/95 text-teal-700 text-[12px] font-700 px-[8px] py-[3px] shadow hover:bg-white flex items-center gap-1" @click="makeCover(i)"><i class="i-lucide-star text-[12px]" aria-hidden="true" /> Jadikan sampul</button>
             <button type="button" class="absolute top-1 right-1 w-[20px] h-[20px] rounded-full bg-white/90 flex items-center justify-center text-muted hover:text-warn-fg shadow" title="Hapus" @click="gallery.splice(i, 1)"><i class="i-lucide-x text-[12px]" /></button>
           </div>
           <button v-if="gallery.length < 5" type="button" class="aspect-[4/3] rounded-[10px] border border-dashed border-sand-line3 flex flex-col items-center justify-center gap-1 text-muted hover:border-teal-600 hover:text-teal-700 disabled:opacity-50" :disabled="uploading" @click="galleryInput?.click()">
-            <i class="i-lucide-image-plus text-[20px]" /><span class="text-[12px] font-600">{{ uploading ? '…' : 'Unggah' }}</span>
+            <i class="i-lucide-image-plus text-[20px]" /><span class="text-[12px] font-600">{{ uploading ? 'Mengunggah…' : 'Unggah' }}</span>
           </button>
         </div>
         <div v-if="gallery.length < 5" class="flex items-center gap-2">
           <input v-model="galleryUrl" class="field !py-[7px] flex-1 !text-[12px]" placeholder="atau tempel URL gambar lalu Tambah" @keydown.enter.prevent="addGalleryUrl">
           <CoreButton variant="ghost" class="!px-[12px] !py-[8px] !text-[12px] shrink-0" @click="addGalleryUrl">Tambah</CoreButton>
         </div>
-        <input ref="galleryInput" type="file" accept="image/*" class="hidden" @change="onPickGallery">
+        <p v-if="uploadError" class="upload-err" role="alert">
+          <i class="i-lucide-circle-alert text-[16px] shrink-0 mt-[1px]" aria-hidden="true" />
+          <span class="flex-1">{{ uploadError }}</span>
+          <button type="button" class="upload-err-x" aria-label="Tutup pesan" @click="clearError"><i class="i-lucide-x text-[14px]" /></button>
+        </p>
+        <input ref="galleryInput" type="file" accept="image/*" multiple class="hidden" @change="onPickGallery">
       </div>
       <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Tips (satu per baris)</span><textarea v-model="tipsStr" rows="3" class="field !py-[8px] resize-none" /></label>
       <div class="flex flex-col gap-1">
