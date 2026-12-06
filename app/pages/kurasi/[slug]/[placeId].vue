@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { GuideDetail, Place, PlaceDetail } from '~/types/guide'
-import { placeTypeColor, placeTypeLabel, placeTypeIcon, placeTypeToCat } from '~/utils/guide'
+import { placeTypeColor, placeTypeLabel, placeTypeIcon } from '~/utils/guide'
 import { sizedPhoto } from '~/utils/route-book'
-import { tone } from '~/utils/categories'
 
 definePageMeta({ public: true })
 const route = useRoute()
@@ -21,6 +20,20 @@ const place = computed(() => (raw.value ? localizePlace(raw.value, locale.value)
 useHead(() => ({ title: (place.value?.name ?? t('app.kurasi.place')) + ' · Kurasi Kelana' }))
 
 const gallery = computed(() => (place.value?.gallery ?? []).slice(0, 5))
+// the price for the stamp's corner: "Rp 50,000 per orang" -> 50rb /orang; nothing when it can't be read
+const stampPrice = computed(() => {
+  const txt = place.value?.priceText || ''
+  const m = txt.match(/Rp\s?([\d.,]+)\s*(rb|ribu|k|jt|juta)?/i)
+  if (!m) return null
+  let n = Number(m[1]!.replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.'))
+  const u = (m[2] || '').toLowerCase()
+  if (u === 'rb' || u === 'ribu' || u === 'k') n *= 1e3
+  if (u === 'jt' || u === 'juta') n *= 1e6
+  if (!Number.isFinite(n) || n <= 0) return null
+  const value = n >= 1e6 ? `${(n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })}jt` : n >= 1e3 ? `${Math.round(n / 1e3)}rb` : String(n)
+  const per = /malam|night/i.test(txt) ? t('app.kurasi.perNight') : /orang|person|pax/i.test(txt) ? t('app.kurasi.perPerson') : ''
+  return { value, per }
+})
 const mainImg = ref(0)
 watch(() => place.value?.id, () => { mainImg.value = 0 })
 function go(step: number) {
@@ -78,34 +91,33 @@ function onSave() {
       <NuxtLink :to="localePath(`/kurasi/${place.destination.slug}`)" class="inline-flex items-center gap-1 text-[14px] font-600 text-muted hover:text-ink w-fit"><i class="i-lucide-chevron-left text-[16px]" aria-hidden="true" /> {{ $t('app.kurasi.backTo', { name: place.destination.name }) }}</NuxtLink>
 
       <div class="grid gap-8 md:gap-12 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-start">
-        <!-- the photos, taped in as polaroids -->
+        <!-- the photo as a stamp, with its price in the corner; more photos as small stamps under it -->
         <div class="pd-photos">
           <div
-            class="pd-main lx-tape"
+            class="pd-main"
             role="region"
             aria-roledescription="carousel"
             :aria-label="$t('app.kurasi.photosOf', { name: place.name })"
-            style="--tape:#F6C453"
             @touchstart.passive="onTouchStart"
             @touchend="onTouchEnd"
           >
-            <div class="pd-main-img">
-              <Transition name="pd-fade" mode="out-in">
-                <img
-                  v-if="gallery.length"
-                  :key="mainImg"
-                  :src="gallery[Math.min(mainImg, gallery.length - 1)]"
-                  :alt="gallery.length > 1 ? $t('app.kurasi.photoN', { name: place.name, n: mainImg + 1, total: gallery.length }) : place.name"
-                  draggable="false"
-                >
-                <div v-else class="pd-noimg" :style="{ background: tone(placeTypeToCat(place.type))[0] }"><i :class="placeTypeIcon(place.type)" :style="{ color: tone(placeTypeToCat(place.type))[1] }" aria-hidden="true" /></div>
-              </Transition>
-              <template v-if="gallery.length > 1">
-                <button type="button" :aria-label="$t('app.kurasi.prevPhoto')" class="pd-arrow left-3" @click="go(-1)"><i class="i-lucide-chevron-left text-[20px]" aria-hidden="true" /></button>
-                <button type="button" :aria-label="$t('app.kurasi.nextPhoto')" class="pd-arrow right-3" @click="go(1)"><i class="i-lucide-chevron-right text-[20px]" aria-hidden="true" /></button>
-              </template>
-            </div>
-            <div class="pd-caption">{{ place.name }}<span v-if="gallery.length > 1" class="tabular-nums text-muted"> · {{ mainImg + 1 }}/{{ gallery.length }}</span></div>
+            <GuideStamp
+              :key="mainImg"
+              :src="gallery[Math.min(mainImg, gallery.length - 1)]"
+              :alt="gallery.length > 1 ? $t('app.kurasi.photoN', { name: place.name, n: mainImg + 1, total: gallery.length }) : place.name"
+              size="lg"
+              :label="$t('app.kurasi.types.' + place.type, placeTypeLabel(place.type))"
+              :value="stampPrice?.value"
+              :unit="stampPrice?.per"
+              :icon="placeTypeIcon(place.type)"
+              :color="placeTypeColor(place.type)"
+              class="pd-stamp"
+            />
+            <GuidePostmark :top="(place.area || '').split(',').pop()!.trim() || place.destination.name" :lines="place.area ? [place.destination.name] : []" class="pd-pm" />
+            <template v-if="gallery.length > 1">
+              <button type="button" :aria-label="$t('app.kurasi.prevPhoto')" class="pd-arrow left-[22px]" @click="go(-1)"><i class="i-lucide-chevron-left text-[20px]" aria-hidden="true" /></button>
+              <button type="button" :aria-label="$t('app.kurasi.nextPhoto')" class="pd-arrow right-[22px]" @click="go(1)"><i class="i-lucide-chevron-right text-[20px]" aria-hidden="true" /></button>
+            </template>
           </div>
           <div v-if="gallery.length > 1" class="pd-thumbs">
             <button
@@ -118,7 +130,7 @@ function onSave() {
               :aria-label="$t('app.kurasi.photo', { n: n + 1 })"
               :aria-current="n === mainImg ? 'true' : undefined"
               @click="mainImg = n"
-            ><img :src="sizedPhoto(g, 200)" alt="" loading="lazy"></button>
+            ><GuideStamp :src="sizedPhoto(g, 200)" size="xs" lazy /></button>
           </div>
         </div>
 
@@ -193,13 +205,11 @@ function onSave() {
       <!-- close by -->
       <section v-if="nearby.length" :aria-label="$t('app.kurasi.nearTitle')">
         <h2 class="font-display text-[24px] font-700">{{ $t('app.kurasi.nearTitle') }}</h2>
-        <div class="grid gap-4 mt-4" style="grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))">
-          <NuxtLink v-for="n in nearby" :key="n.p.id" :to="localePath(`/kurasi/${place.destination.slug}/${n.p.id}`)" class="pd-near" :style="{ '--c': placeTypeColor(n.p.type) }">
-            <span class="pd-near-img"><img v-if="n.p.gallery?.[0]" :src="sizedPhoto(n.p.gallery[0], 330)" alt="" loading="lazy"><i v-else :class="placeTypeIcon(n.p.type)" aria-hidden="true" /></span>
-            <span class="min-w-0">
-              <span class="block font-700 text-[15px] leading-tight text-ink">{{ n.p.name }}</span>
-              <span class="block text-[12.5px] text-muted mt-1">{{ $t('app.kurasi.types.' + n.p.type, placeTypeLabel(n.p.type)) }}<template v-if="nearLabel(n.d)"> · {{ nearLabel(n.d) }}</template></span>
-            </span>
+        <div class="pd-nears">
+          <NuxtLink v-for="(n, i) in nearby" :key="n.p.id" :to="localePath(`/kurasi/${place.destination.slug}/${n.p.id}`)" class="pd-near" :style="{ '--r': (i % 2 ? 2 : -2) + 'deg' }">
+            <GuideStamp :src="n.p.gallery?.[0] ? sizedPhoto(n.p.gallery[0], 330) : ''" size="md" :icon="placeTypeIcon(n.p.type)" :color="placeTypeColor(n.p.type)" lazy class="pd-near-stamp" />
+            <span class="block font-700 text-[15px] leading-tight text-ink mt-2">{{ n.p.name }}</span>
+            <span class="block text-[12.5px] text-muted mt-1">{{ $t('app.kurasi.types.' + n.p.type, placeTypeLabel(n.p.type)) }}<template v-if="nearLabel(n.d)"> · <span class="whitespace-nowrap">{{ nearLabel(n.d) }}</span></template></span>
           </NuxtLink>
         </div>
       </section>
@@ -218,18 +228,21 @@ function onSave() {
 </template>
 
 <style scoped>
-.pd-photos { display: flex; flex-direction: column; gap: 18px; }
-.pd-main { position: relative; background: #fff; padding: 12px 12px 0; border-radius: 6px; rotate: -1.2deg; box-shadow: 0 34px 50px -34px rgba(16, 38, 43, .8); }
-.pd-main-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: #EEE8DA; touch-action: pan-y; }
-.pd-main-img img, .pd-noimg { width: 100%; height: 100%; object-fit: cover; user-select: none; display: grid; place-items: center; font-size: 56px; }
-.pd-caption { padding: 12px 6px 14px; text-align: center; font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 17px; font-weight: 700; color: #10262B; }
+.pd-photos { display: flex; flex-direction: column; gap: 18px; align-items: center; }
+.pd-main { position: relative; width: min(440px, 100%); rotate: -2deg; touch-action: pan-y; }
+.pd-pm { left: -64px; top: 30px; width: 150px; height: 106px; rotate: -12deg; }
+.pd-thumbs { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.pd-thumb { width: 70px; rotate: var(--r); opacity: .72; transition: rotate .2s, opacity .2s, translate .2s; }
+.pd-thumb:hover, .pd-thumb.on { rotate: 0deg; opacity: 1; translate: 0 -3px; }
+.pd-thumb.on { outline: 2.5px solid #10262B; outline-offset: 2px; border-radius: 3px; }
+.pd-nears { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 170px)); gap: 26px; margin-top: 16px; }
+.pd-near { display: block; color: inherit; }
+.pd-near-stamp { rotate: var(--r); transition: rotate .2s, translate .2s; }
+.pd-near:hover { color: inherit; }
+.pd-near:hover .pd-near-stamp { rotate: 0deg; translate: 0 -3px; }
+.pd-near:focus-visible { outline: 3px solid #0E6E76; outline-offset: 4px; border-radius: 6px; }
 .pd-arrow { position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; background: rgba(255, 255, 255, .92); color: #10262B; box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .5); transition: scale .15s; }
 .pd-arrow:hover { scale: 1.08; }
-.pd-thumbs { display: flex; gap: 12px; padding: 0 6px; flex-wrap: wrap; }
-.pd-thumb { width: 74px; padding: 4px 4px 10px; background: #fff; border-radius: 3px; rotate: var(--r); box-shadow: 0 10px 18px -12px rgba(16, 38, 43, .7); opacity: .75; transition: rotate .2s, opacity .2s, translate .2s; }
-.pd-thumb img { width: 100%; height: 54px; object-fit: cover; display: block; }
-.pd-thumb:hover, .pd-thumb.on { rotate: 0deg; opacity: 1; translate: 0 -3px; }
-.pd-thumb.on { box-shadow: 0 0 0 2.5px #10262B, 0 10px 18px -12px rgba(16, 38, 43, .7); }
 .pd-kind { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: var(--c); }
 .pd-tag { font-size: 13px; font-weight: 600; color: #3E5156; }
 .pd-ticket { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #fff; border-radius: 14px; box-shadow: 0 16px 28px -24px rgba(16, 38, 43, .7), inset 0 0 0 1px rgba(16, 38, 43, .07); }
@@ -244,20 +257,13 @@ function onSave() {
 .place-pin { width: 38px; height: 38px; border-radius: 999px; display: grid; place-items: center; color: #fff; font-size: 17px; background: var(--c); border: 3px solid #fff; box-shadow: 0 10px 18px -8px rgba(16, 38, 43, .7); }
 .pd-note { position: relative; background: #FFE9A8; padding: 26px 22px 22px; rotate: 1deg; border-radius: 2px 2px 14px 2px; box-shadow: 0 22px 30px -24px rgba(16, 38, 43, .7); color: #10262B; }
 .pd-note::before { content: ''; position: absolute; top: -10px; left: 50%; width: 92px; height: 22px; margin-left: -46px; rotate: -3deg; background: rgba(158, 211, 230, .85); }
-.pd-near { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px; background: #fff; border-radius: 14px; box-shadow: 0 14px 24px -22px rgba(16, 38, 43, .7), inset 0 0 0 1px rgba(16, 38, 43, .06); transition: translate .2s, box-shadow .2s; }
-.pd-near:hover { translate: 0 -3px; color: inherit; box-shadow: 0 20px 30px -22px rgba(16, 38, 43, .7), inset 0 0 0 1px rgba(16, 38, 43, .06); }
-.pd-near-img { width: 76px; height: 64px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--c); color: #fff; font-size: 20px; }
-.pd-near-img img { width: 100%; height: 100%; object-fit: cover; }
 .pd-save-sm { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; font-size: 18px; color: #10262B; box-shadow: inset 0 0 0 1.5px rgba(16, 38, 43, .16); }
 .pd-save-sm.saved { background: #10262B; color: #F6C453; box-shadow: none; }
-.pd-fade-enter-active, .pd-fade-leave-active { transition: opacity .2s; }
-.pd-fade-enter-from, .pd-fade-leave-to { opacity: 0; }
 @media (max-width: 767px) {
-  .pd-main { rotate: 0deg; padding: 8px 8px 0; }
-  .pd-caption { display: none; }
-  .pd-main-img { aspect-ratio: 16 / 11; }
-  .pd-thumb { width: 60px; }
-  .pd-thumb img { height: 44px; }
+  .pd-main { width: min(330px, 84%); }
+  .pd-pm { left: -30px; top: 12px; width: 108px; height: 76px; }
+  .pd-nears { display: flex; overflow-x: auto; gap: 16px; margin: 0 -20px; padding: 10px 20px 22px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .pd-near { flex: 0 0 138px; scroll-snap-align: start; }
 }
-@media (prefers-reduced-motion: reduce) { .pd-fade-enter-active, .pd-fade-leave-active, .pd-thumb { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pd-thumb, .pd-near-stamp { transition: none; } }
 </style>

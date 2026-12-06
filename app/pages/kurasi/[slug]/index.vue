@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { GuideDetail } from '~/types/guide'
+import type { Destination, GuideDetail, Place } from '~/types/guide'
+import { areaGroups, placeTypeLabel } from '~/utils/guide'
 
 definePageMeta({ public: true })
 const route = useRoute()
@@ -83,6 +84,26 @@ function onTabKey(e: KeyboardEvent, i: number) {
 
 const places = computed(() => guide.value?.places ?? [])
 
+// the destination as a stamp: one photo, its number in the collection, the other destinations beside it
+const { data: listRaw } = useGuideResource<Destination[]>(() => '/api/guides', () => '/api/member/guides', 'guides-list')
+const allDests = computed<Destination[]>(() => ((listRaw.value ?? []) as Destination[]).map((d) => localizeDestination(d, locale.value)))
+const photo = computed(() => guide.value?.cardImage || guide.value?.heroImage || '')
+const destNo = computed(() => {
+  const i = allDests.value.findIndex((d) => d.slug === slug.value)
+  return i < 0 ? '' : String(i + 1).padStart(2, '0')
+})
+const typeMix = computed(() => {
+  const n: Record<string, number> = {}
+  for (const p of places.value) n[p.type] = (n[p.type] || 0) + 1
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${t('app.kurasi.types.' + k, placeTypeLabel(k as Place['type']))}`)
+})
+const areas = computed(() => {
+  const n: Record<string, number> = {}
+  // the same tidy groups as the finder's area chips (typos and "X, Y" folded in)
+  for (const g of areaGroups(places.value.map((p) => p.area))) if (g) n[g] = (n[g] || 0) + 1
+  return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k)
+})
+
 // the tab bar sticks under the floating top bar; once stuck, paper fills the
 // strip above it so the page doesn't show through around the pill
 const tabSentinel = ref<HTMLElement | null>(null)
@@ -124,14 +145,25 @@ const facts = computed(() => {
     </div>
 
     <template v-else>
-      <!-- hero: destination art blended into the page; title left, big, in-flow so never clipped -->
+      <!-- hero: the destination as one big stamp with cancel lines across the page, its catalogue card beside it -->
       <div class="bg-paper overflow-x-clip">
-        <div class="max-w-[1160px] mx-auto px-[20px] md:px-[32px] flex flex-col md:flex-row md:items-center">
-          <div class="relative z-[2] md:w-[40%] md:shrink-0 pt-[24px] pb-3 md:py-[64px]">
-            <NuxtLink :to="localePath('/kurasi')" class="inline-flex items-center gap-1 text-[12px] font-600 text-muted mb-3 hover:text-teal-700"><i class="i-lucide-chevron-left text-[16px]" /> {{ $t('app.kurasi.allDestinations') }}</NuxtLink>
-            <h1 class="font-display text-[clamp(34px,7vw,56px)] font-800 text-ink leading-[1.0]">{{ guide.name }}</h1>
-            <div class="text-[14px] text-ink-2 mt-2">{{ guide.region }} · {{ $t('app.kurasi.placeCount', { n: places.length }, places.length) }}</div>
-            <div class="flex gap-2 mt-5 flex-wrap">
+        <div class="dhero max-w-[1160px] mx-auto px-[20px] md:px-[32px]">
+          <svg class="cancel-waves dhero-waves" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path v-for="y in [25, 75, 125]" :key="y" :d="`M0 ${y}` + 'c50-18 100 18 150 0s100 18 150 0 100 18 150 0 100 18 150 0 100 18 150 0 100 18 150 0 100 18 150 0 100 18 150 0'" /></g></svg>
+          <div class="dhero-stamp">
+            <GuideStamp :src="photo" :alt="guide.name" size="lg" :label="guide.region" :value="places.length" :unit="$t('app.kurasi.stampPlaces', places.length)" icon="i-lucide-image" color="#0E6E76" />
+            <GuidePostmark :top="guide.name" :lines="destNo ? ['Kurasi Kelana', 'No. ' + destNo] : ['Kurasi Kelana']" class="dhero-pm" />
+          </div>
+          <div class="dhero-t">
+            <NuxtLink :to="localePath('/kurasi')" class="inline-flex items-center gap-1 text-[12px] font-600 text-muted hover:text-teal-700"><i class="i-lucide-chevron-left text-[16px]" /> {{ $t('app.kurasi.allDestinations') }}</NuxtLink>
+            <div v-if="destNo" class="dhero-cat">{{ $t('app.kurasi.catalogNo', { n: destNo }) }}</div>
+            <h1 class="font-display text-[clamp(40px,7vw,68px)] font-800 text-ink leading-[.95] mt-1">{{ guide.name }}</h1>
+            <dl class="dhero-meta">
+              <dt>{{ $t('app.kurasi.metaPlaces') }}</dt>
+              <dd>{{ $t('app.kurasi.placeCount', { n: places.length }, places.length) }}<template v-if="typeMix.length"> · {{ typeMix.join(' · ') }}</template></dd>
+              <template v-if="areas.length"><dt>{{ $t('app.kurasi.metaArea') }}</dt><dd>{{ areas.join(', ') }}</dd></template>
+              <template v-if="linkedTemplate"><dt>{{ $t('app.kurasi.metaRoute') }}</dt><dd><NuxtLink :to="localePath(`/rute/${routeSlug(linkedTemplate)}`)" class="dhero-link">{{ linkedTemplate.name }}</NuxtLink></dd></template>
+            </dl>
+            <div class="flex gap-2 flex-wrap">
               <CoreButton v-if="linkedTemplate" variant="primary" class="!px-[16px] !py-[11px] !text-[14px]" :disabled="usingTemplate" @click="useTemplate">
                 <i class="i-lucide-wand-sparkles text-[16px]" /> {{ usingTemplate ? $t('app.kurasi.creating') : $t('app.kurasi.fromRoute') }}
               </CoreButton>
@@ -139,10 +171,15 @@ const facts = computed(() => {
                 <i :class="savedGuide ? 'i-lucide-bookmark-check text-teal-700' : 'i-lucide-bookmark'" class="text-[16px]" /> {{ savedGuide ? $t('app.kurasi.saved') : $t('app.kurasi.save') }}
               </CoreButton>
             </div>
-          </div>
-          <div class="md:flex-1 md:min-w-0 flex justify-center md:justify-end pb-4 md:pb-0">
-            <img v-if="guide.heroImage" :src="guide.heroImage" alt="" style="mix-blend-mode:multiply" class="w-full max-w-[680px] h-auto object-contain select-none pointer-events-none">
-            <div v-else class="w-full max-w-[460px] h-[180px] md:h-[240px] rounded-card bg-sand-100 flex items-center justify-center text-muted"><i class="i-lucide-image text-[28px]" /></div>
+            <nav v-if="allDests.length > 1" class="dhero-shelf" :aria-label="$t('app.kurasi.otherDests')">
+              <div class="dhero-shelf-h">{{ $t('app.kurasi.otherDests') }}</div>
+              <div class="dhero-shelf-row">
+                <NuxtLink v-for="d in allDests" :key="d.id" :to="localePath(`/kurasi/${d.slug}`)" class="dhero-mini" :class="{ on: d.slug === slug }" :aria-current="d.slug === slug ? 'page' : undefined">
+                  <GuideStamp :src="d.cardImage || d.heroImage" size="xs" color="#0E6E76" lazy />
+                  <span>{{ d.name }}</span>
+                </NuxtLink>
+              </div>
+            </nav>
           </div>
         </div>
       </div>
@@ -218,6 +255,32 @@ const facts = computed(() => {
 </template>
 
 <style scoped>
+.dhero { position: relative; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 48px; align-items: center; padding-top: 34px; padding-bottom: 40px; }
+.dhero-waves { left: -40px; width: calc(100% + 80px); top: 130px; height: 150px; }
+.dhero-stamp { position: relative; width: min(350px, 100%); justify-self: center; rotate: -3deg; }
+.dhero-pm { right: -62px; top: 26px; width: 160px; height: 114px; rotate: -7deg; }
+.dhero-t { position: relative; min-width: 0; }
+.dhero-cat { margin-top: 12px; font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #5E6E71; }
+.dhero-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 16px; margin: 16px 0 20px; font-size: 14px; color: #10262B; }
+.dhero-meta dt { color: #5E6E71; }
+.dhero-meta dd { margin: 0; }
+.dhero-link { font-weight: 700; color: #0A4F55; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.dhero-link:hover { color: #10262B; }
+.dhero-shelf { margin-top: 26px; margin-bottom: -14px; }
+.dhero-shelf-h { font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #5E6E71; }
+.dhero-shelf-row { display: flex; gap: 14px; margin: 2px -16px 0; overflow-x: auto; padding: 10px 16px 22px; scrollbar-width: none; }
+.dhero-mini { flex: 0 0 76px; display: flex; flex-direction: column; gap: 6px; text-align: center; font-size: 12.5px; font-weight: 600; color: #33474C; transition: translate .2s; }
+.dhero-mini:hover { translate: 0 -3px; color: #10262B; }
+.dhero-mini.on { color: #0E6E76; font-weight: 800; }
+.dhero-mini.on .pstamp-sh { filter: drop-shadow(0 0 0 #0E6E76) drop-shadow(0 8px 10px rgba(16, 38, 43, .22)); }
+.dhero-mini:focus-visible { outline: 3px solid #0E6E76; outline-offset: 3px; border-radius: 4px; }
+@media (max-width: 767px) {
+  .dhero { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 18px; padding-bottom: 20px; }
+  .dhero-stamp { width: min(280px, 76%); }
+  .dhero-waves { top: 80px; height: 110px; }
+  .dhero-pm { right: -30px; top: 8px; width: 116px; height: 82px; }
+  .dhero-t > a { margin-bottom: 0; }
+}
 .ktabs::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--topbar-h); background: inherit; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .ktabs.stuck::before { opacity: 1; }
 .ktabs.stuck { box-shadow: 0 10px 18px -16px rgba(16, 38, 43, .5); }
@@ -232,5 +295,5 @@ const facts = computed(() => {
 .knote { position: relative; background: #FFE9A8; padding: 26px 22px 24px; rotate: 1deg; box-shadow: 0 22px 30px -24px rgba(16, 38, 43, .7); border-radius: 2px 2px 14px 2px; }
 .knote::before { content: ''; position: absolute; top: -10px; left: 50%; width: 92px; height: 22px; margin-left: -46px; rotate: -3deg; background: rgba(158, 211, 230, .85); }
 .knote-n { flex: none; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: #10262B; color: #FFE9A8; font-size: 12px; font-weight: 800; margin-top: 1px; }
-@media (prefers-reduced-motion: reduce) { .ktabs::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ktabs::before, .dhero-mini { transition: none; } }
 </style>

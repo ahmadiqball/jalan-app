@@ -122,10 +122,7 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
             >
               <i :class="isSaved('place', p.id) ? 'i-lucide-bookmark-check' : 'i-lucide-bookmark'" class="text-[16px]" aria-hidden="true" />
             </button>
-            <span class="frow-thumb" aria-hidden="true">
-              <img v-if="thumb(p)" :src="thumb(p)" alt="" loading="lazy">
-              <i v-else :class="placeTypeIcon(p.type)" />
-            </span>
+            <GuideStamp :src="thumb(p)" size="sm" :icon="placeTypeIcon(p.type)" :color="placeTypeColor(p.type)" lazy class="frow-thumb" aria-hidden="true" />
             <span class="min-w-0 flex flex-col gap-1">
               <NuxtLink :to="to(p)" class="frow-name">{{ p.name }}</NuxtLink>
               <span class="flex items-center gap-2 text-[12px] text-muted min-w-0">
@@ -232,8 +229,7 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
 .frow::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--c); opacity: 0; transition: opacity .2s; }
 .frow.hot, .frow.on { box-shadow: 0 18px 30px -22px rgba(16, 38, 43, .7), inset 0 0 0 1.5px var(--c); }
 .frow.on::before, .frow.hot::before { opacity: 1; }
-.frow-thumb { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); font-size: 26px; }
-.frow-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.frow-thumb { width: 84px; align-self: start; rotate: -2deg; }
 .frow-name { font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.2; color: #10262B; }
 .frow-name:hover { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .frow-type { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--c); white-space: nowrap; }

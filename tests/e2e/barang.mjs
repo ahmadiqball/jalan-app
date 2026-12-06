@@ -81,7 +81,7 @@ export async function barangCases() {
   await runCase({ id: 'B5', area: 'Barang', title: 'Admin: impor katalog dari spreadsheet dengan pratinjau', story: 'Admin menempel baris dari Google Sheets. Pratinjau menunjukkan baris baru, diperbarui, dan yang dilewati beserta alasannya sebelum disimpan.' },
     { user: ME, admin: true, desktop: true }, async (t) => {
       await t.go('/admin')
-      await t.page.getByRole('button', { name: 'Rekomendasi barang' }).click()
+      await t.page.getByRole('link', { name: 'Rekomendasi barang' }).click()
       await t.pause(600)
       await t.shot('admin rekomendasi barang')
       await t.page.getByRole('button', { name: /Impor dari spreadsheet/ }).click()

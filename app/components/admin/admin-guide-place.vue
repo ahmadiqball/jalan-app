@@ -8,7 +8,7 @@ import { PLACE_TYPES, placeTypeLabel, placeTypeIcon } from '~/utils/guide'
  * half-filled place never reaches the public page. `busy` is true while the
  * page is saving this place.
  */
-const props = defineProps<{ place: Place; isNew?: boolean; busy?: boolean }>()
+const props = defineProps<{ place: Place; isNew?: boolean; busy?: boolean; bare?: boolean }>()
 const emit = defineEmits<{ save: [Place]; saveAdd: [Place]; remove: []; cancel: [] }>()
 
 const csv = (a?: string[]) => (a || []).join(', ')
@@ -24,7 +24,7 @@ const gallery = ref<string[]>([...(props.place.gallery || [])].slice(0, 5))
 const galleryUrl = ref('')
 const gtk = ref<string[]>([...(props.place.goodToKnow || [])])
 const tipsStr = ref(lines(props.place.tips))
-const open = ref(!!props.isNew)
+const open = ref(!!props.isNew || !!props.bare)
 const root = ref<HTMLElement | null>(null)
 const nameInput = ref<HTMLInputElement | null>(null)
 const nameError = ref(false)
@@ -34,13 +34,14 @@ watch(() => p.name, (v) => { if (String(v || '').trim()) nameError.value = false
 onMounted(() => {
   if (!props.isNew) return
   nextTick(() => {
+    if (props.bare) { nameInput.value?.focus({ preventScroll: true }); return }
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     root.value?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' })
     nameInput.value?.focus({ preventScroll: true })
   })
 })
 
-const { uploading, error: uploadError, uploadMany, clearError, maxLabel } = useImageUpload()
+const { uploading, error: uploadError, uploadMany, clearError } = useImageUpload()
 const galleryInput = ref<HTMLInputElement | null>(null)
 // several photos at once, as many as still fit; anything refused is listed with the reason
 async function onPickGallery(e: Event) {
@@ -74,6 +75,9 @@ function payload(): Place {
     tips: fromLines(tipsStr.value),
   }
 }
+// what was opened, to tell the drawer whether closing would lose edits
+const opened = JSON.stringify(payload())
+defineExpose({ dirty: () => JSON.stringify(payload()) !== opened })
 function save(andAdd = false) {
   if (!String(p.name || '').trim()) {
     nameError.value = true
@@ -87,9 +91,9 @@ function save(andAdd = false) {
 </script>
 
 <template>
-  <div ref="root" class="border rounded-[14px] overflow-hidden" :class="isNew ? 'border-teal-600 bg-white' : 'border-sand-line2'">
-    <!-- header -->
-    <button type="button" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-sand-100 transition-colors" :aria-expanded="open" @click="open = !open">
+  <div ref="root" :class="bare ? '' : ['border rounded-[14px] overflow-hidden', isNew ? 'border-teal-600 bg-white' : 'border-sand-line2']">
+    <!-- header (in a drawer the drawer has its own title) -->
+    <button v-if="!bare" type="button" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-sand-100 transition-colors" :aria-expanded="open" @click="open = !open">
       <span class="w-[30px] h-[30px] rounded-[9px] bg-paper flex items-center justify-center shrink-0"><i :class="placeTypeIcon(p.type)" class="text-[16px] text-teal-700" /></span>
       <span class="flex-1 min-w-0">
         <span class="block text-[14px] font-600 truncate">{{ p.name || 'Tempat baru' }}</span>
@@ -101,8 +105,8 @@ function save(andAdd = false) {
     </button>
 
     <!-- body -->
-    <div v-if="open" class="p-[14px] pt-0 flex flex-col gap-3 border-t border-sand-line2">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3">
+    <div v-if="open" class="flex flex-col gap-3" :class="bare ? '' : 'p-[14px] pt-0 border-t border-sand-line2'">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2" :class="!bare && 'mt-3'">
         <label class="flex flex-col gap-1 col-span-2"><span class="text-[12px] text-muted font-600">Nama</span><input ref="nameInput" v-model="p.name" class="field !py-[8px] !font-600" :class="nameError && '!border-warn-fg'" placeholder="Nama tempat" :aria-invalid="nameError || undefined" :aria-describedby="nameError ? 'place-name-error-' + p.id : undefined" @keydown.enter.prevent="save()"><span v-if="nameError" :id="'place-name-error-' + p.id" class="text-[12px] text-warn-fg" role="alert">Isi nama tempat dulu</span></label>
         <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Jenis</span><CoreSelect :model-value="p.type" :options="typeOptions" @update:model-value="p.type = $event" /></label>
         <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Area</span><input v-model="p.area" class="field !py-[8px]" placeholder="mis. Ubud"></label>
@@ -113,8 +117,8 @@ function save(andAdd = false) {
       <label class="flex flex-col gap-1"><span class="text-[12px] text-muted font-600">Tentang (panjang)</span><textarea v-model="p.longDesc" rows="3" class="field !py-[8px] resize-none" placeholder="Paragraf 'Tentang'" /></label>
       <!-- gallery (max 5; foto pertama = sampul) -->
       <div class="flex flex-col gap-[6px]">
-        <span class="text-[12px] text-muted font-600 flex items-center justify-between gap-2"><span>Galeri foto (maks 5) · pilih beberapa sekaligus · maks {{ maxLabel }} per foto</span><span class="shrink-0">{{ gallery.length }}/5</span></span>
-        <span class="text-[12px] text-muted">Foto bertanda <b class="text-teal-700">Sampul</b> tampil di kartu dan di atas halaman tempat. Ketuk <b>Jadikan sampul</b> pada foto lain untuk menggantinya.</span>
+        <span class="text-[12px] text-muted font-600 flex items-center justify-between gap-2"><span>Galeri foto (maks 5) · pilih beberapa sekaligus · foto besar otomatis dikecilkan</span><span class="shrink-0">{{ gallery.length }}/5</span></span>
+        <span class="text-[12px] text-muted">Foto bertanda <b class="text-teal-700">Sampul</b> tampil sebagai perangko di daftar, di halaman tempat, dan di "Di dekat sini". Foto persegi paling pas. Ketuk <b>Jadikan sampul</b> pada foto lain untuk menggantinya.</span>
         <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
           <div v-for="(g, i) in gallery" :key="g + i" class="relative aspect-[4/3] rounded-[10px] overflow-hidden border bg-paper" :class="i === 0 ? 'border-teal-600 ring-2 ring-teal-600' : 'border-sand-line2'">
             <img :src="g" alt="" class="w-full h-full object-cover">
@@ -161,7 +165,8 @@ function save(andAdd = false) {
       </div>
       <label class="flex items-center gap-2 text-[14px] text-ink-2 cursor-pointer"><CoreCheckbox :model-value="!!p.featured" @update:model-value="p.featured = $event" /> Tampilkan sebagai unggulan</label>
 
-      <div class="flex items-center justify-between gap-3 pt-1 flex-wrap">
+      <!-- in the drawer the buttons stay in reach at the bottom while the form scrolls -->
+      <div class="flex items-center justify-between gap-3 flex-wrap" :class="bare ? 'pl-foot' : 'pt-1'">
         <button v-if="isNew" type="button" class="min-h-11 text-muted text-[14px] font-600 hover:text-ink-2" @click="emit('cancel')">Batal</button>
         <button v-else type="button" class="min-h-11 text-warn-fg text-[14px] font-600 flex items-center gap-2 hover:underline" @click="emit('remove')"><i class="i-lucide-trash-2 text-[14px]" aria-hidden="true" /> Hapus tempat</button>
         <div class="flex items-center gap-2 flex-wrap justify-end">
@@ -172,3 +177,8 @@ function save(andAdd = false) {
     </div>
   </div>
 </template>
+
+<style scoped>
+.pl-foot { position: sticky; bottom: -16px; z-index: 3; margin: 4px -18px -16px; padding: 12px 18px; background: var(--paper); border-top: 1px solid var(--sand-line); }
+@media (min-width: 768px) { .pl-foot { bottom: -20px; margin: 4px -24px -20px; padding: 14px 24px; } }
+</style>

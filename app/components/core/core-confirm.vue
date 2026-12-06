@@ -9,7 +9,7 @@ const open = computed({
 </script>
 
 <template>
-  <CoreDialog :open="open" side="center" :width="440" :title="current?.title || ''" @update:open="open = $event">
+  <CoreDialog :open="open" side="center" top :width="440" :title="current?.title || ''" @update:open="open = $event">
     <p v-if="current?.message" class="text-[14px] text-ink-2 leading-[1.55]">{{ current.message }}</p>
     <template #footer>
       <div class="flex justify-end gap-2">

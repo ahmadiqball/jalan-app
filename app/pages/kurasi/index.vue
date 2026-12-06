@@ -132,7 +132,7 @@ const fit = computed<[number, number][]>(() => {
               @mouseenter="hot = (pin.d as Destination).id"
               @mouseleave="hot = null"
             >
-              <img v-if="(pin.d as Destination).cardImage || (pin.d as Destination).heroImage" :src="(pin.d as Destination).cardImage || (pin.d as Destination).heroImage" alt="">
+              <GuideStamp :src="(pin.d as Destination).cardImage || (pin.d as Destination).heroImage" size="sm" color="#0E6E76" />
               <span class="kpin-name">{{ (pin.d as Destination).name }}</span>
               <span class="kpin-n">{{ placesOf(pin.d as Destination).length || '' }}</span>
             </NuxtLink>
@@ -269,13 +269,13 @@ const fit = computed<[number, number][]>(() => {
   .ksub { display: none; }
 }
 .kdot { display: block; width: 7px; height: 7px; border-radius: 999px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85); }
-.kpin { position: relative; display: block; width: 118px; padding: 6px 6px 8px; background: #fff; border-radius: 6px; rotate: -3deg; box-shadow: 0 18px 30px -14px rgba(0, 0, 0, .6); transition: rotate .3s, scale .3s; }
+.kpin { position: relative; display: flex; flex-direction: column; align-items: center; width: 104px; rotate: -4deg; transition: rotate .3s, scale .3s; }
+.kpin::after { content: ''; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
+.kpin .pstamp-sh { width: 100%; }
+.kpin-name { margin-top: 6px; padding: 2px 10px; border-radius: 999px; background: #fff; box-shadow: 0 4px 8px -4px rgba(0, 0, 0, .4); font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 14px; font-weight: 700; color: #10262B; white-space: nowrap; rotate: 4deg; }
 .kpin:hover, .kpin.hot, .kpin:focus-visible { rotate: 0deg; scale: 1.08; }
 .kpin:focus-visible { outline: 3px solid #F6C453; outline-offset: 3px; }
-.kpin::after { content: ''; position: absolute; left: 50%; bottom: -8px; translate: -50% 0; border: 7px solid transparent; border-top: 8px solid #fff; border-bottom: 0; }
-.kpin img { width: 100%; height: 76px; object-fit: cover; border-radius: 2px; display: block; }
-.kpin-name { display: block; padding-top: 6px; text-align: center; font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; font-weight: 700; color: #10262B; }
-.kpin-n { position: absolute; top: -10px; right: -10px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: #F0713A; color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff; }
+.kpin-n { position: absolute; z-index: 2; top: -10px; right: -10px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: #F0713A; color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; border: 2px solid #fff; }
 .kpin-n:empty { display: none; }
 
 .dcard { position: relative; display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 16px; background: #fff; padding: 10px; border-radius: 8px; rotate: var(--r); box-shadow: 0 26px 40px -28px rgba(16, 38, 43, .7); transition: rotate .3s, translate .3s, box-shadow .3s; }

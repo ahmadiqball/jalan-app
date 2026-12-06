@@ -7,6 +7,8 @@ const props = withDefaults(
     side?: 'right' | 'center'
     width?: number
     title?: string
+    /** above other dialogs (a confirm asked from inside a drawer) */
+    top?: boolean
   }>(),
   { side: 'right', width: 520 },
 )
@@ -20,7 +22,7 @@ const widthVar = computed(() => ({ '--dlg-w': props.width + 'px' }))
 <template>
   <DialogRoot :open="open" @update:open="emit('update:open', $event)">
     <DialogPortal>
-      <DialogOverlay data-dialog-scrim class="fixed inset-0 bg-[rgba(16,38,43,.34)] z-[60]" />
+      <DialogOverlay data-dialog-scrim class="fixed inset-0 bg-[rgba(16,38,43,.34)]" :class="top ? 'z-[80]' : 'z-[60]'" />
 
       <!-- right drawer (desktop) / bottom sheet (mobile): content IS the panel -->
       <DialogContent
@@ -45,7 +47,8 @@ const widthVar = computed(() => ({ '--dlg-w': props.width + 'px' }))
       <DialogContent
         v-else
         data-dialog-wrap
-        class="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto outline-none"
+        :class="top ? 'z-[90]' : 'z-[70]'"
+        class="fixed inset-0 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto outline-none"
       >
         <div
           class="bg-paper flex flex-col w-full max-h-[90dvh] sm:max-h-[92dvh] pb-[var(--safe-b)] sm:pb-0 sm:my-auto

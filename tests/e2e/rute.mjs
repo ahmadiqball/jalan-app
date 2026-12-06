@@ -112,7 +112,7 @@ export async function ruteCases() {
     { user: ME, admin: true, desktop: true }, async (t) => {
       await t.go('/admin')
       await t.shot('admin daftar rute dengan status')
-      await t.go('/admin/template/tpl-lombok-5')
+      await t.go('/admin/rute/tpl-lombok-5')
       await t.pause(800)
       await t.shot('editor rute lombok')
       const body = await t.page.locator('body').innerText()

@@ -61,7 +61,7 @@ export async function kurasiCases() {
 
   await runCase({ id: 'K3', area: 'Bahasa Inggris', title: 'Admin Kurasi: peta konten English', story: 'Admin membuka Kurasi Banda Neira, tab English: destinasi lalu tiap tempat, Indonesia di samping English, harga/jam buka otomatis. Mengisi satu sel lalu "Simpan English" hanya menyimpan yang berubah.' },
     { user: ME, admin: true, desktop: true }, async (t) => {
-      await t.go('/admin/guide/dest-banda')
+      await t.go('/admin/kurasi/dest-banda')
       await t.pause(800)
       await t.shot('editor kurasi banda neira')
       await t.page.getByRole('tab', { name: /English/ }).click()
@@ -100,6 +100,39 @@ export async function kurasiCases() {
       await p.waitForURL(/\/masuk\?next=/)
       t.check(decodeURIComponent(p.url()).includes('/kurasi/bali'), 'diminta masuk, lalu kembali ke Kurasi Bali')
     })
+  await runCase({ id: 'K5', area: 'Rute & Kurasi', title: 'Admin Kurasi: tabel tempat dan laci ubah/tambah', story: 'Admin membuka Kurasi Bali: tempat tampil sebagai tabel per area dengan filter "Perlu dikerjakan". Klik tempat membuka laci di kanan (alamatnya ikut di URL, jadi bertahan saat dimuat ulang); menutup dengan isian belum disimpan meminta konfirmasi. "Tambah tempat" membuka laci kosong, dan setelah disimpan tempatnya ada di tabel.' },
+    { user: ME, admin: true, desktop: true }, async (t) => {
+      const p = t.page, path = () => new URL(p.url()).pathname + new URL(p.url()).search
+      await t.go('/admin/kurasi/dest-bali')
+      await p.locator('.pr-open').first().waitFor()
+      t.check(await p.getByRole('tab', { name: /Tempat/ }).getAttribute('aria-selected') === 'true', 'tab Tempat terbuka lebih dulu')
+      const all = await p.locator('.pr-open').count()
+      await p.getByRole('button', { name: /Tanpa foto/ }).click(); await t.pause(300)
+      const noPhoto = await p.locator('.pr-open').count()
+      t.check(noPhoto > 0 && noPhoto < all, `filter tanpa foto: ${noPhoto} dari ${all}`)
+      await t.shot('tabel tempat, filter tanpa foto')
+      await p.getByRole('button', { name: /Tanpa foto/ }).click()
+      const name = (await p.locator('.pr-open').first().innerText()).trim()
+      await p.locator('.pr-open').first().click()
+      await p.getByRole('dialog').waitFor()
+      t.check(/tempat=/.test(path()), 'tempat yang dibuka ada di URL: ' + path())
+      await p.reload({ waitUntil: 'load' })
+      await p.getByRole('dialog').waitFor()
+      t.check(await p.getByPlaceholder('Nama tempat').inputValue() === name, `laci "${name}" tetap terbuka setelah dimuat ulang`)
+      await t.shot('laci ubah tempat')
+      await p.getByPlaceholder('Nama tempat').fill(name + ' (ubah)')
+      await p.keyboard.press('Escape')
+      await p.getByRole('button', { name: 'Buang' }).waitFor()
+      t.check(true, 'menutup dengan isian belum disimpan meminta konfirmasi')
+      await p.getByRole('button', { name: 'Buang' }).click(); await t.pause(500)
+      t.check(!/tempat=/.test(path()) && t.backend.contentPuts.length === 0, 'laci tertutup tanpa menyimpan')
+      await p.getByRole('button', { name: 'Tambah tempat' }).click()
+      await p.getByRole('dialog').waitFor()
+      t.check(/tempat=baru/.test(path()), 'tempat baru: ' + path())
+      await p.getByPlaceholder('Nama tempat').fill('Warung Uji Coba')
+      await p.getByRole('button', { name: 'Simpan tempat' }).click(); await t.pause(1200)
+      t.check(!/tempat=/.test(path()) && /Warung Uji Coba/.test(await p.locator('table').innerText()), 'tersimpan, laci tertutup, tempat ada di tabel')
+    })
 }
 
 /** what an AI chat sends back: the file with "en" filled, wrapped in chatter and a code fence */
@@ -113,7 +146,7 @@ function aiAnswer(json, fill) {
 export async function roundTripCases() {
   await runCase({ id: 'T1', area: 'Bahasa Inggris', title: 'Rute: unduh JSON, terjemahkan dengan AI, unggah, terapkan', story: 'Admin mengunduh JSON berisi teks Lombok yang belum ada English-nya, menyalin prompt, dan menempelkan jawaban AI (lengkap dengan pembuka dan ```json). Pratinjau menunjukkan semua akan disimpan; setelah "Terapkan" dan "Simpan", English ikut tersimpan dan sel merah hilang.' },
     { user: ME, admin: true, desktop: true }, async (t) => {
-      await t.go('/admin/template/tpl-lombok-5')
+      await t.go('/admin/rute/tpl-lombok-5')
       await t.page.locator('button', { hasText: /^\s*English/ }).filter({ has: t.page.locator('span') }).first().click()
       await t.page.getByText('Versi English').waitFor()
       const missingBefore = await t.page.locator('[data-en-state="missing"]').count()
@@ -147,7 +180,7 @@ export async function roundTripCases() {
 
   await runCase({ id: 'T2', area: 'Bahasa Inggris', title: 'Kurasi: file salah ditolak, file benar diterapkan', story: 'Admin Kurasi Banda Neira mengunggah jawaban AI yang terpotong (ditolak dengan penjelasan) dan file untuk destinasi lain (ditolak). Lalu file yang benar, berisi satu teks kosong: pratinjau melewati yang kosong, sisanya diterapkan dan disimpan lewat "Simpan English".' },
     { user: ME, admin: true, desktop: true }, async (t) => {
-      await t.go('/admin/guide/dest-banda')
+      await t.go('/admin/kurasi/dest-banda')
       await t.page.getByRole('tab', { name: /English/ }).click()
       await t.page.getByText('Versi English').waitFor()
       const [dl] = await Promise.all([t.page.waitForEvent('download'), t.page.getByRole('button', { name: /Unduh JSON/ }).click()])

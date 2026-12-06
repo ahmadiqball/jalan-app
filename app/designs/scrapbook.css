@@ -91,3 +91,43 @@
 /* a hovered or focused pin comes in front of its neighbours */
 .maplibregl-marker:has(:hover), .maplibregl-marker:has(:focus-visible) { z-index: 10 !important; }
 @media (prefers-reduced-motion: reduce) { .pin-drop { animation: none; } }
+
+/* a perforated postage stamp around one photo (GuideStamp). The edge is a mask:
+   the inner area solid, the white border bitten by a row of round holes. */
+.pstamp-sh { display: block; filter: drop-shadow(0 12px 14px rgba(16, 38, 43, .22)) drop-shadow(0 1px 1px rgba(16, 38, 43, .12)); }
+.pstamp { --r: 6px; --g: 17px; --p: 13px; --gx: var(--g); --gy: var(--g); display: block; position: relative; background: #fff; padding: var(--p);
+  /* inside: solid. Each side: its own row of holes centred on the edge, spaced so the row
+     fits that side exactly (GuideStamp sets --gx/--gy from the real size), corners identical */
+  --hole: #0000 calc(100% - .5px), #000;
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--p) + 2px) calc(100% - 2 * var(--p) + 2px) no-repeat,
+    radial-gradient(circle var(--r) at 50% 0, var(--hole)) calc(var(--gx) / -2) 0 / var(--gx) var(--p) repeat-x,
+    radial-gradient(circle var(--r) at 50% 100%, var(--hole)) calc(var(--gx) / -2) 100% / var(--gx) var(--p) repeat-x,
+    radial-gradient(circle var(--r) at 0 50%, var(--hole)) 0 calc(var(--gy) / -2) / var(--p) var(--gy) repeat-y,
+    radial-gradient(circle var(--r) at 100% 50%, var(--hole)) 100% calc(var(--gy) / -2) / var(--p) var(--gy) repeat-y;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--p) + 2px) calc(100% - 2 * var(--p) + 2px) no-repeat,
+    radial-gradient(circle var(--r) at 50% 0, var(--hole)) calc(var(--gx) / -2) 0 / var(--gx) var(--p) repeat-x,
+    radial-gradient(circle var(--r) at 50% 100%, var(--hole)) calc(var(--gx) / -2) 100% / var(--gx) var(--p) repeat-x,
+    radial-gradient(circle var(--r) at 0 50%, var(--hole)) 0 calc(var(--gy) / -2) / var(--p) var(--gy) repeat-y,
+    radial-gradient(circle var(--r) at 100% 50%, var(--hole)) 100% calc(var(--gy) / -2) / var(--p) var(--gy) repeat-y; }
+.pstamp-in { display: flex; flex-direction: column; gap: 6px; background: #fff; }
+.pstamp-ph { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #EEE8DA; }
+.pstamp-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pstamp-ph::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(16, 38, 43, .08); pointer-events: none; }
+.pstamp-blank { width: 100%; height: 100%; display: grid; place-items: center; color: var(--c, #F07A3C); container-type: size;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c, #F07A3C) 13%, #fff) 0 8px, color-mix(in srgb, var(--c, #F07A3C) 19%, #fff) 8px 16px); }
+.pstamp-blank i { font-size: 34cqmin; }
+.pstamp-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.pstamp-lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #0A4F55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pstamp-val { font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 22px; font-weight: 800; line-height: 1; color: #B8521F; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pstamp-val small { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 11.5px; font-weight: 700; color: #33474C; margin-left: 2px; }
+.pstamp.md { --r: 4.5px; --g: 12px; --p: 9px; }
+.pstamp.md .pstamp-in { gap: 4px; }
+.pstamp.md .pstamp-val { font-size: 15px; }
+.pstamp.sm { --r: 3.5px; --g: 10px; --p: 7px; }
+.pstamp.xs { --r: 2.5px; --g: 7.5px; --p: 5px; }
+.pstamp.sm .pstamp-in, .pstamp.xs .pstamp-in { gap: 0; }
+/* the round postmark and the wavy cancel lines that go with it */
+.postmark { position: absolute; pointer-events: none; color: rgba(10, 79, 85, .72); }
+.cancel-waves { position: absolute; pointer-events: none; color: rgba(10, 79, 85, .12); }

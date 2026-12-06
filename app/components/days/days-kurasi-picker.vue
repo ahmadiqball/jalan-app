@@ -137,7 +137,7 @@ function add() {
       </div>
       <p v-else-if="!dests" class="text-[14px] text-warn-fg" role="alert">{{ problem }}</p>
       <p v-else-if="!dests.length" class="text-[14px] text-muted">
-        Belum ada destinasi di Kurasi Kelana. <NuxtLink to="/admin" class="font-600 text-teal-700">Buat dulu di Admin</NuxtLink>
+        Belum ada destinasi di Kurasi Kelana. <NuxtLink to="/admin/kurasi" class="font-600 text-teal-700">Buat dulu di Admin</NuxtLink>
       </p>
       <template v-else>
         <label class="flex flex-col gap-2">
@@ -162,7 +162,7 @@ function add() {
         <p v-if="problem" class="text-[14px] text-warn-fg" role="alert">{{ problem }}</p>
         <SkeletonRows v-else-if="loadingPlaces && !places.length" :count="4" />
         <p v-else-if="!places.length" class="text-[14px] text-muted">
-          Destinasi ini belum punya tempat. <NuxtLink :to="`/admin/guide/${destId}`" class="font-600 text-teal-700">Tambahkan di Kurasi</NuxtLink>
+          Destinasi ini belum punya tempat. <NuxtLink :to="`/admin/kurasi/${destId}`" class="font-600 text-teal-700">Tambahkan di Kurasi</NuxtLink>
         </p>
         <p v-else-if="!shown.length" class="text-[14px] text-muted">Tidak ada tempat yang cocok</p>
         <ul v-else class="flex flex-col border border-sand-line rounded-card bg-white max-h-[46dvh] overflow-y-auto">

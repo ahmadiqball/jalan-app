@@ -13,5 +13,5 @@ export function formatMb(bytes: number): string {
 
 /** the message shown when a file is over the limit */
 export function tooBigMessage(name: string, bytes: number): string {
-  return `"${name}" ${formatMb(bytes)}, lebih dari batas ${MAX_IMAGE_LABEL} per foto. Perkecil dulu (mis. ekspor ulang dengan lebar 1600px) lalu unggah lagi.`
+  return `"${name}" ${formatMb(bytes)}, lebih dari batas ${MAX_IMAGE_LABEL} per foto dan tidak bisa dikecilkan otomatis di browser ini. Ekspor ulang sebagai JPG dengan lebar 1600px lalu unggah lagi.`
 }

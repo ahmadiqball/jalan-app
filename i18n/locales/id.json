@@ -601,7 +601,15 @@
       "suggest": "sunset,snorkeling,kopi,pantai",
       "nearTitle": "Di dekat sini",
       "nearM": "± {n} m",
-      "nearKm": "± {n} km"
+      "nearKm": "± {n} km",
+      "stampPlaces": "tempat | tempat | tempat",
+      "catalogNo": "Kurasi Kelana · No. {n}",
+      "metaPlaces": "Tempat",
+      "metaArea": "Area",
+      "metaRoute": "Rute",
+      "otherDests": "Destinasi lain",
+      "perPerson": "/orang",
+      "perNight": "/malam"
     },
     "saved": {
       "title": "Tersimpan",

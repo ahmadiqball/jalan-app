@@ -601,7 +601,15 @@
       "suggest": "sunset,snorkeling,coffee,beach",
       "nearTitle": "Close by",
       "nearM": "about {n} m",
-      "nearKm": "about {n} km"
+      "nearKm": "about {n} km",
+      "stampPlaces": "places | place | places",
+      "catalogNo": "Kurasi Kelana · No. {n}",
+      "metaPlaces": "Places",
+      "metaArea": "Area",
+      "metaRoute": "Route",
+      "otherDests": "Other destinations",
+      "perPerson": "/person",
+      "perNight": "/night"
     },
     "saved": {
       "title": "Saved",
