@@ -596,7 +596,7 @@
       "heroSub": "Places to eat, stay, and things to do that we tried ourselves. Search for anything, or pick a destination on the map.",
       "searchAllPh": "Search sunset, coffee, snorkeling…",
       "hitCount": "No places match | 1 place matches | {n} places match",
-      "moreHits": "and {n} more on the map",
+      "moreHits": "See {n} more",
       "destTitle": "All destinations",
       "suggest": "sunset,snorkeling,coffee,beach",
       "nearTitle": "Close by",
@@ -609,7 +609,9 @@
       "metaRoute": "Route",
       "otherDests": "Other destinations",
       "perPerson": "/person",
-      "perNight": "/night"
+      "perNight": "/night",
+      "hitsTitle": "No places for \"{q}\" | 1 place for \"{q}\" | {n} places for \"{q}\"",
+      "showMoreHits": "Show more ({n})"
     },
     "saved": {
       "title": "Saved",

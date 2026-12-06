@@ -596,7 +596,7 @@
       "heroSub": "Tempat makan, menginap, dan aktivitas yang sudah kami coba sendiri. Cari apa saja, atau pilih destinasi di peta.",
       "searchAllPh": "Cari sunset, gudeg, snorkeling…",
       "hitCount": "Tidak ada tempat yang cocok | 1 tempat cocok | {n} tempat cocok",
-      "moreHits": "dan {n} lagi di peta",
+      "moreHits": "Lihat {n} lainnya",
       "destTitle": "Semua destinasi",
       "suggest": "sunset,snorkeling,kopi,pantai",
       "nearTitle": "Di dekat sini",
@@ -609,7 +609,9 @@
       "metaRoute": "Rute",
       "otherDests": "Destinasi lain",
       "perPerson": "/orang",
-      "perNight": "/malam"
+      "perNight": "/malam",
+      "hitsTitle": "Tidak ada tempat untuk \"{q}\" | 1 tempat untuk \"{q}\" | {n} tempat untuk \"{q}\"",
+      "showMoreHits": "Tampilkan lagi ({n})"
     },
     "saved": {
       "title": "Tersimpan",

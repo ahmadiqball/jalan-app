@@ -95,6 +95,19 @@ export async function kurasiCases() {
       t.check(n > 0, `hasil pencarian muncul (${n})`)
       t.check(/tempat cocok/.test(await p.locator('.kres').innerText()), 'jumlah hasil disebut')
       await t.shot('cari sunset')
+      // the long description is searched too, and every match is listed under the map
+      await p.getByRole('searchbox').fill('avocado'); await t.pause(1200)
+      t.check(await p.locator('#kurasi-hits .card').count() > 0, '"avocado" (hanya ada di deskripsi panjang) menemukan tempat, tampil di daftar hasil')
+      await p.getByRole('searchbox').fill('nusa'); await t.pause(1200)
+      const listed = await p.locator('#kurasi-hits .card').count()
+      t.check(listed > 4, `semua hasil terlihat di daftar (${listed}), bukan hanya 4 di kartu peta`)
+      // a search that hides a destination, then cleared: every stamp is back on the map
+      const stamps = async () => { let n = 0; for (const el of await p.locator('.kpin').all()) { const b = await el.boundingBox(); if (b && b.width > 20) n++ } return n }
+      await p.getByRole('searchbox').fill(''); await t.pause(1500)
+      const all = await stamps()
+      await p.getByRole('searchbox').fill('banda'); await t.pause(1200)
+      await p.getByRole('searchbox').fill(''); await t.pause(1500)
+      t.check(all > 1 && await stamps() === all && await p.locator('.kdot').count() === 0, `setelah pencarian dihapus, semua ${all} perangko destinasi kembali di peta (tanpa titik tempat)`)
       await t.go('/kurasi/bali')
       await p.getByRole('button', { name: /^Simpan / }).first().click()
       await p.waitForURL(/\/masuk\?next=/)

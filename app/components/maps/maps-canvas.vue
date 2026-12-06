@@ -37,7 +37,6 @@ defineSlots<{ pin(p: { pin: MapPin }): unknown }>()
 const { locale } = useI18n()
 
 const box = ref<HTMLElement>()
-const holder = ref<HTMLElement>()
 const ready = ref(false)
 let map: MlMap | null = null
 let ml: typeof import('maplibre-gl') | null = null
@@ -63,19 +62,26 @@ function addLineLayers(m: MlMap) {
   m.addLayer({ ...base, id: 'k-dash', filter: ['get', 'dashed'], paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-opacity': ['get', 'opacity'], 'line-dasharray': [1.6, 1.4] } })
 }
 
-// pins: the slot renders each into the hidden holder; MapLibre then owns its position
+// pins: each marker gets its own box, made here and owned by MapLibre; the slot is
+// teleported into it. (Handing MapLibre the elements Vue rendered broke when a pin
+// came back: Vue placed the new element beside its old neighbour, inside the map,
+// where it never became a marker, so a destination went missing after a search.)
+const hosts = shallowRef<Record<string, HTMLElement>>({})
 function syncPins() {
-  if (!map || !ml || !holder.value) return
+  if (!map || !ml) return
   const want = new Set(props.pins.map((p) => p.id))
   for (const [id, mk] of markers) if (!want.has(id)) { mk.remove(); markers.delete(id) }
   for (const p of props.pins) {
-    const el = (holder.value.querySelector(`[data-pin="${CSS.escape(p.id)}"]`) || markers.get(p.id)?.getElement()) as HTMLElement | null
-    if (!el) continue
-    el.style.zIndex = String(p.z ?? 1)
-    const mk = markers.get(p.id)
-    if (mk) { mk.setLngLat(p.at as LngLatLike); if (p.offset) mk.setOffset(p.offset); continue }
-    markers.set(p.id, new ml.Marker({ element: el, anchor: p.anchor || 'center', offset: p.offset }).setLngLat(p.at as LngLatLike).addTo(map))
+    let mk = markers.get(p.id)
+    if (mk) { mk.setLngLat(p.at as LngLatLike); if (p.offset) mk.setOffset(p.offset) } else {
+      const el = document.createElement('div')
+      el.style.lineHeight = 'normal'
+      mk = new ml.Marker({ element: el, anchor: p.anchor || 'center', offset: p.offset }).setLngLat(p.at as LngLatLike).addTo(map)
+      markers.set(p.id, mk)
+    }
+    mk.getElement().style.zIndex = String(p.z ?? 1)
   }
+  hosts.value = Object.fromEntries([...markers].map(([id, mk]) => [id, mk.getElement()]))
 }
 
 function frame(animate: boolean) {
@@ -125,10 +131,10 @@ onMounted(async () => {
   ro = new ResizeObserver(() => { if (!map) return; map.resize(); if (!touched && ready.value) frame(false) })
   ro.observe(box.value)
 })
-onBeforeUnmount(() => { ro?.disconnect(); for (const mk of markers.values()) mk.remove(); markers.clear(); map?.remove(); map = null })
+onBeforeUnmount(() => { ro?.disconnect(); hosts.value = {}; for (const mk of markers.values()) mk.remove(); markers.clear(); map?.remove(); map = null })
 
 watch(() => props.lines, () => { (map?.getSource('k-lines') as { setData?: (d: unknown) => void } | undefined)?.setData?.(lineData()) }, { deep: true })
-watch(() => props.pins, () => nextTick(syncPins), { deep: true })
+watch(() => props.pins, syncPins, { deep: true })
 watch(() => props.fit, (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) frame(true) }, { deep: true })
 
 defineExpose({ map: () => map, flyTo: (at: [number, number], zoom: number) => map?.flyTo({ center: at, zoom, duration: still() ? 0 : 1400, essential: true }) })
@@ -137,12 +143,10 @@ defineExpose({ map: () => map, flyTo: (at: [number, number], zoom: number) => ma
 <template>
   <div class="k-map" :class="['k-map-' + variant, { 'is-ready': ready }]" role="region" :aria-label="label || undefined">
     <div ref="box" style="position: absolute; inset: 0" />
-    <!-- pins are drawn here first, then handed to the map -->
-    <div ref="holder" class="hidden">
-      <div v-for="p in pins" :key="p.id" :data-pin="p.id" class="k-pin">
-        <slot name="pin" :pin="p" />
-      </div>
-    </div>
+    <!-- each pin is drawn into its marker's box -->
+    <template v-for="p in pins" :key="p.id">
+      <Teleport v-if="hosts[p.id]" :to="hosts[p.id]"><slot name="pin" :pin="p" /></Teleport>
+    </template>
   </div>
 </template>
 
@@ -156,7 +160,6 @@ defineExpose({ map: () => map, flyTo: (at: [number, number], zoom: number) => ma
 .k-map :deep(.maplibregl-ctrl-group) { border-radius: 12px; box-shadow: 0 8px 18px -10px rgba(16, 38, 43, .5); overflow: hidden; }
 .k-map :deep(.maplibregl-ctrl-group button) { width: 34px; height: 34px; }
 .k-map :deep(.maplibregl-cooperative-gesture-screen) { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 15px; font-weight: 700; background: rgba(16, 38, 43, .55); }
-.k-pin { line-height: normal; }
 /* tiles fade in instead of popping */
 .k-map :deep(canvas) { opacity: 0; transition: opacity .5s ease; }
 .k-map.is-ready :deep(canvas) { opacity: 1; }

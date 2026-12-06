@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Destination, GuideDetail } from '~/types/guide'
+import type { Destination, GuideDetail, Place } from '~/types/guide'
 import type { MapPin } from '~/components/maps/maps-canvas.vue'
 import { PLACE_TYPES, placeTypeColor, placeTypeIcon } from '~/utils/guide'
 import { placeAt } from '~/utils/places-geo'
@@ -7,7 +7,7 @@ import { bookIndex, bookLook, bookNo, sizedPhoto } from '~/utils/route-book'
 
 /**
  * Kurasi Kelana, zoomed out: where the curated destinations are. A teal map
- * with each destination pinned as its photo (and its places as small dots),
+ * with each destination pinned as its photo stamp and its number of places,
  * then a card per destination saying what's inside it: how many places of
  * each kind, its areas, and the Rute Kelana that pass through.
  */
@@ -21,10 +21,14 @@ const destinations = computed<Destination[]>(() => ((data.value ?? []) as Destin
 const loading = computed(() => status.value === 'pending')
 const { templates } = useTemplatesList()
 
-// each destination's places, for the counts and dots (public guides only)
+// each destination's places, for the counts, the search and the map spot. Members
+// get the members' copy: a members-only destination (like Lombok) 404s publicly
+const { sub } = useSubscription()
+const { apiFetch } = useApi()
 const details = shallowRef<Record<string, GuideDetail>>({})
-watch(destinations, async (list) => {
-  const got = await Promise.all(list.map((d) => $fetch<GuideDetail>(`/api/guides/${d.slug}`).catch(() => null)))
+watch([destinations, () => !!sub.value.guides], async ([list, member]) => {
+  const one = (slug: string) => (member ? apiFetch<GuideDetail>(`/api/member/guides/${slug}`) : $fetch<GuideDetail>(`/api/guides/${slug}`)).catch(() => null)
+  const got = await Promise.all(list.map((d) => one(d.slug)))
   details.value = Object.fromEntries(got.filter(Boolean).map((g) => [g!.slug, g!]))
 }, { immediate: import.meta.client })
 
@@ -39,19 +43,40 @@ function onSaveDest(d: Destination) {
   toggleSaved('guide', d.id)
 }
 
-// one search for everything: destinations by name, and every curated place in
-// them by name, area, kind, tags or description ("sunset", "gudeg", "snorkel")
+// one search for everything: every curated place in every destination, by name,
+// area, kind, tags, and also its longer texts ("sunset", "gudeg", "avocado").
+// Each word must turn up somewhere; a word in the name counts most, one only in the
+// long description least, so the closest places come first.
 const term = computed(() => q.value.trim().toLowerCase())
-const hits = computed(() => {
+type Hit = { p: Place, d: Destination, score: number }
+const hits = computed<Hit[]>(() => {
   if (term.value.length < 2) return []
-  const words = term.value.split(/\s+/)
-  const out: { p: GuideDetail['places'][number], d: Destination }[] = []
+  // from the start of a word: "pala" finds "Kebun Pala", not "kepala"
+  const words = term.value.split(/\s+/).map((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u'))
+  const out: Hit[] = []
   for (const d of destinations.value) for (const p of placesOf(d)) {
-    const hay = [p.name, p.area, p.shortDesc, ...(p.tags || []), t('app.kurasi.types.' + p.type)].filter(Boolean).join(' ').toLowerCase()
-    if (words.every((w) => hay.includes(w))) out.push({ p, d })
+    const raw = rawPlace(d, p.id)
+    const join = (...xs: (string | string[] | undefined)[]) => xs.flat().filter(Boolean).join(' ').toLowerCase()
+    const name = join(p.name, raw?.name)
+    const near = join(p.area, p.shortDesc, raw?.shortDesc, p.tags, raw?.tags, t('app.kurasi.types.' + p.type), d.name)
+    const far = join(p.longDesc, raw?.longDesc, p.tips, p.goodToKnow, raw?.tips, raw?.goodToKnow)
+    let score = 0
+    for (const w of words) {
+      const s = w.test(name) ? 3 : w.test(near) ? 2 : w.test(far) ? 1 : 0
+      if (!s) { score = 0; break }
+      score += s
+    }
+    if (score) out.push({ p, d, score: score + (p.featured ? 0.5 : 0) })
   }
-  return out
+  return out.sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name))
 })
+const hitLimit = ref(24)
+watch(term, () => { hitLimit.value = 24 })
+const hitsShown = computed(() => hits.value.slice(0, hitLimit.value))
+/** "dan N lainnya" scrolls down to every matching place */
+function toResults() {
+  document.getElementById('kurasi-hits')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+}
 const hotPlace = ref<string | null>(null)
 // the paper card sits over the map's left side on wide screens: frame around it
 const wide = ref(false)
@@ -65,7 +90,10 @@ const shown = computed(() => destinations.value.filter((d) => {
   return (d.name + ' ' + d.region + ' ' + (d.aliases || []).join(' ')).toLowerCase().includes(term.value) || hits.value.some((h) => h.d.id === d.id)
 }))
 
-function placesOf(d: Destination) { return details.value[d.slug]?.places || [] }
+// places in the visitor's language (English copy where it's written)
+const localDetails = computed(() => Object.fromEntries(Object.entries(details.value).map(([k, g]) => [k, localizeDestination(g, locale.value)])))
+function placesOf(d: Destination): Place[] { return localDetails.value[d.slug]?.places || [] }
+function rawPlace(d: Destination, id: string): Place | undefined { return details.value[d.slug]?.places?.find((p) => p.id === id) }
 function spotOf(d: Destination): [number, number] | null {
   const pts = placesOf(d).filter((p) => p.lat != null)
   if (pts.length) return [pts.reduce((n, p) => n + p.lng!, 0) / pts.length, pts.reduce((n, p) => n + p.lat!, 0) / pts.length]
@@ -82,7 +110,6 @@ const hot = ref<string | null>(null)
 const pins = computed<MapPin[]>(() => {
   const out: MapPin[] = []
   shown.value.forEach((d, di) => {
-    if (!hits.value.length) for (const p of placesOf(d)) if (p.lat != null) out.push({ id: 'p' + p.id, at: [p.lng!, p.lat!], kind: 'dot', color: placeTypeColor(p.type), z: 1 })
     const at = spotOf(d)
     if (at) out.push({ id: 'd' + d.id, at, kind: 'dest', d, i: di, anchor: 'bottom', offset: [0, -6], z: hot.value === d.id ? 5 : 3 })
   })
@@ -111,9 +138,8 @@ const fit = computed<[number, number][]>(() => {
       <ClientOnly>
         <MapsCanvas variant="teal" :pins="pins" :fit="fit" :pad="pad" :max-zoom="hits.length ? 14 : 9" :label="t('app.kurasi.mapAria')" class="kmap">
           <template #pin="{ pin }">
-            <span v-if="pin.kind === 'dot'" class="kdot" :style="{ background: pin.color as string }" aria-hidden="true" />
             <NuxtLink
-              v-else-if="pin.kind === 'hit'"
+              v-if="pin.kind === 'hit'"
               :to="localePath(`/kurasi/${(pin.d as Destination).slug}/${(pin.p as any).id}`)"
               class="khit pin-drop"
               :class="{ hot: hotPlace === (pin.p as any).id }"
@@ -162,7 +188,7 @@ const fit = computed<[number, number][]>(() => {
               </NuxtLink>
             </li>
           </ul>
-          <p v-if="hits.length > 4" class="text-[12.5px] text-muted mt-1">{{ $t('app.kurasi.moreHits', { n: hits.length - 4 }) }}</p>
+          <button v-if="hits.length > 4" type="button" class="kres-more" @click="toResults">{{ $t('app.kurasi.moreHits', { n: hits.length - 4 }) }} <i class="i-lucide-arrow-down text-[14px]" aria-hidden="true" /></button>
         </div>
         <div v-else class="ksugs">
           <button v-for="s in t('app.kurasi.suggest').split(',')" :key="s" type="button" class="ksug" @click="q = s">{{ s }}</button>
@@ -171,7 +197,19 @@ const fit = computed<[number, number][]>(() => {
     </section>
 
     <div class="w-full max-w-[1280px] mx-auto p-[28px_20px_72px] md:p-[36px_32px_80px] flex flex-col gap-5">
-      <div class="flex items-end justify-between gap-3 flex-wrap">
+      <!-- while searching: every matching place, closest first, before the destinations -->
+      <section v-if="hits.length" id="kurasi-hits" class="flex flex-col gap-4 scroll-mt-[calc(var(--topbar-h)+16px)]" aria-labelledby="kurasi-hits-h">
+        <h2 id="kurasi-hits-h" class="font-display text-[24px] md:text-[28px] font-700 tracking-[-.01em]">{{ $t('app.kurasi.hitsTitle', { n: hits.length, q: q.trim() }, hits.length) }}</h2>
+        <div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))">
+          <div v-for="h in hitsShown" :key="h.p.id" class="flex flex-col gap-1">
+            <GuidePlaceCard :place="h.p" :slug="h.d.slug" />
+            <span class="text-[12.5px] font-600 text-muted flex items-center gap-1 px-1"><i class="i-lucide-map-pin text-[13px]" aria-hidden="true" />{{ h.d.name }}</span>
+          </div>
+        </div>
+        <button v-if="hits.length > hitsShown.length" type="button" class="btn-ghost self-center" @click="hitLimit += 24">{{ $t('app.kurasi.showMoreHits', { n: hits.length - hitsShown.length }) }}</button>
+      </section>
+
+      <div class="flex items-end justify-between gap-3 flex-wrap" :class="{ 'mt-4': hits.length }">
         <h2 class="font-display text-[24px] md:text-[28px] font-700 tracking-[-.01em]">{{ $t('app.kurasi.destTitle') }}</h2>
         <div v-if="regions.length > 2" class="flex gap-2 flex-wrap" role="group" :aria-label="$t('app.kurasi.regionFilter')">
           <button v-for="r in regions" :key="r" type="button" class="min-h-11" :class="region === r ? 'chip-active' : 'chip-idle'" :aria-pressed="region === r" @click="region = r">{{ r || $t('app.kurasi.all') }}</button>
@@ -253,6 +291,8 @@ const fit = computed<[number, number][]>(() => {
 .ksug:hover { background: #C5E5E5; }
 .kres { margin-top: 10px; }
 .kres-list { margin-top: 6px; display: grid; gap: 2px; max-height: 240px; overflow: auto; }
+.kres-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--teal-700); }
+.kres-more:hover { text-decoration: underline; text-underline-offset: 3px; }
 .kres-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 8px; margin: 0 -8px; border-radius: 12px; transition: background .15s; }
 .kres-row:hover, .kres-row.hot { background: #F1ECDF; }
 .kres-ic { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; color: #fff; background: var(--c); font-size: 16px; }
@@ -268,7 +308,6 @@ const fit = computed<[number, number][]>(() => {
   .kcard { position: relative; left: auto; top: auto; width: auto; margin: -44px 14px 0; rotate: 0deg; padding: 16px 16px 14px; }
   .ksub { display: none; }
 }
-.kdot { display: block; width: 7px; height: 7px; border-radius: 999px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85); }
 .kpin { position: relative; display: flex; flex-direction: column; align-items: center; width: 104px; rotate: -4deg; transition: rotate .3s, scale .3s; }
 .kpin::after { content: ''; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
 .kpin .pstamp-sh { width: 100%; }
