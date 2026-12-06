@@ -5,6 +5,8 @@ description: Design, restyle or audit Kelana screens the way the owner likes it 
 
 # UI pass for Kelana
 
+This is Kelana's version of the general method in `~/.claude/skills/design-loop` (loop, lessons, templates). This file adds Kelana's look, its own capture scripts (which reuse the E2E fake backend) and its gotchas.
+
 Kelana is a group trip planner (Nuxt 4, `app/` srcDir, UnoCSS, Reka UI, i18n id default + `/en`). Its look is a **travel scrapbook on maps**: cream paper, teal `#0E6E76`, terracotta buttons `#B8521F`, Bricolage display type, the real logo (`CoreLogo`, never swap it). Polaroids with tape, push pins, postcards, luggage tags, sticky notes, tickets with tear lines, receipts with zigzag edges, dashed route strings, pins dropping onto MapLibre maps.
 
 ## The loop
