@@ -8,6 +8,7 @@ export const TRIP_SHEET = '#FFF3E3'
 export const TRIP_TABS = [
   { key: 'overview', icon: 'i-lucide-layout-dashboard', mark: '#E8A33D' },
   { key: 'days', icon: 'i-lucide-calendar-days', mark: '#4FA9CF' },
+  { key: 'transport', icon: 'i-lucide-car', mark: '#7C9BD6' },
   { key: 'budget', icon: 'i-lucide-wallet', mark: '#E9B530' },
   { key: 'expenses', icon: 'i-lucide-receipt', mark: '#F0713A' },
   { key: 'packing', icon: 'i-lucide-luggage', mark: '#9C86D6' },

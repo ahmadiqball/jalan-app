@@ -138,4 +138,19 @@ export async function appCases() {
       t.check((await t.page.locator('body').innerText()).includes('Kelapa muda'), 'kembali ke tab: pengeluaran baru dari Aldo muncul tanpa reload')
       await t.shot('perubahan aldo muncul')
     })
+
+  await runCase({ id: 'A4', area: 'Akun', title: 'Sesi kedaluwarsa: keluar dengan rapi dan diminta masuk lagi', story: 'Login di perangkat ini sudah tidak berlaku (server menjawab 401). Bukan halaman "Ada yang salah": Kelana keluar, memberi tahu, dan membuka halaman masuk yang kembali ke Beranda setelahnya.' },
+    { user: ME, backend: new Backend([trip()]) }, async (t) => {
+      const no = (r) => r.fulfill({ status: 401, json: { statusCode: 401, statusMessage: 'Harus masuk dulu' } })
+      await t.page.context().route('**/api/trips', no)
+      await t.page.context().route('**/api/me', no)
+      await t.go('/beranda')
+      await t.page.waitForURL(/\/masuk/, { timeout: 25000 }).catch(() => {})
+      const url = new URL(t.page.url())
+      t.check(url.pathname === '/masuk', `dibawa ke halaman masuk (${url.pathname})`)
+      t.check(url.searchParams.get('next') === '/beranda', `kembali ke ${url.searchParams.get('next')} setelah masuk`)
+      t.check(!(await t.page.getByText('Ada yang salah').count()), 'tidak ada halaman "Ada yang salah"')
+      t.check(await t.page.getByText('Sesi kamu sudah berakhir').isVisible().catch(() => false), 'pesan sesi berakhir tampil')
+      await t.shot('diminta masuk lagi')
+    })
 }

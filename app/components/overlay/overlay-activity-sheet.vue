@@ -5,6 +5,8 @@ import { DUR_STEPS, durLabel, nearestDur, rp, initials } from '~/utils/format'
 import { OF_SLOTS, tone, iconFor, ofText, catLabel } from '~/utils/categories'
 import { outfitFind, outfitDaySet, overlapActivity } from '~/utils/derive'
 import { defaultPayerId } from '#shared/utils/split'
+import { comingIds, presenceOf, usesAnswers } from '#shared/utils/presence'
+import { isTransport, legMissing, shortName, type Leg } from '~/utils/transport'
 
 const props = defineProps<{ trip: Trip }>()
 const ui = useUiStore()
@@ -73,14 +75,17 @@ const paid = computed({
   },
 })
 
-/* participants (undefined = everyone) */
-const allIds = computed(() => props.trip.members.map((m) => m.id))
+/* participants (undefined = everyone; once the trip collects answers, everyone coming that day) */
+const allIds = computed(() => (found.value ? comingIds(props.trip, found.value.dayIdx) : props.trip.members.map((m) => m.id)))
 const selected = computed(() => found.value?.act.participants ?? allIds.value)
+const forEveryone = computed(() => !found.value?.act.participants)
+const awayToday = (id: string) => !!found.value && usesAnswers(props.trip) && presenceOf(props.trip, found.value.dayIdx, id) !== 'y'
 function toggleParticipant(id: string) {
   const cur = [...(found.value?.act.participants ?? allIds.value)]
   const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]
   if (!next.length) return
-  set('participants', next.length === allIds.value.length ? undefined : next)
+  const all = allIds.value
+  set('participants', next.length === all.length && all.every((x) => next.includes(x)) ? undefined : next)
 }
 
 /* add a participant right here — just a name (no invite). Real invitations go
@@ -126,6 +131,11 @@ function dropOwnOutfit() {
 }
 
 const t = computed(() => (found.value ? tone(found.value.act.cat) : ['#F1EEE1', '#8A6314']))
+
+/* Transport: where from, and who rides in what */
+const leg = computed<Leg | null>(() => (found.value && isTransport(found.value.act) ? { dayIdx: found.value.dayIdx, act: found.value.act } : null))
+const localePath = useLocalePath()
+const legGap = computed(() => (leg.value ? legMissing(props.trip, leg.value).length : 0))
 
 const { confirm } = useConfirm()
 const { t: tr } = useI18n()
@@ -190,9 +200,13 @@ async function del() {
         <CoreCheckbox :model-value="paid" @update:model-value="paid = $event" />
       </label>
 
+      <label v-if="leg" class="flex flex-col gap-[6px]">
+        <span class="eyebrow">Dari</span>
+        <input :value="found.act.from || ''" placeholder="mis. Hotel" class="field" @input="set('from', ($event.target as HTMLInputElement).value || undefined)">
+      </label>
       <div class="flex flex-col gap-[6px]">
         <div class="flex items-center justify-between">
-          <span class="eyebrow">Tempat</span>
+          <span class="eyebrow">{{ leg ? 'Ke' : 'Tempat' }}</span>
           <a
             v-if="found.act.place.trim()"
             :href="searchUrl({ name: found.act.place, placeId: found.act.placeId }, trip.place)"
@@ -213,17 +227,22 @@ async function del() {
 
       <!-- participants -->
       <div>
-        <span class="eyebrow">Peserta</span>
+        <div class="flex items-baseline gap-2 flex-wrap">
+          <span class="eyebrow">Peserta</span>
+          <span v-if="forEveryone" class="text-[12px] text-muted">{{ usesAnswers(trip) ? 'Semua yang ikut hari ini' : 'Semua' }} · {{ selected.length }} orang</span>
+          <span v-else class="text-[12px] text-muted">Hanya yang dipilih · {{ selected.length }} orang</span>
+        </div>
         <div class="flex flex-wrap gap-2 mt-2">
           <button
             v-for="m in trip.members"
             :key="m.id"
             class="flex items-center gap-2 rounded-pill pl-[6px] pr-[12px] py-[5px] border transition-colors"
-            :class="selected.includes(m.id) ? 'border-teal-600 bg-teal-100 text-teal-700' : 'border-sand-line text-muted hover:border-teal-600'"
+            :class="selected.includes(m.id) ? 'border-teal-600 bg-teal-100 text-teal-700' : awayToday(m.id) ? 'border-dashed border-sand-line3 text-muted hover:border-teal-600' : 'border-sand-line text-muted hover:border-teal-600'"
+            :title="awayToday(m.id) && !selected.includes(m.id) ? 'Tidak ikut hari ini' : undefined"
             @click="toggleParticipant(m.id)"
           >
             <span class="w-[22px] h-[22px] rounded-full bg-white/70 flex items-center justify-center text-[12px] font-700">{{ initials(m.name) }}</span>
-            <span class="text-[12px] font-600">{{ m.name.split(' ')[0] }}</span>
+            <span class="text-[12px] font-600" :class="awayToday(m.id) && !selected.includes(m.id) ? 'line-through' : ''">{{ shortName(m.name) }}</span>
           </button>
           <button
             v-if="!addingPerson"
@@ -240,6 +259,15 @@ async function del() {
           <button class="text-[12px] font-600 text-muted px-1 hover:text-ink" @click="addingPerson = false">Batal</button>
         </div>
         <div v-if="addingPerson" class="text-[12px] text-muted mt-2">Cukup nama buat bagi biaya. Undang lewat link di tab Anggota.</div>
+      </div>
+
+      <div v-if="leg" class="flex flex-col gap-2 border-t border-sand-line pt-4">
+        <div class="flex items-center gap-2">
+          <span class="eyebrow flex-1">Kendaraan</span>
+          <span v-if="legGap" class="text-[12px] font-700 text-warn-fg">{{ legGap }} belum dapat</span>
+          <NuxtLink :to="localePath(`/trip/${trip.id}/transport`)" class="text-[12px] font-700 text-teal-700 hover:underline" @click="ui.selectActivity(null)">Rencana transport →</NuxtLink>
+        </div>
+        <TransportLegEditor :trip="trip" :leg="leg" />
       </div>
 
       <label class="flex flex-col gap-[6px]">

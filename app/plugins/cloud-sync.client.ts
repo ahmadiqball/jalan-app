@@ -52,6 +52,10 @@ export default defineNuxtPlugin(() => {
   let loaded = false
 
   const json = (t: Trip) => JSON.stringify(t)
+  /** the server no longer accepts this device's login (expired, or signed out elsewhere) */
+  let authRejected = false
+  const isAuthError = (e: unknown) => (e as { statusCode?: number })?.statusCode === 401
+  function noteAuth(e: unknown) { if (isAuthError(e)) authRejected = true }
   const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false
 
   /* ---- the sync base survives reloads, per account ---- */
@@ -119,7 +123,8 @@ export default defineNuxtPlugin(() => {
       loaded = true
       schedule()
       return true
-    } catch {
+    } catch (e) {
+      noteAuth(e)
       return false
     }
   })
@@ -151,10 +156,25 @@ export default defineNuxtPlugin(() => {
     if (!session.authed || !loaded || isOffline()) return
     if (!synced) return void loadAccount() // opened offline: do the first real load now
     let rows: ServerTrip[]
-    try { rows = await apiFetch<ServerTrip[]>('/api/trips') } catch { return }
+    try { rows = await apiFetch<ServerTrip[]>('/api/trips') } catch (e) { if (isAuthError(e)) void sessionExpired(); return }
     await applyRemote(rows)
     saveBase()
     schedule() // merged trips now differ from the snapshot and get pushed
+  })
+
+  /** A trip the server saved for us outside a PUT (a view-only member's
+   *  answer to "Kamu ikut?"): take it, keeping edits not pushed yet. */
+  const adoptSaved = (r: ServerTrip) => serial(async () => {
+    const local = trips.byId(r.id)
+    const remote = stripMeta(r)
+    const next = local && snapshot.has(r.id) && json(local) !== snapshot.get(r.id) ? mergeLocal(local, remote) : remote
+    applyingRemote = true
+    try {
+      trips.patchTrip(r.id, () => next)
+      await nextTick()
+      remember(r)
+    } finally { applyingRemote = false }
+    saveBase()
   })
 
   const flush = () => serial(flushNow)
@@ -188,6 +208,7 @@ export default defineNuxtPlugin(() => {
             remember(remote)
             continue
           }
+          if (err.statusCode === 401) { void sessionExpired(); return }
           // the plan rejected it, so retrying can't help: restore what the server has
           if (err.statusCode === 402) {
             pushQueue.delete(id)
@@ -239,7 +260,8 @@ export default defineNuxtPlugin(() => {
       isAdmin.value = me.isAdmin
       subscription.apply(me)
       return true
-    } catch {
+    } catch (e) {
+      noteAuth(e)
       isAdmin.value = false
       return false
     }
@@ -249,7 +271,8 @@ export default defineNuxtPlugin(() => {
    *  this data, so a failure is an error page. Offline, it opens with what this
    *  device has and loads for real once the connection is back. */
   let synced = false // a pull has succeeded this session
-  async function loadAccount() {
+  async function loadAccount(retried = false) {
+    authRejected = false
     restoreBase()
     if (isOffline()) {
       loaded = true // edits queue up and merge on reconnect
@@ -263,6 +286,8 @@ export default defineNuxtPlugin(() => {
       accountReady.value = true
       flush()
     }
+    // the login is no longer valid: renew it once, otherwise sign out and ask to sign in again
+    else if (authRejected) { if (await sessionExpired(retried)) void loadAccount(true) }
     // the connection dropped while loading: same as opening offline
     else if (isOffline()) { loaded = true; accountReady.value = true }
     // a later sign-in event (e.g. returning to the tab) must not break a working page
@@ -271,6 +296,50 @@ export default defineNuxtPlugin(() => {
 
   const router = useRouter()
   const localePath = useLocalePath()
+
+  /** this device is signed out: drop the account's data from memory */
+  function clearAccount() {
+    session.signOut()
+    accountReady.value = false
+    isAdmin.value = false
+    subscription.apply({ subscription: NO_PLAN, lockedTripIds: [] })
+    applyingRemote = true
+    trips.replaceAll([])
+    snapshot.clear()
+    versions.clear()
+    loaded = false
+    synced = false
+    applyingRemote = false
+  }
+
+  /** A 401: try to renew the session once. If that fails, sign this device
+   *  out (the same cleanup as signing out) and go to the sign-in page, coming
+   *  back here afterwards. Returns true when the session was renewed and
+   *  loading can be retried. */
+  let expiring: Promise<boolean> | null = null
+  function sessionExpired(noRetry = false): Promise<boolean> {
+    if (expiring) return expiring
+    expiring = (async () => {
+      const within = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))])
+      if (!noRetry) {
+        try {
+          const res = await within(client!.auth.refreshSession(), 6000)
+          if (res && !res.error && res.data.session) return true
+        } catch { /* fall through to sign out */ }
+      }
+      const here = router.currentRoute.value.fullPath.replace(/^\/en(?=\/|$)/, '')
+      await within(client!.auth.signOut({ scope: 'local' }).catch(() => null), 4000)
+      // signing out needs the auth server; if it couldn't be reached, drop this device's login ourselves
+      if (session.authed) {
+        try { for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k) } catch { /* blocked */ }
+        clearAccount()
+      }
+      flash('Sesi kamu sudah berakhir. Silakan masuk lagi.')
+      if (!/^\/masuk/.test(here)) await navigateTo(localePath('/masuk') + '?next=' + encodeURIComponent(here))
+      return false
+    })().finally(() => { expiring = null })
+    return expiring
+  }
 
   client.auth.onAuthStateChange((eventName, s) => {
     if (s?.user) {
@@ -296,18 +365,8 @@ export default defineNuxtPlugin(() => {
       }
     } else if (eventName === 'SIGNED_OUT' || eventName === 'INITIAL_SESSION') {
       // INITIAL_SESSION without a user: a stale persisted `authed` has no real session
-      session.signOut()
-      accountReady.value = false
-      isAdmin.value = false
-      subscription.apply({ subscription: NO_PLAN, lockedTripIds: [] })
       if (eventName === 'SIGNED_OUT') forgetBase()
-      applyingRemote = true
-      trips.replaceAll([])
-      snapshot.clear()
-      versions.clear()
-      loaded = false
-      synced = false
-      applyingRemote = false
+      clearAccount()
     }
   })
 
@@ -317,4 +376,5 @@ export default defineNuxtPlugin(() => {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh() })
     setInterval(() => { if (document.visibilityState === 'visible') refresh() }, REFRESH_EVERY_MS)
   }
+  return { provide: { adoptSaved } }
 })

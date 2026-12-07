@@ -194,6 +194,8 @@ const allPlaces = computed(() =>
         </NuxtLink>
       </section>
 
+      <PresenceSummary v-if="trip.members.length > 1 && trip.status !== 'template'" :trip="trip" />
+
       <section class="flat" aria-labelledby="ov-recent">
         <div class="flex items-center justify-between gap-3">
           <h2 id="ov-recent" class="font-display text-[20px] font-600">{{ $t('app.overview.recent') }}</h2>

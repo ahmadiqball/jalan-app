@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import OverviewTab from '~/components/overview/overview-tab.vue'
 import DaysTab from '~/components/days/days-tab.vue'
+import TransportTab from '~/components/transport/transport-tab.vue'
 import BudgetTab from '~/components/budget/budget-tab.vue'
 import ExpensesTab from '~/components/expenses/expenses-tab.vue'
 import PackingTab from '~/components/packing/packing-tab.vue'
@@ -13,6 +14,7 @@ const trips = useTripsStore()
 const TAB_COMPONENTS = {
   overview: OverviewTab,
   days: DaysTab,
+  transport: TransportTab,
   budget: BudgetTab,
   expenses: ExpensesTab,
   packing: PackingTab,
@@ -44,6 +46,7 @@ useHead(() => ({ title: (trip.value?.name ?? 'Trip') + ' · Kelana' }))
       <OverlayActivitySheet :trip="trip" />
       <OverlayEditTrip :trip="trip" />
       <OverlayShare :trip="trip" />
+      <PresenceHost :trip="trip" />
     </div>
     <div v-else class="flex-1 flex items-center justify-center p-16 text-muted">
       Trip tidak ditemukan.

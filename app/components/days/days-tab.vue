@@ -3,6 +3,8 @@ import type { Trip } from '~/types/domain'
 import { rp, shortRp, toMin, fromMin } from '~/utils/format'
 import { budgetCatOf, catIcon, catLabel, tone } from '~/utils/categories'
 import { planRows } from '~/utils/derive'
+import { headcount } from '~/utils/transport'
+import { usesAnswers } from '#shared/utils/presence'
 
 const props = withDefaults(defineProps<{ trip: Trip; template?: boolean }>(), { template: false })
 const ui = useUiStore()
@@ -16,6 +18,11 @@ const tripPlanned = computed(() => catPlans.value.reduce((n, r) => n + r.planned
 const tripPlanOver = computed(() => tripPlanned.value > budget.value.plan)
 const tripPlanPct = computed(() => (budget.value.plan ? (tripPlanned.value / budget.value.plan) * 100 : 0))
 const sumView = ref<'trip' | 'today'>('trip')
+// headcount per day in the rail, once the trip collects answers
+const railCounts = computed(() => (!props.template && usesAnswers(props.trip) ? props.trip.days.map((_, i) => {
+  const c = headcount(props.trip, i)
+  return `${c.in} orang${c.maybe ? ` · ${c.maybe} mungkin` : ''}`
+}) : undefined))
 
 /* keep the day rail + header pinned below the app's sticky top bar and the
  * sticky trip header. Both heights vary (the top bar grows by the safe-area
@@ -145,7 +152,7 @@ async function removeCurrentDay() {
 
 <template>
   <div class="flex flex-wrap gap-5">
-    <DaysRail :days="trip.days" :selected="dayIdx" :sticky-top="stickyTop" @select="selectDay" @add="addDay" />
+    <DaysRail :days="trip.days" :selected="dayIdx" :counts="railCounts" :sticky-top="stickyTop" @select="selectDay" @add="addDay" />
 
     <div class="flex-1 min-w-0 flex flex-col gap-3">
       <div class="sticky z-20 bg-[var(--sheet,#FBFAF5)] -mx-1 px-1 pt-1 pb-[10px] flex items-center justify-between gap-3 flex-wrap border-b border-transparent" :style="{ top: stickyTop + 'px' }">
@@ -207,12 +214,16 @@ async function removeCurrentDay() {
         />
       </label>
 
+      <DaysPresence v-if="!template && trip.members.length > 1" :trip="trip" :day-idx="dayIdx" />
+
       <template v-if="sortedActs.length">
         <div class="flex flex-col gap-2">
           <template v-for="(it, i) in timeline" :key="i">
             <DaysActivityRow
               v-if="it.type === 'act'"
               :act="it.act"
+              :trip="trip"
+              :day-idx="dayIdx"
               :trip-id="trip.id"
               :people="trip.people"
               :selected="ui.activityId === it.act.id"

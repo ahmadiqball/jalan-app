@@ -3,7 +3,7 @@ import type { Day } from '~/types/domain'
 import { shortRp } from '~/utils/format'
 import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from 'reka-ui'
 
-const props = withDefaults(defineProps<{ days: Day[]; selected: number; stickyTop?: number }>(), { stickyTop: 0 })
+const props = withDefaults(defineProps<{ days: Day[]; selected: number; stickyTop?: number; counts?: string[] }>(), { stickyTop: 0 })
 const emit = defineEmits<{ select: [number]; add: [] }>()
 
 const total = (d: Day) => d.acts.reduce((n, a) => n + a.cost, 0)
@@ -43,6 +43,7 @@ const currentDay = computed(() => props.days[props.selected] || props.days[0])
             <span class="flex-1 min-w-0">
               <span class="block money text-[12px]" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ d.date }}</span>
               <span class="block text-[14px] truncate" :class="i === selected ? 'text-teal-700 font-700' : 'text-ink font-500'">{{ dayName(d, i) }}</span>
+              <span v-if="counts?.[i]" class="block text-[12px] text-muted">{{ counts[i] }}</span>
             </span>
             <span v-if="total(d)" class="money text-[12px] shrink-0" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ shortRp(total(d)) }}</span>
             <i v-if="i === selected" class="i-lucide-check text-[16px] text-teal-700 shrink-0" />
@@ -78,6 +79,9 @@ const currentDay = computed(() => props.days[props.selected] || props.days[0])
       </div>
       <div class="text-[14px] mt-[3px] truncate" :class="i === selected ? 'text-teal-700 font-700' : 'text-ink font-500'">
         {{ dayName(d, i) }}
+      </div>
+      <div v-if="counts?.[i]" class="flex items-center gap-[5px] text-[12px] font-700 mt-[2px]" :class="i === selected ? 'text-teal-700' : 'text-muted'">
+        <i class="i-lucide-users text-[12px]" aria-hidden="true" />{{ counts[i] }}
       </div>
     </button>
     <button

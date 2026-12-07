@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Activity } from '~/types/domain'
+import type { Activity, Trip } from '~/types/domain'
+import { isTransport, legMissing, rideInfo, KIND_ICON } from '~/utils/transport'
 import { tone, iconFor, catLabel } from '~/utils/categories'
 import { durLabel, rp } from '~/utils/format'
 
-const props = defineProps<{ act: Activity; tripId: string; people: number; selected?: boolean; template?: boolean }>()
+const props = defineProps<{ act: Activity; tripId: string; people: number; selected?: boolean; template?: boolean; trip?: Trip; dayIdx?: number }>()
 const ui = useUiStore()
 const trips = useTripsStore()
 const { flash } = useToast()
@@ -12,11 +13,22 @@ const { t } = useI18n()
 
 const tn = computed(() => tone(props.act.cat))
 const icon = computed(() => iconFor(props.act.cat))
-const meta = computed(() =>
-  catLabel(props.act.cat) +
-  (props.act.dur ? ' · ' + durLabel(props.act.dur) : '') +
-  (props.act.place ? ' · ' + props.act.place : ''),
+// a Transport activity reads as a route: "Hotel → Bandara"
+const transport = computed(() => isTransport(props.act) && !!props.trip)
+const routeLine = computed(() => (transport.value && props.act.from?.trim() ? props.act.from.trim() + ' → ' + (props.act.place || '…') : ''))
+const meta = computed(() => {
+  const where = routeLine.value ? '' : props.act.place
+  return catLabel(props.act.cat) + (props.act.dur ? ' · ' + durLabel(props.act.dur) : '') + (where ? ' · ' + where : '')
+})
+const rideChips = computed(() =>
+  transport.value && props.trip
+    ? (props.act.rides || []).map((r) => {
+        const i = rideInfo(props.trip!, r)
+        return { id: r.id, icon: KIND_ICON[i.kind], label: i.name + (i.seats != null ? ` ${r.people.length}/${i.seats}` : '') }
+      })
+    : [],
 )
+const missing = computed(() => (transport.value && props.trip ? legMissing(props.trip, { dayIdx: props.dayIdx ?? 0, act: props.act }).length : 0))
 
 // Rute Kelana: what still needs the curator before the route goes live. Only stops taken
 // from Kurasi need a "Kenapa ke sini"; a flight or a check-in added by hand does not.
@@ -55,7 +67,14 @@ async function del() {
           <span class="money text-[12px] font-700 text-teal-700 shrink-0">{{ act.time || '–' }}</span>
           <span class="text-[14px] md:text-[16px] font-700 truncate">{{ act.title || 'Tanpa judul' }}</span>
         </div>
+        <div v-if="routeLine" class="text-[13px] md:text-[14px] font-600 text-ink-2 mt-[1px]">{{ routeLine }}</div>
         <div class="text-[12px] md:text-[14px] text-muted truncate mt-[1px]">{{ meta }}</div>
+        <div v-if="rideChips.length || missing" class="flex flex-wrap gap-[5px] mt-[6px]">
+          <span v-for="c in rideChips" :key="c.id" class="inline-flex items-center gap-[5px] rounded-pill bg-sand-100 px-[9px] py-[2px] text-[12px] font-600 text-ink-2">
+            <i :class="c.icon" class="text-[13px] text-teal-700" aria-hidden="true" />{{ c.label }}
+          </span>
+          <span v-if="missing" class="inline-flex items-center rounded-pill bg-warn-bg px-[9px] py-[2px] text-[12px] font-700 text-warn-fg">{{ missing }} belum dapat kendaraan</span>
+        </div>
         <div v-if="missingWhy || missingCredit" class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-[12px] font-600 text-warn-fg">
           <span v-if="missingWhy" class="inline-flex items-center gap-1"><i class="i-lucide-alert-circle text-[14px]" aria-hidden="true" /> "Kenapa ke sini" belum diisi</span>
           <span v-if="missingCredit" class="inline-flex items-center gap-1"><i class="i-lucide-image-off text-[14px]" aria-hidden="true" /> Kredit foto belum diisi</span>

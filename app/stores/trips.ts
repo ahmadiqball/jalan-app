@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import type { Activity, Budget, ManualExpense, Member, PackItem, Settlement, Trip } from '~/types/domain'
+import type { Activity, Budget, ManualExpense, Member, PackItem, Ride, Settlement, Trip, Vehicle } from '~/types/domain'
+import { applyAnswer, pinOnPaid, type Answer, type AnswerEffect } from '#shared/utils/presence'
 import { CATEGORIES } from '~/types/domain'
 import { buildDays } from '~/utils/derive'
 import { addDays, shortDate, longDate, rangeLabel } from '~/utils/format'
@@ -47,7 +48,12 @@ export const useTripsStore = defineStore(
     /* ---- activity ---- */
     function setActivityField<K extends keyof Activity>(tripId: string, actId: string, field: K, value: Activity[K]) {
       patchTrip(tripId, (t) => {
-        t.days.forEach((d) => d.acts.forEach((a) => { if (a.id === actId) a[field] = value }))
+        t.days.forEach((d, i) => d.acts.forEach((a) => {
+          if (a.id !== actId) return
+          // paid: its split stops following who's coming that day
+          if (field === 'paid' && value && !a.paid) pinOnPaid(t, i, actId)
+          a[field] = value
+        }))
         return t
       })
     }
@@ -304,6 +310,13 @@ export const useTripsStore = defineStore(
         t.members = t.members.filter((m) => m.id !== id)
         t.people = Math.max(1, t.members.length)
         pruneJoinReview(t)
+        // and out of every day's presence and every ride
+        t.days = t.days.map((d) => ({
+          ...d,
+          going: d.going?.filter((x) => x !== id),
+          maybe: d.maybe?.filter((x) => x !== id),
+          acts: d.acts.map((a) => (a.rides ? { ...a, rides: a.rides.map((r) => ({ ...r, people: r.people.filter((x) => x !== id) })) } : a)),
+        }))
         return t
       })
     }
@@ -320,6 +333,85 @@ export const useTripsStore = defineStore(
         if (m) m.role = role
         return t
       })
+    }
+
+    function setMemberNote(tripId: string, id: string, note: string) {
+      patchTrip(tripId, (t) => {
+        const m = t.members.find((x) => x.id === id)
+        if (m) m.note = note.trim() ? note : undefined
+        return t
+      })
+    }
+
+    /* ---- who's coming, which days (rules in shared/utils/presence) ---- */
+    function setAnswer(tripId: string, memberId: string, answer: Answer | undefined, days: number[], note?: string): AnswerEffect {
+      let effect: AnswerEffect = { acts: [], seats: 0 }
+      patchTrip(tripId, (t) => { effect = applyAnswer(t, memberId, answer, days, note); return t })
+      return effect
+    }
+
+    /* ---- transport ---- */
+    function addVehicle(tripId: string, v: Omit<Vehicle, 'id'>): string {
+      const id = 'v' + nextId()
+      patchTrip(tripId, (t) => { t.vehicles = [...(t.vehicles || []), { ...v, id }]; return t })
+      return id
+    }
+    function updateVehicle(tripId: string, id: string, patch: Partial<Omit<Vehicle, 'id'>>) {
+      patchTrip(tripId, (t) => {
+        t.vehicles = (t.vehicles || []).map((v) => (v.id === id ? { ...v, ...patch } : v))
+        return t
+      })
+    }
+    /** drop a vehicle and take it off every trip it was used on */
+    function removeVehicle(tripId: string, id: string) {
+      patchTrip(tripId, (t) => {
+        t.vehicles = (t.vehicles || []).filter((v) => v.id !== id)
+        t.days.forEach((d) => d.acts.forEach((a) => {
+          if (a.rides) a.rides = a.rides.filter((r) => r.vehicleId !== id)
+        }))
+        return t
+      })
+    }
+    function patchRides(tripId: string, actId: string, fn: (rides: Ride[]) => Ride[]) {
+      patchTrip(tripId, (t) => {
+        t.days.forEach((d) => d.acts.forEach((a) => {
+          if (a.id !== actId) return
+          const next = fn(a.rides || [])
+          a.rides = next.length ? next : undefined
+          if (next.length) a.noRides = undefined
+        }))
+        return t
+      })
+    }
+    /** a new ride on a trip; the people in it leave any other ride on that trip */
+    function addRide(tripId: string, actId: string, ride: Omit<Ride, 'id'>): string {
+      const id = 'r' + nextId()
+      patchRides(tripId, actId, (rides) => [
+        ...rides.map((r) => ({ ...r, people: r.people.filter((p) => !ride.people.includes(p)) })),
+        { ...ride, id },
+      ])
+      return id
+    }
+    /** seat members in a ride (taking them out of the others on the same trip) */
+    function seatInRide(tripId: string, actId: string, rideId: string, people: string[]) {
+      patchRides(tripId, actId, (rides) => rides.map((r) =>
+        r.id === rideId
+          ? { ...r, people: [...r.people, ...people.filter((p) => !r.people.includes(p))] }
+          : { ...r, people: r.people.filter((p) => !people.includes(p)) },
+      ))
+    }
+    function unseat(tripId: string, actId: string, rideId: string, memberId: string) {
+      patchRides(tripId, actId, (rides) => rides.map((r) => (r.id === rideId ? { ...r, people: r.people.filter((p) => p !== memberId) } : r)))
+    }
+    function updateRide(tripId: string, actId: string, rideId: string, patch: Partial<Omit<Ride, 'id'>>) {
+      patchRides(tripId, actId, (rides) => rides.map((r) => (r.id === rideId ? { ...r, ...patch } : r)))
+    }
+    function removeRide(tripId: string, actId: string, rideId: string) {
+      patchRides(tripId, actId, (rides) => rides.filter((r) => r.id !== rideId))
+    }
+    /** copy another trip's rides (same vehicles and seats) onto this one */
+    function copyRides(tripId: string, actId: string, from: Ride[]) {
+      patchRides(tripId, actId, () => from.map((r) => ({ ...structuredClone(toRaw(r)), id: 'r' + nextId() })))
     }
 
     /* ---- trip lifecycle ---- */
@@ -459,7 +551,8 @@ export const useTripsStore = defineStore(
       addManual, deleteManual, updateManual, addSettlement, deleteSettlement,
       togglePackItem, addPackItem, toggleBuyItem, setPackBringer, removePackItem, addPackFromRecs,
       setOutfitSlot, setOutfitScope, addOutfitSet, removeOutfitScope, removeOutfit, setOutfitPerson,
-      addMember, removeMember, setMemberRole, setInviteRole, answerJoinReview,
+      addMember, removeMember, setMemberRole, setInviteRole, answerJoinReview, setMemberNote,
+      setAnswer, addVehicle, updateVehicle, removeVehicle, addRide, seatInRide, unseat, updateRide, removeRide, copyRides,
       createTrip, updateTrip, deleteTrip, replaceAll,
       addTemplate, deleteTemplate, loadTemplates, cloneTrip,
     }

@@ -78,6 +78,38 @@ export interface Activity {
   shares?: Payer[]
   /** recorded, but who it's for isn't decided yet; see ManualExpense.splitLater */
   splitLater?: boolean
+  /** Transport activities: where the trip starts (the destination is `place`) */
+  from?: string
+  /** Transport activities: who rides in what (see Ride) */
+  rides?: Ride[]
+  /** Transport activities: everyone sorts this one out themselves (a Grab, a
+   *  walk), so nobody is flagged as missing a ride */
+  noRides?: boolean
+}
+
+/** A group vehicle used on more than one trip (a member's car, a rental). */
+export interface Vehicle {
+  id: string
+  kind: 'mobil' | 'motor'
+  name: string
+  seats: number
+}
+
+/** One-off ways to travel that belong to a single trip, not the vehicle list. */
+export const ONCE_KINDS = ['kereta', 'pesawat', 'travel', 'kapal', 'ojek'] as const
+export type OnceKind = (typeof ONCE_KINDS)[number]
+
+/** One vehicle on one Transport activity: a group vehicle (`vehicleId`) or a
+ *  one-off ride (`kind` + `name`), and the members in it. */
+export interface Ride {
+  id: string
+  vehicleId?: string
+  kind?: OnceKind
+  /** one-off rides: e.g. "Travel ke bandara" */
+  name?: string
+  /** one-off rides: train number, booking code, pickup point */
+  note?: string
+  people: string[]
 }
 
 /** One member's part of paying an expense. Amounts are scaled to the expense
@@ -117,6 +149,10 @@ export interface Day {
   /** free-text legacy outfit note (kept for parity; outfitSets is canonical) */
   outfit: string
   acts: Activity[]
+  /** members who answered "ikut" and come this day (see shared/utils/presence) */
+  going?: string[]
+  /** members who answered "mungkin" for this day */
+  maybe?: string[]
 }
 
 export interface Budget {
@@ -193,6 +229,10 @@ export interface Member {
   email: string
   role: MemberRole
   status: MemberStatus
+  /** e.g. "Pulang Senin sore" */
+  note?: string
+  /** their answer to "ikut?": y ikut, m mungkin, n tidak; unset = belum jawab */
+  rsvp?: 'y' | 'm' | 'n'
 }
 
 /** Story-page content of a Rute Kelana route (curator-written). */
@@ -280,6 +320,8 @@ export interface Trip {
   joinReview?: JoinReview
   packing: PackGroup[]
   members: Member[]
+  /** cars and motorbikes used across the trip's Transport activities */
+  vehicles?: Vehicle[]
 }
 
 /** A computed expense line (derived from an activity cost, or a manual entry). */
