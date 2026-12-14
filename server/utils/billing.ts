@@ -1,15 +1,32 @@
 import type { H3Event } from 'h3'
 import { purchaseExpiry } from '../../shared/utils/plans'
 import type { BillingOrder, BillingRepository } from '../repositories/types'
-import type { MidtransTransaction } from './midtrans'
 
-/** Applies a transaction fetched from Midtrans to a pending order. */
-export async function applyTransaction(repo: BillingRepository, order: BillingOrder, tx: MidtransTransaction, now = new Date()): Promise<BillingOrder['status']> {
-  if (order.status !== 'pending' || tx.order_id !== order.id || Number(tx.gross_amount) !== order.amount) return order.status
+/** A payment as its provider reports it, in our terms. */
+export interface PaymentStatus {
+  orderId?: string
+  amount?: number
+  state: 'paid' | 'failed' | 'pending'
+  method?: string
+}
 
-  const paid = tx.transaction_status === 'settlement' || (tx.transaction_status === 'capture' && tx.fraud_status === 'accept')
-  if (paid) {
-    if (await repo.markPaid(order.id, tx.payment_type)) {
+/**
+ * The order id says who takes the payment, so orders started with one provider
+ * still finish there after switching to the other. DOKU ids are letters and
+ * digits only, at most 30 (its card and QRIS channels reject more).
+ */
+export function newOrderId(provider: 'doku' | 'midtrans', now = Date.now()): string {
+  const rand = crypto.randomUUID().slice(0, 8)
+  return provider === 'doku' ? `KLND${now.toString(36)}${rand}`.toUpperCase() : `KLN-${now.toString(36)}-${rand}`
+}
+export const isDokuOrder = (id: string) => id.startsWith('KLND')
+
+/** Applies a provider's payment status to a pending order. */
+export async function applyPayment(repo: BillingRepository, order: BillingOrder, payment: PaymentStatus, now = new Date()): Promise<BillingOrder['status']> {
+  if (order.status !== 'pending' || payment.orderId !== order.id || payment.amount !== order.amount) return order.status
+
+  if (payment.state === 'paid') {
+    if (await repo.markPaid(order.id, payment.method)) {
       try {
         const sub = await repo.getSubscription(order.userId)
         await repo.saveSubscription(order.userId, { plan: order.plan, expiresAt: purchaseExpiry(sub, order.plan, order.period, now).toISOString() })
@@ -21,15 +38,16 @@ export async function applyTransaction(repo: BillingRepository, order: BillingOr
     }
     return 'paid'
   }
-  if (['deny', 'cancel', 'expire', 'failure'].includes(String(tx.transaction_status))) {
+  if (payment.state === 'failed') {
     await repo.markFailed(order.id)
     return 'failed'
   }
   return order.status
 }
 
-/** Brings a pending order up to date with Midtrans. */
+/** Brings a pending order up to date with its payment provider. */
 export async function syncOrder(event: H3Event, order: BillingOrder): Promise<BillingOrder['status']> {
   if (order.status !== 'pending') return order.status
-  return applyTransaction(useRepositories(event).billing, order, await getTransaction(event, order.id))
+  const payment = isDokuOrder(order.id) ? await getDokuStatus(event, order.id) : await getMidtransStatus(event, order.id)
+  return applyPayment(useRepositories(event).billing, order, payment)
 }

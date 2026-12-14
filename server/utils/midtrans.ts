@@ -1,4 +1,5 @@
 import type { H3Event } from 'h3'
+import type { PaymentStatus } from './billing'
 
 function config(event: H3Event) {
   const cfg = useRuntimeConfig(event)
@@ -28,7 +29,7 @@ export async function createSnapPayment(event: H3Event, input: { orderId: string
   return res.redirect_url
 }
 
-export interface MidtransTransaction {
+interface MidtransTransaction {
   order_id?: string
   gross_amount?: string
   transaction_status?: string
@@ -37,16 +38,19 @@ export interface MidtransTransaction {
 }
 
 /**
- * The transaction as Midtrans has it. An order not paid yet comes back with no
- * status: Midtrans answers 404 until a payment method is chosen.
+ * The order as Midtrans has it. One not paid yet is pending: Midtrans answers
+ * 404 until a payment method is chosen.
  */
-export async function getTransaction(event: H3Event, orderId: string): Promise<MidtransTransaction> {
+export async function getMidtransStatus(event: H3Event, orderId: string): Promise<PaymentStatus> {
   const { authorization, apiUrl } = config(event)
   const res = await $fetch.raw<MidtransTransaction>(`${apiUrl}/${encodeURIComponent(orderId)}/status`, {
     headers: { Authorization: authorization, Accept: 'application/json' },
     ignoreResponseError: true,
   })
-  if (res.status === 404) return {}
+  if (res.status === 404) return { state: 'pending' }
   if (!res.ok) throw createError({ statusCode: 502, statusMessage: 'Midtrans tidak merespons' })
-  return res._data ?? {}
+  const tx = res._data ?? {}
+  const paid = tx.transaction_status === 'settlement' || (tx.transaction_status === 'capture' && tx.fraud_status === 'accept')
+  const failed = ['deny', 'cancel', 'expire', 'failure'].includes(String(tx.transaction_status))
+  return { orderId: tx.order_id, amount: Number(tx.gross_amount), state: paid ? 'paid' : failed ? 'failed' : 'pending', method: tx.payment_type }
 }

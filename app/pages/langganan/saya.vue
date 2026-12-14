@@ -40,11 +40,11 @@ async function load() {
   }
 }
 
-/** Back from Midtrans: the order check activates the plan, usually within seconds. */
+/** Back from the payment page: the webhook or this check activates the plan, usually within seconds. */
 async function awaitOrder(id: string) {
   checking.value = true
   try {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 15; i++) {
       const { status } = await apiFetch<{ status: string }>(`/api/billing/orders/${encodeURIComponent(id)}`)
       if (status === 'paid') {
         await refresh()

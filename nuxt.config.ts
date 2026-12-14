@@ -95,7 +95,7 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false,
   },
 
-  // dev only: let Midtrans reach the local server through a Cloudflare tunnel
+  // dev only: let the payment provider reach the local server through a Cloudflare tunnel
   vite: {
     server: { allowedHosts: ['.trycloudflare.com'] },
   },
@@ -112,6 +112,10 @@ export default defineNuxtConfig({
     supabaseUrl: '', // NUXT_SUPABASE_URL
     supabaseServiceKey: '', // NUXT_SUPABASE_SERVICE_KEY (secret, never client)
     adminEmails: '', // NUXT_ADMIN_EMAILS — comma-separated admin emails
+    // payments: DOKU when both its keys are set, else Midtrans
+    dokuClientId: '', // NUXT_DOKU_CLIENT_ID
+    dokuSecretKey: '', // NUXT_DOKU_SECRET_KEY (secret, never client)
+    dokuProduction: false, // NUXT_DOKU_PRODUCTION — true for live payments
     midtransServerKey: '', // NUXT_MIDTRANS_SERVER_KEY (secret, never client)
     midtransProduction: false, // NUXT_MIDTRANS_PRODUCTION — true for live payments
     public: {

@@ -1,6 +1,7 @@
+import { newOrderId } from '../../utils/billing'
 import { entitlementOf, isBillingPeriod, isPlanId, PERIOD_LABELS, PLANS } from '../../../shared/utils/plans'
 
-/** POST /api/billing/checkout — start a Midtrans payment for a plan. Amounts come from the server. */
+/** POST /api/billing/checkout — start a payment for a plan: DOKU when its keys are set, else Midtrans. Amounts come from the server. */
 export default defineEventHandler(async (event) => {
   const actor = await requireActor(event)
   const { plan, period } = await readBody<{ plan?: unknown; period?: unknown }>(event)
@@ -13,10 +14,15 @@ export default defineEventHandler(async (event) => {
   }
 
   const p = PLANS[plan]
-  const orderId = `KLN-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}`
+  const provider = dokuEnabled(event) ? 'doku' : 'midtrans'
+  const orderId = newOrderId(provider)
   const amount = p.prices[period]
   await repo.createOrder({ id: orderId, userId: actor.id, plan, period, amount })
   const finishUrl = `${getRequestURL(event).origin}/langganan/saya`
-  const redirectUrl = await createSnapPayment(event, { orderId, amount, itemName: `${p.name} ${PERIOD_LABELS[period]}`, finishUrl })
+  const itemName = `${p.name} ${PERIOD_LABELS[period]}`
+  // Midtrans adds order_id to the return URL itself; DOKU returns to it as given
+  const redirectUrl = provider === 'doku'
+    ? await createDokuPayment(event, { orderId, amount, itemName, finishUrl: `${finishUrl}?order_id=${orderId}` })
+    : await createSnapPayment(event, { orderId, amount, itemName, finishUrl })
   return { redirectUrl, orderId }
 })
