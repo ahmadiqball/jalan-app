@@ -296,6 +296,13 @@ export default defineNuxtPlugin(() => {
 
   const router = useRouter()
   const localePath = useLocalePath()
+  // Did this page load carry a sign-in back from Google / an email link? If Supabase
+  // rejects our return address it lands people on its default (the landing page),
+  // so a fresh sign-in arriving on `/` still goes on to Beranda.
+  let arrivedSigningIn = typeof window !== 'undefined' && /[#&?](access_token|code)=/.test(window.location.href)
+  // navigating while the app's first navigation is still running gets overridden by it
+  // router.push, not navigateTo: this runs in Supabase's callback, outside Nuxt's context
+  const forward = (path: string) => router.isReady().then(() => router.push(localePath(path))).catch(() => {})
 
   /** this device is signed out: drop the account's data from memory */
   function clearAccount() {
@@ -335,7 +342,7 @@ export default defineNuxtPlugin(() => {
         clearAccount()
       }
       flash('Sesi kamu sudah berakhir. Silakan masuk lagi.')
-      if (!/^\/masuk/.test(here)) await navigateTo(localePath('/masuk') + '?next=' + encodeURIComponent(here))
+      if (!/^\/masuk/.test(here)) await router.push(localePath('/masuk') + '?next=' + encodeURIComponent(here)).catch(() => {})
       return false
     })().finally(() => { expiring = null })
     return expiring
@@ -355,13 +362,18 @@ export default defineNuxtPlugin(() => {
       // page). If we're still on the login screen once signed in, forward on —
       // the route middleware only runs on navigation, so it can't do this.
       const cur = router.currentRoute.value
+      const here = cur.path.replace(/^\/en(?=\/|$)/, '') || '/'
       const pending = sessionStorage.getItem('post-login-next')
+      const fresh = arrivedSigningIn
+      arrivedSigningIn = false
       if (pending) {
         sessionStorage.removeItem('post-login-next')
-        navigateTo(localePath(pending))
-      } else if (cur.path.replace(/^\/en(?=\/|$)/, '') === '/masuk') {
+        forward(pending)
+      } else if (here === '/masuk') {
         const q = typeof cur.query.next === 'string' ? cur.query.next.replace(/^\/en(?=\/|$)/, '') : ''
-        navigateTo(localePath(q.startsWith('/') ? q : '/beranda'))
+        forward(q.startsWith('/') ? q : '/beranda')
+      } else if (fresh && here === '/') {
+        forward('/beranda')
       }
     } else if (eventName === 'SIGNED_OUT' || eventName === 'INITIAL_SESSION') {
       // INITIAL_SESSION without a user: a stale persisted `authed` has no real session
