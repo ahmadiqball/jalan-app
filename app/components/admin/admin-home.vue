@@ -28,9 +28,9 @@ onMounted(async () => {
   loadDestinations()
 })
 
-const props = defineProps<{ section: 'templates' | 'recs' | 'guides' }>()
+const props = defineProps<{ section: 'templates' | 'recs' | 'guides' | 'promo' }>()
 const menu = computed(() => props.section)
-const MENU = [['templates', 'Rute Kelana', '/admin/rute'], ['recs', 'Rekomendasi barang', '/admin/rekomendasi'], ['guides', 'Kurasi Kelana', '/admin/kurasi']] as const
+const MENU = [['templates', 'Rute Kelana', '/admin/rute'], ['recs', 'Rekomendasi barang', '/admin/rekomendasi'], ['guides', 'Kurasi Kelana', '/admin/kurasi'], ['promo', 'Promo & referral', '/admin/promo']] as const
 
 /* ---- guides (destinations) ---- */
 const rid = () => Math.random().toString(36).slice(2, 8)
@@ -136,7 +136,7 @@ async function removeTemplate(id: string, name: string) {
     <template v-else-if="allowed">
       <div>
         <div class="font-display text-[32px] font-600">Kelola aplikasi & konten</div>
-        <div class="text-[14px] text-ink-2 mt-[4px]">Dashboard admin untuk mengatur Rute Kelana, rekomendasi barang, dan Kurasi Kelana yang tampil untuk semua pengguna. Pembuatan trip ada di beranda.</div>
+        <div class="text-[14px] text-ink-2 mt-[4px]">Dashboard admin untuk mengatur Rute Kelana, rekomendasi barang, Kurasi Kelana, serta kode promo dan referral. Pembuatan trip ada di beranda.</div>
       </div>
 
       <!-- menu -->
@@ -199,6 +199,12 @@ async function removeTemplate(id: string, name: string) {
           <template #fallback><SkeletonRows :count="6" /></template>
         </ClientOnly>
       </template>
+
+      <!-- PROMO codes and referral partners -->
+      <ClientOnly v-else-if="menu === 'promo'">
+        <AdminPromo />
+        <template #fallback><SkeletonRows :count="5" /></template>
+      </ClientOnly>
 
       <!-- GUIDES (destinations + places catalog) -->
       <template v-else>

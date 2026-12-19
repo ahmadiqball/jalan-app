@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { PLAN_LIST, PLANS, type BillingPeriod, type Plan, type PlanId } from '#shared/utils/plans'
+import type { Quote, QuoteCell } from '#shared/utils/promo'
 
-const props = defineProps<{ period: BillingPeriod; current?: PlanId | null; busy?: string }>()
+const props = defineProps<{ period: BillingPeriod; current?: PlanId | null; busy?: string; quote?: Quote | null }>()
 const emit = defineEmits<{ select: [PlanId] }>()
 const { t } = useI18n()
 const { rp } = useMoney()
@@ -16,6 +17,13 @@ function feats(p: Plan): string[] {
     ...(p.newsletter ? [t('billing.feat.newsletter')] : []),
   ]
 }
+/** This plan's price with the code, if one is applied and fits. */
+function promo(p: Plan): Extract<QuoteCell, { amount: number }> | null {
+  const c = props.quote?.[p.id]?.[props.period]
+  return c && 'amount' in c ? c : null
+}
+/** A code is applied but this plan can't use it. */
+const promoMiss = (p: Plan) => !!props.quote && !promo(p)
 const blocked = (p: Plan) => !!props.current && PLANS[props.current].rank > p.rank
 function cta(p: Plan) {
   if (props.busy === p.id) return t('billing.opening')
@@ -41,8 +49,17 @@ function cta(p: Plan) {
         <span v-if="current === p.id" class="plan-mine"><i class="i-lucide-badge-check text-[14px]" aria-hidden="true" />{{ $t('billing.active') }}</span>
       </header>
       <div class="px-[22px] pt-[18px] pb-[16px] flex gap-[7px] items-baseline flex-wrap">
-        <span class="text-[30px] font-700 tracking-[-.02em] whitespace-nowrap tabular-nums">{{ rp(p.prices[period]) }}</span>
-        <span class="text-[14px] text-ink-2">{{ $t('billing.per.' + period) }}</span>
+        <template v-if="promo(p)">
+          <s class="w-full text-[15px] text-muted tabular-nums">{{ rp(p.prices[period]) }}</s>
+          <span class="text-[30px] font-700 tracking-[-.02em] whitespace-nowrap tabular-nums">{{ promo(p)!.amount ? rp(promo(p)!.amount) : $t('billing.promo.free') }}</span>
+          <span class="text-[14px] text-ink-2">{{ $t('billing.per.' + period) }}</span>
+          <span class="promo-save">{{ $t('billing.promo.save', { amount: rp(promo(p)!.discount) }) }}</span>
+        </template>
+        <template v-else>
+          <span class="text-[30px] font-700 tracking-[-.02em] whitespace-nowrap tabular-nums">{{ rp(p.prices[period]) }}</span>
+          <span class="text-[14px] text-ink-2">{{ $t('billing.per.' + period) }}</span>
+          <span v-if="promoMiss(p)" class="w-full text-[13px] text-muted">{{ $t('billing.promo.notForPlan') }}</span>
+        </template>
       </div>
       <div class="plan-tear" aria-hidden="true" />
       <ul class="px-[22px] pt-[16px] flex flex-col gap-[9px]">
@@ -79,6 +96,7 @@ function cta(p: Plan) {
 .plan-tear::before, .plan-tear::after { content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 999px; background: var(--paper, #FBFAF5); box-shadow: inset 0 0 0 1px rgba(16, 38, 43, .07); }
 .plan-tear::before { left: -25px; clip-path: inset(0 0 0 50%); }
 .plan-tear::after { right: -25px; clip-path: inset(0 50% 0 0); }
+.promo-save { display: inline-flex; padding: 3px 9px; border-radius: 999px; background: #DCEFEF; color: #0A4F55; font-size: 12.5px; font-weight: 800; }
 .plan-cta { width: 100%; min-height: 48px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #0A4F55; box-shadow: inset 0 0 0 1.5px rgba(14, 110, 118, .4); transition: background .15s; }
 .plan-cta:hover:not(:disabled) { background: #DCEFEF; }
 .plan-cta.primary { background: #B8521F; color: #fff; box-shadow: none; }

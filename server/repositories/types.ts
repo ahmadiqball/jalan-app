@@ -5,6 +5,7 @@
  * the natural realization of "JSONB whole-doc + patchTrip".
  */
 import type { BillingPeriod, PlanId, Subscription } from '../../shared/utils/plans'
+import type { PromoCode, PromoCodeInput, PromoCodeStats, PromoReason, Referrer, ReferrerInput, ReferrerStats } from '../../shared/utils/promo'
 
 export type TripData = Record<string, unknown> & { id: string }
 
@@ -167,13 +168,26 @@ export interface BillingOrder {
   paymentType?: string | null
   createdAt?: string
   paidAt?: string | null
+  /** price before a promo code (= amount + discountAmount); null for orders without a code */
+  listAmount?: number | null
+  discountAmount?: number
+  /** the code's text, for history */
+  promoCode?: string | null
+  /** the payment page, or the return page for a free order */
+  redirectUrl?: string | null
 }
 export interface BillingRepository {
   getSubscription(userId: string): Promise<Subscription | null>
-  /** Replaces the plan, clearing any earlier cancellation. */
-  saveSubscription(userId: string, sub: Subscription): Promise<void>
+  /**
+   * Replaces the plan, clearing any earlier cancellation — only if it is still `prev`
+   * (null = there was none). False when another payment changed it first: read again.
+   */
+  saveSubscription(userId: string, sub: Subscription, prev: Subscription | null): Promise<boolean>
   cancelSubscription(userId: string): Promise<void>
-  createOrder(order: Omit<BillingOrder, 'status'>): Promise<void>
+  createOrder(order: Pick<BillingOrder, 'id' | 'userId' | 'plan' | 'period' | 'amount'>): Promise<void>
+  setRedirectUrl(id: string, url: string): Promise<void>
+  /** Audit: the plan-switch credit (rupiah) this order used when it activated. */
+  recordCredit(id: string, credit: number): Promise<void>
   getOrder(id: string): Promise<BillingOrder | null>
   listOrders(userId: string): Promise<BillingOrder[]>
   /** Pending -> paid. False if it already happened, so a retried webhook is a no-op. */
@@ -191,4 +205,40 @@ export interface Repositories {
   places: PlaceRepository
   saved: SavedRepository
   billing: BillingRepository
+  promo: PromoRepository
+}
+
+/** promo_check's answer (docs/promo-referral.md §5). */
+export type PromoCheck =
+  | { result: 'ok'; amount: number; discount: number }
+  | { result: 'resume'; orderId: string; redirectUrl: string; amount: number; discount: number }
+  | { result: 'busy' }
+  | { result: 'refused'; reason: PromoReason; startsAt?: string; plans?: PlanId[] | null; periods?: BillingPeriod[] | null; orderId?: string; plan?: PlanId; period?: BillingPeriod; redirectUrl?: string }
+export type PromoOrderResult = Exclude<PromoCheck, { result: 'ok' }> | { result: 'created'; orderId: string; amount: number; discount: number }
+
+export interface PromoRepository {
+  /** promo_check for every plan x period at these list prices. */
+  quote(code: string, userId: string, prices: Record<PlanId, Record<BillingPeriod, number>>): Promise<Record<PlanId, Record<BillingPeriod, PromoCheck>>>
+  /** Checks under a lock and inserts the order (and the attribution) in one transaction. */
+  createOrder(input: { code: string; userId: string; plan: PlanId; period: BillingPeriod; list: number; orderId: string; freeOrderId: string }): Promise<PromoOrderResult>
+  /** Records "came through this code" if it's a live referral code and they have none yet. */
+  attach(code: string, userId: string): Promise<void>
+
+  listCodes(): Promise<(PromoCode & { stats: PromoCodeStats })[]>
+  createCode(input: PromoCodeInput): Promise<PromoCode>
+  /** Throws PromoAdminError('locked') when a locked field changes on a used code. */
+  updateCode(id: string, input: PromoCodeInput): Promise<PromoCode>
+  setCodeActive(id: string, active: boolean): Promise<void>
+  deleteCode(id: string): Promise<void>
+  listReferrers(): Promise<(Referrer & { stats: ReferrerStats })[]>
+  createReferrer(input: ReferrerInput): Promise<Referrer>
+  updateReferrer(id: string, input: ReferrerInput): Promise<Referrer>
+  deleteReferrer(id: string): Promise<void>
+}
+
+/** Admin write refused by a database rule. */
+export class PromoAdminError extends Error {
+  constructor(readonly kind: 'locked' | 'duplicate' | 'in_use' | 'not_found') {
+    super(kind)
+  }
 }

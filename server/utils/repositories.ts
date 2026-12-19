@@ -7,6 +7,7 @@ import { SupabaseDestinationRepository } from '../repositories/supabase/destinat
 import { SupabasePlaceRepository } from '../repositories/supabase/placeRepository'
 import { SupabaseSavedRepository } from '../repositories/supabase/savedRepository'
 import { SupabaseBillingRepository } from '../repositories/supabase/billingRepository'
+import { SupabasePromoRepository } from '../repositories/supabase/promoRepository'
 import { useSupabase } from './supabase'
 
 /** THE SINGLE DB SWAP POINT. Routes depend only on the Repositories interface. */
@@ -20,5 +21,6 @@ export function useRepositories(event: H3Event): Repositories {
     places: new SupabasePlaceRepository(sb),
     saved: new SupabaseSavedRepository(sb),
     billing: new SupabaseBillingRepository(sb),
+    promo: new SupabasePromoRepository(sb),
   }
 }

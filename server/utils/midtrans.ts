@@ -24,6 +24,8 @@ export async function createSnapPayment(event: H3Event, input: { orderId: string
       transaction_details: { order_id: input.orderId, gross_amount: input.amount },
       item_details: [{ id: input.itemName, name: input.itemName, price: input.amount, quantity: 1 }],
       callbacks: { finish: input.finishUrl },
+      // same lifetime as DOKU's page; promo limits free an unpaid order's slot after 25 h
+      expiry: { unit: 'minutes', duration: 24 * 60 },
     },
   })
   return res.redirect_url

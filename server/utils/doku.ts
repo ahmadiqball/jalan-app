@@ -101,7 +101,8 @@ export async function createDokuPayment(event: H3Event, input: { orderId: string
   const url = res._data?.response?.payment?.url
   if (!res.ok || !url) {
     console.error('[doku] checkout failed', res.status, JSON.stringify(res._data)?.slice(0, 500))
-    throw createError({ statusCode: 502, statusMessage: 'DOKU error', message: 'Halaman pembayaran belum bisa dibuka. Coba lagi sebentar lagi.' })
+    // DOKU answered: no page exists, so nobody can pay this order
+    throw createError({ statusCode: 502, statusMessage: 'DOKU error', message: 'Halaman pembayaran belum bisa dibuka. Coba lagi sebentar lagi.', data: { rejected: true } })
   }
   return url
 }

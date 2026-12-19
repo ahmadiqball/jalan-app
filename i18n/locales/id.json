@@ -892,7 +892,7 @@
     "notPaid": "Pembayaran tidak selesai",
     "pending": "Pembayaran masih diproses. Paketmu aktif otomatis setelah diterima.",
     "failed": "Pembayaran belum bisa dimulai. Coba lagi nanti.",
-    "fineprint": "Harga dalam rupiah. Saat naik paket, paket baru mulai hari itu dan sisa paket lama dikonversi jadi hari tambahan. Saat paket berakhir, trip tetap tersimpan dan hanya bisa dibaca.",
+    "fineprint": "Harga dalam rupiah. Saat naik paket, paket baru mulai hari itu dan sisa nilai yang sudah kamu bayar untuk paket lama dikonversi jadi hari tambahan. Saat paket berakhir, trip tetap tersimpan dan hanya bisa dibaca.",
     "memberLimit": {
       "title": "Anggota trip sudah penuh",
       "noPlanTitle": "Pilih paket dulu",
@@ -906,7 +906,8 @@
     "switch": {
       "title": "Ganti ke {plan}?",
       "message": "Sisa {days} hari {from} akan dikonversi jadi {extra} hari tambahan {plan}, ditambah {period} yang kamu beli. Paket barumu aktif sampai sekitar {date}.",
-      "confirm": "Lanjut bayar"
+      "confirm": "Lanjut bayar",
+      "messageNoCredit": "Paket barumu mulai hari ini, aktif sampai sekitar {date}. Sisa {days} hari {from} tidak dikonversi karena didapat gratis."
     },
     "lockedTrip": "Trip ini hanya bisa dibaca karena di luar batas paket. Lihat paket",
     "mine": {
@@ -931,7 +932,40 @@
         "paid": "Lunas",
         "pending": "Menunggu",
         "failed": "Gagal"
-      }
+      },
+      "resume": "Lanjutkan pembayaran",
+      "withCode": "Kode {code} · hemat {amount}",
+      "freeWithCode": "Gratis dengan kode {code}"
+    },
+    "promo": {
+      "toggle": "Punya kode promo?",
+      "label": "Kode promo",
+      "placeholder": "Contoh: KELANA10",
+      "apply": "Pakai",
+      "checking": "Memeriksa…",
+      "remove": "Hapus kode",
+      "signIn": "Masuk untuk memakai kode",
+      "applied": "Kode {code} dipakai",
+      "save": "hemat {amount}",
+      "free": "Gratis",
+      "notForPlan": "Kode tidak berlaku untuk paket ini",
+      "failed": "Kode belum bisa diperiksa. Coba lagi.",
+      "openTitle": "Pembayaran masih terbuka",
+      "openCta": "Lanjutkan pembayaran",
+      "reason": {
+        "not_found": "Kode tidak ditemukan",
+        "own_code": "Kode referral tidak bisa dipakai sendiri",
+        "inactive": "Kode ini sudah tidak berlaku",
+        "not_started": "Kode ini berlaku mulai {date}",
+        "ended": "Kode ini sudah berakhir",
+        "not_eligible": "Kode ini hanya untuk {what}",
+        "not_new": "Kode ini khusus pengguna baru",
+        "open_elsewhere": "Selesaikan pembayaran {what} yang sudah dibuka",
+        "used": "Kamu sudah memakai kode ini",
+        "used_up": "Kuota kode ini sudah habis",
+        "busy": "Pembayaran sedang disiapkan, coba lagi sebentar"
+      },
+      "inUse": "dipakai"
     }
   },
   "pwa": {

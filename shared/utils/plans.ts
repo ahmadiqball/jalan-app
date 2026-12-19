@@ -36,6 +36,10 @@ export interface Subscription {
   expiresAt: string
   /** set when the user cancels; access still runs until expiresAt */
   cancelledAt?: string | null
+  /** rupiah paid for the current term (plus credit carried in); null = nothing paid (grace, admin grants) */
+  creditPool?: number | null
+  /** when that value started counting */
+  creditFrom?: string | null
 }
 
 export interface Entitlement {
@@ -49,6 +53,9 @@ export interface Entitlement {
   maxMembers: number | null
   maxBudgetVersions: number | null
   guides: boolean
+  /** for the plan-switch dialog (see creditValue) */
+  creditPool?: number | null
+  creditFrom?: string | null
 }
 
 export const UNLIMITED: Entitlement = { status: 'unlimited', plan: null, expiresAt: null, cancelledAt: null, maxTrips: null, maxMembers: null, maxBudgetVersions: null, guides: true }
@@ -57,7 +64,7 @@ export const NO_PLAN: Entitlement = { status: 'none', plan: null, expiresAt: nul
 export function entitlementOf(sub: Subscription | null, now = new Date()): Entitlement {
   if (!sub || new Date(sub.expiresAt) <= now) return NO_PLAN
   const p = PLANS[sub.plan]
-  return { status: 'active', plan: p.id, expiresAt: sub.expiresAt, cancelledAt: sub.cancelledAt ?? null, maxTrips: p.maxTrips, maxMembers: p.maxMembers, maxBudgetVersions: p.maxBudgetVersions, guides: p.guides }
+  return { status: 'active', plan: p.id, expiresAt: sub.expiresAt, cancelledAt: sub.cancelledAt ?? null, maxTrips: p.maxTrips, maxMembers: p.maxMembers, maxBudgetVersions: p.maxBudgetVersions, guides: p.guides, creditPool: sub.creditPool ?? null, creditFrom: sub.creditFrom ?? null }
 }
 
 /** Calendar months from `from`; a day that doesn't exist lands on the month's last day. */
@@ -73,19 +80,58 @@ export function addMonths(from: Date, months: number): Date {
 
 const DAY_MS = 86400000
 
-/** Unused time on the current plan, converted to days of the new plan at their monthly prices. */
-export function switchCredit(sub: Pick<Subscription, 'plan' | 'expiresAt'>, plan: PlanId, now = new Date()) {
+type CreditSub = Pick<Subscription, 'plan' | 'expiresAt' | 'creditPool' | 'creditFrom'>
+
+/**
+ * Rupiah still behind the days left: what was paid for the current term, pro-rata by
+ * time (docs/promo-referral.md §4). Nothing paid (grace, admin grants, free codes) = 0.
+ */
+export function creditValue(sub: CreditSub | null, now = new Date()): number {
+  if (!sub?.creditPool || !sub.creditFrom) return 0
+  const end = new Date(sub.expiresAt).getTime()
+  const total = end - new Date(sub.creditFrom).getTime()
+  const left = end - now.getTime()
+  if (left <= 0 || total <= 0) return 0
+  return Math.floor(sub.creditPool * Math.min(1, left / total))
+}
+
+/** Moving to another plan: the unused part of what was paid, as days of the new plan at its monthly price. */
+export function switchCredit(sub: CreditSub, plan: PlanId, now = new Date()) {
   const left = (new Date(sub.expiresAt).getTime() - now.getTime()) / DAY_MS
-  if (sub.plan === plan || left <= 0) return { daysLeft: 0, extraDays: 0 }
-  return { daysLeft: Math.ceil(left), extraDays: Math.ceil(left * PLANS[sub.plan].prices['1m'] / PLANS[plan].prices['1m']) }
+  if (sub.plan === plan || left <= 0) return { daysLeft: 0, extraDays: 0, credit: 0 }
+  const credit = creditValue(sub, now)
+  return { daysLeft: Math.ceil(left), extraDays: credit > 0 ? Math.ceil(credit * 30 / PLANS[plan].prices['1m']) : 0, credit }
 }
 
 /** When a purchase ends: the same plan extends what's left, a new plan starts now plus its credit. */
-export function purchaseExpiry(sub: Pick<Subscription, 'plan' | 'expiresAt'> | null, plan: PlanId, period: BillingPeriod, now = new Date()): Date {
+export function purchaseExpiry(sub: CreditSub | null, plan: PlanId, period: BillingPeriod, now = new Date()): Date {
   const months = PERIOD_MONTHS[period]
-  if (!sub) return addMonths(now, months)
-  if (sub.plan === plan) return addMonths(new Date(Math.max(new Date(sub.expiresAt).getTime(), now.getTime())), months)
+  if (!sub || new Date(sub.expiresAt) <= now) return addMonths(now, months)
+  if (sub.plan === plan) return addMonths(new Date(sub.expiresAt), months)
   return new Date(addMonths(now, months).getTime() + switchCredit(sub, plan, now).extraDays * DAY_MS)
+}
+
+/**
+ * The subscription after a paid order, and the switch credit it used. Every purchase
+ * restarts the credit count: what's left plus what was just paid, from now. An old
+ * order for a lower plan paid while a higher one runs adds days to the current plan
+ * instead of switching down (a free one by its list price, as the code promised).
+ */
+export function nextSubscription(
+  sub: Subscription | null,
+  order: { plan: PlanId; period: BillingPeriod; amount: number; listAmount?: number | null },
+  now = new Date(),
+): { sub: Subscription; credit: number } {
+  const active = !!sub && new Date(sub.expiresAt) > now
+  const left = active ? creditValue(sub, now) : 0
+  const base = { creditPool: left + order.amount, creditFrom: now.toISOString(), cancelledAt: null }
+  if (active && PLANS[sub!.plan].rank > PLANS[order.plan].rank) {
+    const value = order.amount || order.listAmount || 0
+    const days = Math.ceil(value * 30 / PLANS[sub!.plan].prices['1m'])
+    return { sub: { ...base, plan: sub!.plan, expiresAt: new Date(new Date(sub!.expiresAt).getTime() + days * DAY_MS).toISOString() }, credit: 0 }
+  }
+  const credit = active && sub!.plan !== order.plan ? left : 0
+  return { sub: { ...base, plan: order.plan, expiresAt: purchaseExpiry(active ? sub : null, order.plan, order.period, now).toISOString() }, credit }
 }
 
 export interface TripShape {

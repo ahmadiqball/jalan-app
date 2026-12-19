@@ -43,7 +43,7 @@ describe('orders', () => {
   it('activates once, and only for the right order and amount', async () => {
     const order: BillingOrder = { id: 'KLND1', userId: 'u', plan: 'plus', period: '1m', amount: 25000, status: 'pending' }
     const markPaid = vi.fn().mockResolvedValueOnce(true).mockResolvedValue(false)
-    const saveSubscription = vi.fn()
+    const saveSubscription = vi.fn().mockResolvedValue(true)
     const repo = { markPaid, saveSubscription, getSubscription: async () => null } as unknown as BillingRepository
     expect(await applyPayment(repo, order, { orderId: 'KLND1', amount: 1, state: 'paid' })).toBe('pending')
     expect(await applyPayment(repo, order, { orderId: 'KLND2', amount: 25000, state: 'paid' })).toBe('pending')

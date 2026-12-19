@@ -892,7 +892,7 @@
     "notPaid": "Payment was not completed",
     "pending": "Payment is still processing. Your plan activates automatically once received.",
     "failed": "Could not start payment. Please try again later.",
-    "fineprint": "Prices in rupiah. When you upgrade, the new plan starts that day and the time left on the old plan is converted into extra days. When a plan ends, trips stay saved and become read-only.",
+    "fineprint": "Prices in rupiah. When you upgrade, the new plan starts that day and the unused part of what you paid for the old plan is converted into extra days. When a plan ends, trips stay saved and become read-only.",
     "memberLimit": {
       "title": "This trip is full",
       "noPlanTitle": "Choose a plan first",
@@ -906,7 +906,8 @@
     "switch": {
       "title": "Switch to {plan}?",
       "message": "Your {days} days left on {from} will be converted into {extra} extra days of {plan}, on top of the {period} you are buying. Your new plan runs until about {date}.",
-      "confirm": "Continue to payment"
+      "confirm": "Continue to payment",
+      "messageNoCredit": "Your new plan starts today and runs until about {date}. The {days} days left on {from} are not converted because they were free."
     },
     "lockedTrip": "This trip is read-only because it is outside the plan limits. See plans",
     "mine": {
@@ -931,7 +932,40 @@
         "paid": "Paid",
         "pending": "Pending",
         "failed": "Failed"
-      }
+      },
+      "resume": "Continue payment",
+      "withCode": "Code {code} · saved {amount}",
+      "freeWithCode": "Free with code {code}"
+    },
+    "promo": {
+      "toggle": "Have a promo code?",
+      "label": "Promo code",
+      "placeholder": "e.g. KELANA10",
+      "apply": "Apply",
+      "checking": "Checking…",
+      "remove": "Remove code",
+      "signIn": "Sign in to use a code",
+      "applied": "Code {code} applied",
+      "save": "save {amount}",
+      "free": "Free",
+      "notForPlan": "Code not valid for this plan",
+      "failed": "Couldn't check the code. Try again.",
+      "openTitle": "Payment still open",
+      "openCta": "Continue payment",
+      "reason": {
+        "not_found": "Code not found",
+        "own_code": "You can't use your own referral code",
+        "inactive": "This code is no longer valid",
+        "not_started": "This code works from {date}",
+        "ended": "This code has ended",
+        "not_eligible": "This code is only for {what}",
+        "not_new": "This code is for new users only",
+        "open_elsewhere": "Finish the {what} payment you already opened",
+        "used": "You've already used this code",
+        "used_up": "This code has run out",
+        "busy": "Your payment is being prepared, try again in a moment"
+      },
+      "inUse": "applied"
     }
   },
   "pwa": {

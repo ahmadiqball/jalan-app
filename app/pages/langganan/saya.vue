@@ -4,7 +4,7 @@ import { isTripActive, PERIOD_LABELS, PLANS, type BillingPeriod, type PlanId } f
 const { t } = useI18n()
 useHead({ title: () => t('billing.mine.title') + ' · Kelana' })
 
-interface Order { id: string; plan: PlanId; period: BillingPeriod; amount: number; status: 'pending' | 'paid' | 'failed'; paymentType: string | null; createdAt: string; paidAt: string | null }
+interface Order { id: string; plan: PlanId; period: BillingPeriod; amount: number; status: 'pending' | 'paid' | 'failed'; paymentType: string | null; createdAt: string; paidAt: string | null; promoCode?: string | null; discountAmount?: number; resumeUrl?: string | null }
 
 const route = useRoute()
 const localePath = useLocalePath()
@@ -27,7 +27,7 @@ const BANDS: Record<string, [string, string]> = { lite: ['#9ED3E6', '#10262B'], 
 const band = computed(() => BANDS[sub.value.plan || ''] || ['#F6C453', '#10262B'])
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '–')
 const activeTrips = computed(() => trips.userTrips.filter((x) => tripRole(x, session.email) === 'owner' && isTripActive(x)).length)
-const methodLabel = (o: Order) => (o.paymentType ? o.paymentType.replace(/_/g, ' ').toUpperCase() : '–')
+const methodLabel = (o: Order) => (o.paymentType === 'promo' ? t('billing.promo.label') : o.paymentType ? o.paymentType.replace(/_/g, ' ').toUpperCase() : '–')
 
 async function load() {
   loading.value = true
@@ -137,11 +137,15 @@ async function cancel() {
           <div class="min-w-0">
             <div class="text-[14px] font-600">{{ PLANS[o.plan].name }} · {{ PERIOD_LABELS[o.period] }}</div>
             <div class="text-[12px] text-muted mt-[2px]">{{ fmtDate(o.paidAt || o.createdAt) }} · {{ methodLabel(o) }}</div>
+            <div v-if="o.promoCode" class="text-[12px] font-600 text-teal-700 mt-[2px]">
+              {{ o.amount ? $t('billing.mine.withCode', { code: o.promoCode, amount: rp(o.discountAmount || 0) }) : $t('billing.mine.freeWithCode', { code: o.promoCode }) }}
+            </div>
             <div class="money text-[12px] text-muted mt-[2px] truncate">{{ o.id }}</div>
           </div>
           <div class="flex flex-col items-end gap-[4px] shrink-0">
             <span class="money text-[14px] font-600">{{ rp(o.amount) }}</span>
             <span class="rounded-pill px-[8px] py-[3px] text-[12px] font-700 leading-none" :class="o.status === 'paid' ? 'bg-teal-100 text-teal-700' : o.status === 'failed' ? 'bg-warn-bg text-warn-fg' : 'bg-sand-100 text-ink-2'">{{ $t('billing.mine.order.' + o.status) }}</span>
+            <a v-if="o.resumeUrl" :href="o.resumeUrl" class="text-[12px] font-700 text-teal-700 underline min-h-6 inline-flex items-center">{{ $t('billing.mine.resume') }}</a>
           </div>
         </div>
       </div>
