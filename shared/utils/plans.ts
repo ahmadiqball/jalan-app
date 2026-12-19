@@ -112,6 +112,35 @@ export function purchaseExpiry(sub: CreditSub | null, plan: PlanId, period: Bill
 }
 
 /**
+ * What buying `plan` for `period` does to the current plan, for the order page. Same
+ * maths as the purchase itself (purchaseExpiry, switchCredit); `lower` can't be bought
+ * while the higher plan runs.
+ */
+export interface OrderPreview {
+  kind: 'new' | 'extend' | 'upgrade' | 'lower'
+  /** the plan running now; null when none */
+  from: PlanId | null
+  /** whole days left on it */
+  daysLeft: number
+  /** upgrade: days of the new plan from what was paid for the old one */
+  extraDays: number
+  /** when the plan would end; null for `lower` */
+  end: Date | null
+}
+
+export function orderPreview(sub: Pick<Entitlement, 'plan' | 'expiresAt' | 'creditPool' | 'creditFrom'> | null, plan: PlanId, period: BillingPeriod, now = new Date()): OrderPreview {
+  if (!sub?.plan || !sub.expiresAt || new Date(sub.expiresAt) <= now) {
+    return { kind: 'new', from: null, daysLeft: 0, extraDays: 0, end: addMonths(now, PERIOD_MONTHS[period]) }
+  }
+  const current = { plan: sub.plan, expiresAt: sub.expiresAt, creditPool: sub.creditPool, creditFrom: sub.creditFrom }
+  const daysLeft = Math.ceil((new Date(sub.expiresAt).getTime() - now.getTime()) / DAY_MS)
+  if (PLANS[sub.plan].rank > PLANS[plan].rank) return { kind: 'lower', from: sub.plan, daysLeft, extraDays: 0, end: null }
+  const kind = sub.plan === plan ? 'extend' : 'upgrade'
+  const extraDays = kind === 'upgrade' ? switchCredit(current, plan, now).extraDays : 0
+  return { kind, from: sub.plan, daysLeft, extraDays, end: purchaseExpiry(current, plan, period, now) }
+}
+
+/**
  * The subscription after a paid order, and the switch credit it used. Every purchase
  * restarts the credit count: what's left plus what was just paid, from now. An old
  * order for a lower plan paid while a higher one runs adds days to the current plan

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isBillingPeriod, isPlanId, PLANS, type BillingPeriod, type PlanId } from '#shared/utils/plans'
+import { isBillingPeriod, isPlanId, PLANS, type BillingPeriod } from '#shared/utils/plans'
 
 definePageMeta({ public: true })
 const { t } = useI18n()
@@ -8,21 +8,10 @@ useHead({ title: () => t('billing.title') + ' · Kelana' })
 const route = useRoute()
 const session = useSessionStore()
 const { sub } = useSubscription()
-const { flash } = useToast()
 
-const period = ref<BillingPeriod>('1m')
-const { busy, start } = useCheckout()
+const period = ref<BillingPeriod>(isBillingPeriod(route.query.period) ? route.query.period : '1m')
+const { review } = useCheckout()
 const promo = usePromo()
-
-/** Pay with the code when it fits this plan; a code that doesn't fit never opens a full-price payment. */
-function buy(plan: PlanId, chosen: BillingPeriod) {
-  const c = promo.code.value ? promo.cell(plan, chosen) : undefined
-  if (c && !promo.isOk(c)) {
-    flash(promo.reasonText(c))
-    return
-  }
-  start(plan, chosen, c ? promo.code.value : undefined)
-}
 
 const planName = computed(() => (sub.value.plan ? PLANS[sub.value.plan].name : ''))
 const until = computed(() => (sub.value.expiresAt
@@ -31,15 +20,11 @@ const until = computed(() => (sub.value.expiresAt
 
 onMounted(async () => {
   const { plan, period: chosen } = route.query
+  // older links to a plan (before the order page): go straight to its order page
+  if (isPlanId(plan) && isBillingPeriod(chosen)) return review(plan, chosen)
   // a code from a link or an earlier visit: price every plan with it first
   const stored = readStoredCode()
   if (session.authed && stored && stored !== promo.code.value) await promo.apply(stored)
-  // came from a plan card before logging in: pick up where they left off
-  if (session.authed && isPlanId(plan) && isBillingPeriod(chosen)) {
-    period.value = chosen
-    navigateTo({ query: {} }, { replace: true })
-    buy(plan, chosen)
-  }
 })
 </script>
 
@@ -63,7 +48,7 @@ onMounted(async () => {
 
     <ClientOnly><BillingPromoField /></ClientOnly>
 
-    <BillingPlanCards :period="period" :current="sub.plan" :busy="busy" :quote="promo.quote.value" @select="buy($event, period)" />
+    <BillingPlanCards :period="period" :current="sub.plan" :quote="promo.quote.value" @select="review($event, period)" />
 
     <div class="text-[12px] text-ink-2 leading-[1.6]">{{ $t('billing.fineprint') }}</div>
   </div>

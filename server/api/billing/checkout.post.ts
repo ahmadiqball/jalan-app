@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
         statusMessage: 'Kode promo',
         message: promoMessage(r),
         // the buyer's own unpaid order: they may go back to it
-        data: { reason: r.reason, ...(r.reason === 'open_elsewhere' ? { redirectUrl: r.redirectUrl, plan: r.plan, period: r.period } : {}) },
+        data: { reason: r.reason, ...(r.reason === 'open_elsewhere' ? { redirectUrl: r.redirectUrl, orderId: r.orderId, plan: r.plan, period: r.period } : {}) },
       })
     }
     orderId = r.orderId

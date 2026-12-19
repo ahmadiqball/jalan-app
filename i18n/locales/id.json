@@ -903,12 +903,6 @@
       "cta": "Upgrade paket",
       "ok": "Mengerti"
     },
-    "switch": {
-      "title": "Ganti ke {plan}?",
-      "message": "Sisa {days} hari {from} akan dikonversi jadi {extra} hari tambahan {plan}, ditambah {period} yang kamu beli. Paket barumu aktif sampai sekitar {date}.",
-      "confirm": "Lanjut bayar",
-      "messageNoCredit": "Paket barumu mulai hari ini, aktif sampai sekitar {date}. Sisa {days} hari {from} tidak dikonversi karena didapat gratis."
-    },
     "lockedTrip": "Trip ini hanya bisa dibaca karena di luar batas paket. Lihat paket",
     "mine": {
       "title": "Langganan saya",
@@ -966,6 +960,38 @@
         "busy": "Pembayaran sedang disiapkan, coba lagi sebentar"
       },
       "inUse": "dipakai"
+    },
+    "checkout": {
+      "title": "Tiketmu ke {plan}",
+      "back": "Ganti paket",
+      "now": "Sekarang",
+      "becomes": "Jadi",
+      "noPlan": "Belum ada paket",
+      "left": "sisa {n} hari",
+      "extra": "+{n} hari dari sisa {plan}",
+      "noCredit": "sisa {plan} didapat gratis, tidak jadi hari tambahan",
+      "adds": "+{period}",
+      "start": "Mulai",
+      "extendFrom": "Disambung dari",
+      "until": "Sampai",
+      "trips": "Trip aktif",
+      "members": "Anggota",
+      "membersValue": "{n} / trip",
+      "price": "Harga",
+      "code": "Kode {code}",
+      "total": "Total",
+      "pay": "Bayar {amount}",
+      "payFree": "Aktifkan gratis",
+      "noRenew": "Tanpa perpanjangan otomatis",
+      "lower": "Paket lebih rendah bisa dibeli setelah {plan} berakhir pada {date}.",
+      "codeMiss": "Kode ini tidak berlaku untuk pesanan ini. Hapus kodenya untuk bayar harga normal.",
+      "frameTitle": "Halaman pembayaran DOKU",
+      "unfinishedTitle": "Pembayaran belum selesai",
+      "unfinishedBody": "Belum ada pembayaran yang masuk. Halaman pembayaran yang sama masih bisa dipakai sampai 24 jam setelah dibuka, jadi tidak perlu pesan ulang.",
+      "resume": "Lanjutkan pembayaran",
+      "recheck": "Sudah bayar? Cek lagi",
+      "stillUnpaid": "Pembayaran belum masuk. Kalau baru saja bayar, tunggu sebentar lalu cek lagi.",
+      "frameClose": "Tutup"
     }
   },
   "pwa": {

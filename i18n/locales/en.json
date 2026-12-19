@@ -903,12 +903,6 @@
       "cta": "Upgrade plan",
       "ok": "Got it"
     },
-    "switch": {
-      "title": "Switch to {plan}?",
-      "message": "Your {days} days left on {from} will be converted into {extra} extra days of {plan}, on top of the {period} you are buying. Your new plan runs until about {date}.",
-      "confirm": "Continue to payment",
-      "messageNoCredit": "Your new plan starts today and runs until about {date}. The {days} days left on {from} are not converted because they were free."
-    },
     "lockedTrip": "This trip is read-only because it is outside the plan limits. See plans",
     "mine": {
       "title": "My subscription",
@@ -966,6 +960,38 @@
         "busy": "Your payment is being prepared, try again in a moment"
       },
       "inUse": "applied"
+    },
+    "checkout": {
+      "title": "Your ticket to {plan}",
+      "back": "Change plan",
+      "now": "Now",
+      "becomes": "Becomes",
+      "noPlan": "No plan yet",
+      "left": "{n} day left | {n} day left | {n} days left",
+      "extra": "+{n} day from your {plan} | +{n} day from your {plan} | +{n} days from your {plan}",
+      "noCredit": "your {plan} was free, so it adds no days",
+      "adds": "+{period}",
+      "start": "Starts",
+      "extendFrom": "Continues from",
+      "until": "Until",
+      "trips": "Active trips",
+      "members": "Members",
+      "membersValue": "{n} / trip",
+      "price": "Price",
+      "code": "Code {code}",
+      "total": "Total",
+      "pay": "Pay {amount}",
+      "payFree": "Activate for free",
+      "noRenew": "No automatic renewal",
+      "lower": "A lower plan can be bought after {plan} ends on {date}.",
+      "codeMiss": "This code doesn't apply to this order. Remove it to pay the normal price.",
+      "frameTitle": "DOKU payment page",
+      "unfinishedTitle": "Payment not finished",
+      "unfinishedBody": "No payment has come in yet. The same payment page still works for 24 hours after it opened, so there's no need to order again.",
+      "resume": "Continue payment",
+      "recheck": "Already paid? Check again",
+      "stillUnpaid": "No payment yet. If you just paid, wait a moment and check again.",
+      "frameClose": "Close"
     }
   },
   "pwa": {

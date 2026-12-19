@@ -18,7 +18,7 @@ async function fakeBilling(t, { prices, checkout }) {
 }
 
 export async function promoCases() {
-  await runCase({ id: 'PR1', area: 'Promo', title: 'Link promo: harga dicoret dan kode ikut ke pembayaran', story: 'Ahmad membuka link ?kode=rina10 dari seorang kreator. Kode tersimpan, alamatnya dirapikan, dan di halaman Langganan setiap paket menampilkan harga lama dicoret, harga baru, dan "hemat". Memilih Plus mengirim kode itu ke pembayaran.' },
+  await runCase({ id: 'PR1', area: 'Promo', title: 'Link promo: harga dicoret dan kode ikut ke pembayaran', story: 'Ahmad membuka link ?kode=rina10 dari seorang kreator. Kode tersimpan, alamatnya dirapikan, dan di halaman Langganan setiap paket menampilkan harga lama dicoret, harga baru, dan "hemat". Memilih Plus membuka tiket pesanan, dan Bayar mengirim kode itu ke pembayaran.' },
     { user: ME, backend: new Backend([]), plan: NONE }, async (t) => {
       const sent = await fakeBilling(t, { prices: tenPercent })
       await t.go('/beranda?kode=rina10')
@@ -33,11 +33,16 @@ export async function promoCases() {
       t.check(await t.page.getByText('hemat Rp 3.400').isVisible(), 'chip hemat Rp 3.400')
       await t.shot('harga dengan kode')
       await t.page.locator('.plan', { hasText: 'Plus' }).getByRole('button').click()
+      await t.page.waitForURL(/langganan\/bayar\?plan=plus&period=1m/)
+      await t.page.getByRole('button', { name: 'Bayar Rp 30.600' }).waitFor()
+      t.check(sent.checkout.length === 0, 'memilih paket belum membuka pembayaran')
+      t.check(await t.page.getByText('Kode RINA10').isVisible(), 'tiket menyebut kode RINA10')
+      await t.page.getByRole('button', { name: 'Bayar Rp 30.600' }).click()
       await t.pause(800)
       t.check(sent.checkout.length === 1 && sent.checkout[0].code === 'RINA10' && sent.checkout[0].plan === 'plus', 'pembayaran dibuka dengan kode RINA10')
     })
 
-  await runCase({ id: 'PR2', area: 'Promo', title: 'Kode yang tidak berlaku: alasan jelas, tidak membuka harga penuh', story: 'Ahmad mengetik kode khusus Premium 1 bulan. Paket lain menulis "Kode tidak berlaku untuk paket ini", dan menekan Lite menjelaskan alasannya tanpa membuka pembayaran. Lalu ia mencoba kode yang sudah berakhir dan melihat "Kode ini sudah berakhir".' },
+  await runCase({ id: 'PR2', area: 'Promo', title: 'Kode yang tidak berlaku: alasan jelas, tidak membuka harga penuh', story: 'Ahmad mengetik kode khusus Premium 1 bulan. Paket lain menulis "Kode tidak berlaku untuk paket ini", dan tiket Lite menjelaskan alasannya dengan tombol bayar mati. Lalu ia mencoba kode yang sudah berakhir dan melihat "Kode ini sudah berakhir".' },
     { user: ME, backend: new Backend([]), plan: NONE }, async (t) => {
       let prices = quote((pl, pe, list) => (pl === 'premium' && pe === '1m' ? { amount: 49000, discount: 10000 } : { reason: 'not_eligible', plans: ['premium'], periods: ['1m'] }))
       const sent = { checkout: [] }
@@ -52,9 +57,14 @@ export async function promoCases() {
       t.check(await t.page.getByText('Rp 49.000').isVisible(), 'Premium: harga dengan kode')
       await t.shot('kode khusus premium')
       await t.page.locator('.plan', { hasText: 'Lite' }).getByRole('button').click()
-      await t.pause(400)
-      t.check(await t.page.getByText(/Kode ini hanya untuk Premium/).first().isVisible(), 'alasan: hanya untuk Premium')
+      await t.page.waitForURL(/langganan\/bayar\?plan=lite/)
+      await t.page.getByText('Hapus kodenya untuk bayar harga normal', { exact: false }).waitFor()
+      t.check(await t.page.locator('.promo-chip', { hasText: 'Kode ini hanya untuk Premium' }).isVisible(), 'kodenya menyebut alasannya: hanya untuk Premium')
+      t.check(await t.page.getByRole('button', { name: /Bayar Rp 20.000/ }).isDisabled(), 'tombol bayar mati selama kodenya tidak berlaku')
+      await t.shot('tiket: kode tidak berlaku')
       t.check(sent.checkout.length === 0, 'tidak membuka pembayaran harga penuh')
+      await t.go('/langganan')
+      await t.page.getByText('PREMONLY').first().waitFor()
       prices = quote(() => ({ reason: 'ended' }))
       await t.page.getByRole('button', { name: 'Hapus kode' }).click()
       await t.page.getByLabel('Kode promo').fill('LAMA2026')
@@ -75,6 +85,7 @@ export async function promoCases() {
       await t.go('/langganan')
       await t.page.getByText('SEKALI').first().waitFor()
       await t.page.locator('.plan', { hasText: 'Plus' }).getByRole('button').click()
+      await t.page.getByRole('button', { name: /^Bayar Rp/ }).click()
       await t.page.getByText('Pembayaran masih terbuka').waitFor()
       t.check(await t.page.getByText('Selesaikan pembayaran Kelana Lite 1 bulan yang sudah dibuka').isVisible(), 'pesan menyebut pembayaran Lite')
       await t.shot('pembayaran masih terbuka')
@@ -137,5 +148,75 @@ export async function promoCases() {
       await t.page.getByRole('button', { name: 'Buat kode' }).click()
       await t.pause(600)
       t.check(posts.length === 1 && posts[0].code === 'NAIKGUNUNG' && posts[0].discountType === 'percent' && posts[0].maxUsesPerUser === 1, 'kode baru dikirim dengan kode yang dirapikan')
+    })
+
+  /* ---- the order page (ticket) and DOKU's page over it ---- */
+  const LITE = (() => {
+    const now = Date.now()
+    return { status: 'active', plan: 'lite', expiresAt: new Date(now + 18 * 86400_000).toISOString(), cancelledAt: null, maxTrips: 1, maxMembers: 2, maxBudgetVersions: 1, guides: false, creditPool: 20000, creditFrom: new Date(now - 12 * 86400_000).toISOString() }
+  })()
+  const DOKU_URL = 'https://sandbox.doku.com/checkout-link-v2/FAKEPAGE'
+  /** A stand-in DOKU page with its close button (posts what DOKU posts). */
+  const fakeDoku = (t) => t.ctx.route('https://sandbox.doku.com/**', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="font:16px sans-serif;padding:20px"><button id="x" onclick="parent.postMessage({func:\'closeJokul\'},\'*\')">X tutup</button><h2>DOKU (palsu)</h2><p>Pilih metode pembayaran</p></body>' }))
+
+  await runCase({ id: 'PR6', area: 'Promo', title: 'Tiket pesanan: naik paket, bayar di jendela DOKU, tutup lalu lanjutkan', story: 'Ahmad punya Lite dengan sisa 18 hari dan memilih Plus 3 bulan di laptop. Tiketnya menulis dari Lite ke Plus, hari tambahan dari sisa Lite, dan tanggal sampai. Bayar membuka halaman DOKU di atas Kelana. Ia menutupnya sebelum bayar: Kelana menulis "Pembayaran belum selesai" dan bisa membuka halaman yang sama lagi. Setelah bayar, "Sudah bayar? Cek lagi" membawanya ke Langganan saya.' },
+    { user: ME, backend: new Backend([]), plan: LITE, desktop: true }, async (t) => {
+      let status = 'pending'
+      const sent = { checkout: [], status: 0 }
+      await t.ctx.route('**/api/billing/checkout', (r) => { sent.checkout.push(r.request().postDataJSON()); r.fulfill({ json: { redirectUrl: DOKU_URL, orderId: 'KLNDPOP' } }) })
+      await t.ctx.route('**/api/billing/orders/KLNDPOP', (r) => { sent.status++; r.fulfill({ json: { status } }) })
+      await t.ctx.route('**/api/billing/orders', (r) => r.fulfill({ json: [] }))
+      await fakeDoku(t)
+      await t.go('/langganan/bayar?plan=plus&period=3m')
+      await t.page.getByRole('button', { name: 'Bayar Rp 89.000' }).waitFor()
+      t.check(await t.page.getByRole('heading', { name: 'Tiketmu ke Plus' }).isVisible(), 'judul: Tiketmu ke Plus')
+      t.check(await t.page.getByText('sisa 18 hari').isVisible(), 'sisa Lite 18 hari')
+      t.check(await t.page.getByText(/\+1\d hari dari sisa Lite/).isVisible(), 'hari tambahan dari sisa Lite')
+      await t.shot('tiket naik paket')
+      await t.page.getByRole('button', { name: 'Bayar Rp 89.000' }).click()
+      const frame = t.page.locator('iframe[title="Halaman pembayaran DOKU"]')
+      await frame.waitFor()
+      t.check((await frame.getAttribute('src')) === DOKU_URL + '?view=iframe', 'halaman DOKU dibuka di jendela, tampilan iframe')
+      t.check(t.page.url().includes('/langganan/bayar'), 'tetap di Kelana')
+      await t.pause(400)
+      await t.shot('halaman DOKU di atas Kelana')
+      await t.page.frameLocator('iframe[title="Halaman pembayaran DOKU"]').getByRole('button', { name: 'X tutup' }).click()
+      await t.page.getByText('Pembayaran belum selesai').waitFor()
+      t.check(!(await frame.count()), 'jendela DOKU tertutup')
+      t.check(sent.status >= 1, 'status pesanan diperiksa saat ditutup')
+      await t.shot('pembayaran belum selesai')
+      await t.page.getByRole('button', { name: 'Lanjutkan pembayaran' }).click()
+      await frame.waitFor()
+      t.check(sent.checkout.length === 1, 'membuka halaman yang sama, tanpa pesanan baru')
+      await t.page.getByRole('button', { name: 'Tutup', exact: true }).click()
+      await t.page.getByText('Pembayaran belum selesai').waitFor()
+      status = 'paid'
+      await t.page.getByRole('button', { name: 'Sudah bayar? Cek lagi' }).click()
+      await t.page.waitForURL(/langganan\/saya/)
+      t.check(true, 'sudah bayar: ke Langganan saya')
+    })
+
+  await runCase({ id: 'PR7', area: 'Promo', title: 'Tiket di HP: halaman DOKU dibuka penuh', story: 'Di HP, Bayar membuka halaman DOKU sebagai halaman penuh, karena aplikasi e-wallet belum tentu bisa dibuka dari dalam jendela.' },
+    { user: ME, backend: new Backend([]), plan: NONE }, async (t) => {
+      await t.ctx.route('**/api/billing/checkout', (r) => r.fulfill({ json: { redirectUrl: DOKU_URL, orderId: 'KLNDPHONE' } }))
+      await fakeDoku(t)
+      await t.go('/langganan/bayar?plan=lite&period=12m')
+      await t.page.getByRole('button', { name: 'Bayar Rp 149.000' }).waitFor()
+      t.check(await t.page.getByText('Belum ada paket').isVisible(), 'dari: belum ada paket')
+      await t.shot('tiket di HP')
+      await t.page.getByRole('button', { name: 'Bayar Rp 149.000' }).click()
+      await t.page.waitForURL(/sandbox\.doku\.com/)
+      t.check(t.page.url() === DOKU_URL, 'pindah ke halaman DOKU')
+    })
+
+  await runCase({ id: 'PR8', area: 'Promo', title: 'Tiket saat belum masuk: masuk dulu, lalu kembali ke tiket', story: 'Pengunjung yang belum masuk memilih paket di beranda publik. Ia dibawa ke halaman masuk, dan alamat tiketnya ikut supaya setelah masuk ia kembali ke tiket yang sama.' },
+    { user: null }, async (t) => {
+      await t.go('/langganan')
+      await t.page.locator('.plan', { hasText: 'Premium' }).getByRole('button').click()
+      await t.page.waitForURL(/\/masuk/)
+      t.check(decodeURIComponent(t.page.url()).includes('next=/langganan/bayar?plan=premium&period=1m'), 'alamat tiket ikut ke halaman masuk')
+      await t.go('/langganan/bayar?plan=plus&period=3m')
+      await t.page.waitForURL(/\/masuk/)
+      t.check(decodeURIComponent(t.page.url()).includes('next=/langganan/bayar?plan=plus&period=3m'), 'membuka tiket langsung: masuk dulu, lalu kembali')
     })
 }

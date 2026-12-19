@@ -8,7 +8,7 @@ useHead({ title: () => t('landing.metaTitle') })
 const session = useSessionStore()
 const localePath = useLocalePath()
 const appHref = computed(() => localePath(session.authed ? '/beranda' : '/masuk'))
-const { busy, start } = useCheckout()
+const { review } = useCheckout()
 
 // public guides for the guides feature (cards hidden when none published)
 const { data: guidesData } = await useFetch('/api/guides', { key: 'landing-guides' })
@@ -521,7 +521,7 @@ onBeforeUnmount(() => {
             </div>
             <BillingPeriodSwitch v-model="period" />
           </div>
-          <BillingPlanCards class="mt-10" :period="period" :busy="busy" @select="start($event, period)" />
+          <BillingPlanCards class="mt-10" :period="period" @select="review($event, period)" />
           <p class="text-[14px] text-ink-2 mt-5">{{ $t('landing.pricing.fineprint') }}</p>
         </div>
       </section>

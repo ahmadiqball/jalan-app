@@ -2,7 +2,7 @@
 import { PLAN_LIST, PLANS, type BillingPeriod, type Plan, type PlanId } from '#shared/utils/plans'
 import type { Quote, QuoteCell } from '#shared/utils/promo'
 
-const props = defineProps<{ period: BillingPeriod; current?: PlanId | null; busy?: string; quote?: Quote | null }>()
+const props = defineProps<{ period: BillingPeriod; current?: PlanId | null; quote?: Quote | null }>()
 const emit = defineEmits<{ select: [PlanId] }>()
 const { t } = useI18n()
 const { rp } = useMoney()
@@ -26,7 +26,6 @@ function promo(p: Plan): Extract<QuoteCell, { amount: number }> | null {
 const promoMiss = (p: Plan) => !!props.quote && !promo(p)
 const blocked = (p: Plan) => !!props.current && PLANS[props.current].rank > p.rank
 function cta(p: Plan) {
-  if (props.busy === p.id) return t('billing.opening')
   if (props.current === p.id) return t('billing.extend')
   return t('billing.choose')
 }
@@ -73,7 +72,7 @@ function cta(p: Plan) {
           type="button"
           class="plan-cta"
           :class="p.id === 'plus' ? 'primary' : ''"
-          :disabled="!!busy || blocked(p)"
+          :disabled="blocked(p)"
           @click="emit('select', p.id)"
         >
           {{ cta(p) }}
