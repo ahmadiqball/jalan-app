@@ -9,7 +9,7 @@ const { flash } = useToast()
 
 const LABELS: Record<(typeof SOCIALS)[number], string> = { instagram: 'Instagram', tiktok: 'TikTok', x: 'X', threads: 'Threads', youtube: 'YouTube' }
 const fromReferrer = (r: Referrer | null): ReferrerInput & { socials: Record<string, string> } => ({
-  name: r?.name || '', email: r?.email || '', phone: r?.phone || '', note: r?.note || '',
+  name: r?.name || '', email: r?.email || '', phone: r?.phone || '', note: r?.note || '', commissionPercent: r?.commissionPercent ?? null,
   socials: Object.fromEntries(SOCIALS.map((k) => [k, r?.socials?.[k] || ''])),
 })
 const f = ref(fromReferrer(props.referrer))
@@ -18,6 +18,7 @@ watch(() => props.referrer, (r) => { f.value = fromReferrer(r); errors.value = {
 const errors = ref<Record<string, string>>({})
 const saving = ref(false)
 async function save() {
+  if ((f.value.commissionPercent as unknown) === '') f.value.commissionPercent = null
   errors.value = validateReferrerInput(f.value)
   if (Object.keys(errors.value).length) return
   saving.value = true
@@ -68,8 +69,17 @@ async function save() {
       <span v-if="errors.socials" class="rf-err">{{ errors.socials }}</span>
     </fieldset>
     <label class="rf-field">
+      <span class="rf-label">Komisi (opsional)</span>
+      <span class="rf-pct">
+        <input v-model.number="f.commissionPercent" type="number" inputmode="decimal" min="0" max="100" step="0.5" class="field" :class="{ 'border-warn-fg': errors.commissionPercent }">
+        <span aria-hidden="true">%</span>
+      </span>
+      <span class="rf-hint">Dari yang dibayar pembeli dengan kode mereka. Mengubahnya tidak mengubah komisi pembelian yang sudah terjadi.</span>
+      <span v-if="errors.commissionPercent" class="rf-err">{{ errors.commissionPercent }}</span>
+    </label>
+    <label class="rf-field">
       <span class="rf-label">Catatan (opsional)</span>
-      <textarea v-model="f.note" class="field min-h-[80px]" maxlength="500" placeholder="Contoh: komisi 20%, dibayar bulanan" />
+      <textarea v-model="f.note" class="field min-h-[80px]" maxlength="500" placeholder="Contoh: transfer tiap tanggal 5 ke BCA" />
     </label>
     <div class="flex gap-2 justify-end pt-1">
       <CoreButton variant="ghost" @click="emit('cancel')">Batal</CoreButton>
@@ -84,4 +94,6 @@ async function save() {
 .rf-hint { font-size: 12.5px; color: var(--muted); }
 .rf-err { font-size: 13px; color: var(--warn-fg); }
 .rf-social { display: flex; align-items: center; gap: 8px; }
+.rf-pct { display: flex; align-items: center; gap: 8px; max-width: 160px; }
+.rf-pct span { font-weight: 700; color: var(--ink-2); }
 </style>

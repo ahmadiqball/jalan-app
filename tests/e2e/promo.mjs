@@ -17,6 +17,14 @@ async function fakeBilling(t, { prices, checkout }) {
   return sent
 }
 
+/** A fake monthly report: this month and November, partner r1 at 20%. */
+const promoReport = (t) => t.ctx.route(/\/api\/admin\/promo\/report/, (r) => r.fulfill({ json: {
+  months: ['2026-12-01', '2026-11-01'],
+  summary: { orders: 14, buyers: 13, revenue: 520000, codeOrders: 3, codeRevenue: 102000, discount: 11000, commission: 20400, paidOut: 0, signups: 30, newAccounts: 21 },
+  codes: { c1: { paidUses: 3, buyers: 3, revenue: 102000, discountGiven: 11000, commission: 20400, signups: 30, newAccounts: 21 } },
+  referrers: { r1: { paidUses: 3, buyers: 3, revenue: 102000, discountGiven: 11000, commission: 20400, paidOut: 0, signups: 30, newAccounts: 21 } },
+} }))
+
 export async function promoCases() {
   await runCase({ id: 'PR1', area: 'Promo', title: 'Link promo: harga dicoret dan kode ikut ke pembayaran', story: 'Ahmad membuka link ?kode=rina10 dari seorang kreator. Kode tersimpan, alamatnya dirapikan, dan di halaman Langganan setiap paket menampilkan harga lama dicoret, harga baru, dan "hemat". Memilih Plus membuka tiket pesanan, dan Bayar mengirim kode itu ke pembayaran.' },
     { user: ME, backend: new Backend([]), plan: NONE }, async (t) => {
@@ -115,7 +123,8 @@ export async function promoCases() {
         { id: 'c1', code: 'RINA10', name: 'Rina IG', referrerId: 'r1', discountType: 'percent', discountValue: 10, maxDiscount: null, plans: null, periods: null, startsAt: null, endsAt: null, maxUses: 100, maxUsesPerUser: 1, newUsersOnly: false, active: true, createdAt: '2026-12-01T00:00:00Z', stats: { paidUses: 12, buyers: 12, holding: 1, revenue: 400000, discountGiven: 40000, signups: 30, newAccounts: 21, locked: true } },
         { id: 'c2', code: 'AWAL2027', name: 'Early access', referrerId: null, discountType: 'amount', discountValue: 10000, maxDiscount: null, plans: ['premium'], periods: ['1m'], startsAt: '2027-01-31T17:00:00Z', endsAt: null, maxUses: null, maxUsesPerUser: 1, newUsersOnly: true, active: true, createdAt: '2026-12-02T00:00:00Z', stats: { paidUses: 0, buyers: 0, holding: 0, revenue: 0, discountGiven: 0, signups: 0, newAccounts: 0, locked: false } },
       ]
-      const refs = [{ id: 'r1', name: 'Rina', email: 'rina@test.id', phone: null, socials: { instagram: 'rina.jalan' }, note: null, createdAt: '2026-12-01T00:00:00Z', stats: { codes: 1, paidUses: 12, buyers: 12, revenue: 400000, discountGiven: 40000, holding: 1, signups: 30, newAccounts: 21 } }]
+      const refs = [{ id: 'r1', name: 'Rina', email: 'rina@test.id', phone: null, socials: { instagram: 'rina.jalan' }, note: null, commissionPercent: 20, createdAt: '2026-12-01T00:00:00Z', stats: { codes: 1, paidUses: 12, buyers: 12, revenue: 400000, discountGiven: 40000, holding: 1, signups: 30, newAccounts: 21 } }]
+      await promoReport(t)
       await t.ctx.route('**/api/admin/promo/codes', (r) => {
         if (r.request().method() === 'POST') { const b = r.request().postDataJSON(); posts.push(b); codes.unshift({ ...b, id: 'c3', startsAt: null, endsAt: null, createdAt: new Date().toISOString(), stats: { paidUses: 0, buyers: 0, holding: 0, revenue: 0, discountGiven: 0, signups: 0, newAccounts: 0, locked: false } }); return r.fulfill({ json: codes[0] }) }
         return r.fulfill({ json: codes })
@@ -148,6 +157,40 @@ export async function promoCases() {
       await t.page.getByRole('button', { name: 'Buat kode' }).click()
       await t.pause(600)
       t.check(posts.length === 1 && posts[0].code === 'NAIKGUNUNG' && posts[0].discountType === 'percent' && posts[0].maxUsesPerUser === 1, 'kode baru dikirim dengan kode yang dirapikan')
+    })
+
+  await runCase({ id: 'PR9', area: 'Promo', title: 'Admin: komisi per bulan dan catat transfer', story: 'Di laci referral, admin melihat pemakaian, pendapatan, komisi, yang sudah ditransfer dan sisanya per bulan. Menekan sisa bulan lalu membuka form transfer yang sudah terisi jumlahnya; menyimpan mencatat transfer untuk bulan itu.' },
+    { user: ME, backend: new Backend([]), admin: true, desktop: true }, async (t) => {
+      const posted = []
+      const ref = { id: 'r1', name: 'Rina', email: 'rina@test.id', phone: null, socials: {}, note: null, commissionPercent: 20, createdAt: '2026-10-01T00:00:00Z', stats: { codes: 1, paidUses: 9, buyers: 9, revenue: 300000, discountGiven: 30000, holding: 0, signups: 14, newAccounts: 10 } }
+      await t.ctx.route('**/api/admin/promo/codes', (r) => r.fulfill({ json: [] }))
+      await t.ctx.route('**/api/admin/promo/referrers', (r) => r.fulfill({ json: [ref] }))
+      await promoReport(t)
+      const ledger = {
+        months: [
+          { month: '2026-12-01', paidUses: 3, revenue: 102000, commission: 20400, paidOut: 0 },
+          { month: '2026-11-01', paidUses: 6, revenue: 198000, commission: 39600, paidOut: 30000 },
+        ],
+        payouts: [{ id: 'p1', referrerId: 'r1', month: '2026-11-01', amount: 30000, paidOn: '2026-12-05', method: 'BCA', reference: null, note: null, createdAt: '2026-12-05T03:00:00Z' }],
+      }
+      await t.ctx.route('**/api/admin/promo/referrers/r1/ledger', (r) => r.fulfill({ json: ledger }))
+      await t.ctx.route('**/api/admin/promo/referrers/r1/payouts', (r) => { posted.push(r.request().postDataJSON()); r.fulfill({ json: { id: 'p2' } }) })
+      await t.go('/admin/promo')
+      await t.page.getByRole('tab', { name: /Referral/ }).click()
+      const row = await t.page.locator('tr', { hasText: 'Rina' }).innerText()
+      t.check(/Rp\s?20\.400[\s\S]*20%/.test(row), 'komisi bulan ini Rp 20.400 dengan 20%')
+      await t.shot('referral dengan komisi')
+      await t.page.getByRole('button', { name: 'Rina' }).click()
+      await t.page.getByText('Komisi per bulan').waitFor()
+      t.check(await t.page.getByText(/Rp\s?30\.000 · 5 Des 2026 · BCA/).isVisible(), 'transfer November tercatat di bawah bulannya')
+      t.check(await t.page.getByRole('button', { name: /Catat transfer November 2026: sisa Rp\s?9\.600/ }).isVisible(), 'sisa November Rp 9.600')
+      await t.shot('rincian per bulan')
+      await t.page.getByRole('button', { name: /Catat transfer November 2026/ }).click()
+      await t.page.getByLabel('Lewat (opsional)').fill('GoPay')
+      await t.shot('form transfer')
+      await t.page.getByRole('button', { name: 'Simpan transfer' }).click()
+      await t.pause(500)
+      t.check(posted.length === 1 && posted[0].month === '2026-11-01' && posted[0].amount === 9600 && posted[0].method === 'GoPay', 'transfer November Rp 9.600 lewat GoPay dikirim')
     })
 
   /* ---- the order page (ticket) and DOKU's page over it ---- */

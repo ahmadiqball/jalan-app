@@ -1,6 +1,6 @@
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js'
 import type { BillingPeriod, PlanId } from '../../../shared/utils/plans'
-import { cleanSocials, MIN_CHARGE, normalizeCode, wibEndExclusive, wibStart, type PromoCode, type PromoCodeInput, type PromoCodeStats, type PromoReason, type Referrer, type ReferrerInput, type ReferrerStats } from '../../../shared/utils/promo'
+import { cleanSocials, MIN_CHARGE, normalizeCode, wibEndExclusive, wibStart, type PromoCode, type PromoCodeInput, type PromoCodeStats, type PromoReason, type Referrer, type ReferrerInput, type ReferrerStats, type LedgerMonth, type Payout, type PayoutInput, type PromoReport } from '../../../shared/utils/promo'
 import { PromoAdminError, type PromoCheck, type PromoOrderResult, type PromoRepository } from '../types'
 
 /** promo_check's jsonb (snake_case, with ids) → what the server uses. */
@@ -63,6 +63,20 @@ function mapReferrer(r: Record<string, unknown>): Referrer {
     phone: (r.phone as string) ?? null,
     socials: (r.socials as Referrer['socials']) ?? {},
     note: (r.note as string) ?? null,
+    commissionPercent: r.commission_percent == null ? null : Number(r.commission_percent),
+    createdAt: r.created_at as string,
+  }
+}
+function mapPayout(r: Record<string, unknown>): Payout {
+  return {
+    id: r.id as string,
+    referrerId: r.referrer_id as string,
+    month: r.month as string,
+    amount: Number(r.amount),
+    paidOn: r.paid_on as string,
+    method: (r.method as string) ?? null,
+    reference: (r.reference as string) ?? null,
+    note: (r.note as string) ?? null,
     createdAt: r.created_at as string,
   }
 }
@@ -72,6 +86,7 @@ const referrerRow = (i: ReferrerInput) => ({
   phone: i.phone?.trim() || null,
   socials: cleanSocials(i.socials),
   note: i.note?.trim() || null,
+  commission_percent: i.commissionPercent,
 })
 const n = (v: unknown) => Number(v ?? 0)
 
@@ -178,5 +193,36 @@ export class SupabasePromoRepository implements PromoRepository {
   async deleteReferrer(id: string) {
     const { error } = await this.sb.from('referrers').delete().eq('id', id)
     adminError(error)
+  }
+
+  async report(month: string | null) {
+    const { data, error } = await this.sb.rpc('promo_report', { p_month: month })
+    if (error) throw error
+    return data as PromoReport
+  }
+  async ledger(referrerId: string) {
+    const { data, error } = await this.sb.rpc('referrer_ledger', { p_referrer: referrerId })
+    if (error) throw error
+    return (data ?? []) as LedgerMonth[]
+  }
+  async listPayouts(referrerId: string) {
+    const { data, error } = await this.sb.from('referral_payouts').select('*').eq('referrer_id', referrerId)
+      .order('month', { ascending: false }).order('paid_on', { ascending: false })
+    if (error) throw error
+    return (data ?? []).map(mapPayout)
+  }
+  async createPayout(referrerId: string, i: PayoutInput, createdBy: string) {
+    const { data, error } = await this.sb.from('referral_payouts').insert({
+      referrer_id: referrerId, month: i.month, amount: i.amount, paid_on: i.paidOn,
+      method: i.method?.trim() || null, reference: i.reference?.trim() || null, note: i.note?.trim() || null, created_by: createdBy,
+    }).select('*').single()
+    if (error?.code === '23503') throw new PromoAdminError('not_found')
+    adminError(error)
+    return mapPayout(data!)
+  }
+  async deletePayout(referrerId: string, id: string) {
+    const { data, error } = await this.sb.from('referral_payouts').delete().eq('id', id).eq('referrer_id', referrerId).select('id')
+    adminError(error)
+    if (!data?.length) throw new PromoAdminError('not_found')
   }
 }

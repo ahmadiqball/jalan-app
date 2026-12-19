@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3'
 import { PromoAdminError } from '../repositories/types'
-import { cleanSocials, normalizeCode, validateCodeInput, validateReferrerInput, type PromoCodeInput, type ReferrerInput } from '../../shared/utils/promo'
+import { cleanSocials, normalizeCode, validateCodeInput, validatePayoutInput, validateReferrerInput, type PayoutInput, type PromoCodeInput, type ReferrerInput } from '../../shared/utils/promo'
 
 const MESSAGES: Record<PromoAdminError['kind'], [number, string]> = {
   locked: [409, 'Sudah dipakai — kode, diskon, batas diskon dan referral tidak bisa diubah. Buat kode baru untuk penawaran lain.'],
@@ -57,8 +57,25 @@ export async function readReferrerInput(event: H3Event): Promise<ReferrerInput> 
     phone: str(b.phone),
     socials: cleanSocials(b.socials as Record<string, string>),
     note: str(b.note),
+    commissionPercent: numOrNull(b.commissionPercent),
   }
   const errors = validateReferrerInput(input)
   if (Object.keys(errors).length) throw createError({ statusCode: 400, statusMessage: 'Data referral belum benar', message: Object.values(errors)[0], data: { errors } })
+  return input
+}
+
+export async function readPayoutInput(event: H3Event): Promise<PayoutInput> {
+  const b = await readBody<Record<string, unknown>>(event)
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
+  const input: PayoutInput = {
+    month: String(b.month ?? ''),
+    amount: Number(b.amount),
+    paidOn: String(b.paidOn ?? ''),
+    method: str(b.method),
+    reference: str(b.reference),
+    note: str(b.note),
+  }
+  const errors = validatePayoutInput(input)
+  if (Object.keys(errors).length) throw createError({ statusCode: 400, statusMessage: 'Data transfer belum benar', message: Object.values(errors)[0], data: { errors } })
   return input
 }

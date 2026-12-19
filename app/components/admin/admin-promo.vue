@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PERIOD_LABELS, PLANS } from '#shared/utils/plans'
-import { codeStatus, wibDay, wibLastDay, type CodeStatus, type PromoCode, type PromoCodeStats, type Referrer, type ReferrerStats } from '#shared/utils/promo'
+import { codeStatus, monthLabel, wibDay, wibLastDay, wibMonth, type CodeStatus, type PromoCode, type PromoCodeStats, type PromoReport, type Referrer, type ReferrerStats, type ReportCounts } from '#shared/utils/promo'
 import { rp } from '~/utils/format'
 
 /**
@@ -20,10 +20,27 @@ const referrers = ref<RefRow[]>([])
 const loading = ref(true)
 const failed = ref(false)
 
+/* ---- month: every number below the picker is for this WIB month ('' = all time) ---- */
+const month = ref(wibMonth())
+const report = ref<PromoReport | null>(null)
+const reportFailed = ref(false)
+const monthOptions = computed(() => [...new Set([wibMonth(), ...(report.value?.months ?? [])])].sort().reverse())
+const periodLabel = computed(() => (month.value ? monthLabel(month.value) : 'Semua waktu'))
+async function loadReport() {
+  reportFailed.value = false
+  try {
+    report.value = await apiFetch<PromoReport>(`/api/admin/promo/report${month.value ? `?month=${month.value}` : ''}`)
+  } catch {
+    reportFailed.value = true
+    report.value = null
+  }
+}
+watch(month, loadReport)
+
 async function load() {
   failed.value = false
   try {
-    const [c, r] = await Promise.all([apiFetch<CodeRow[]>('/api/admin/promo/codes'), apiFetch<RefRow[]>('/api/admin/promo/referrers')])
+    const [c, r] = await Promise.all([apiFetch<CodeRow[]>('/api/admin/promo/codes'), apiFetch<RefRow[]>('/api/admin/promo/referrers'), loadReport()])
     codes.value = c
     referrers.value = r
   } catch {
@@ -33,6 +50,11 @@ async function load() {
   }
 }
 onMounted(load)
+
+const ZERO: ReportCounts & { paidOut: number } = { paidUses: 0, buyers: 0, revenue: 0, discountGiven: 0, commission: 0, signups: 0, newAccounts: 0, paidOut: 0 }
+const codeNums = (id: string) => report.value?.codes[id] ?? ZERO
+const refNums = (id: string) => report.value?.referrers[id] ?? ZERO
+const owed = (id: string) => refNums(id).commission - refNums(id).paidOut
 
 const refName = (id: string | null) => (id ? referrers.value.find((r) => r.id === id)?.name || '–' : '–')
 const STATUS: Record<CodeStatus, [string, string]> = {
@@ -80,6 +102,9 @@ async function refSaved(r: Referrer) {
   await load()
   editingRef.value = referrers.value.find((x) => x.id === r.id) || null
   if (!editingRef.value) refOpen.value = false
+}
+async function ledgerChanged() {
+  await loadReport()
 }
 const refCodes = computed(() => (editingRef.value ? codes.value.filter((c) => c.referrerId === editingRef.value!.id) : []))
 
@@ -153,6 +178,25 @@ const SOCIAL_URL: Record<string, (h: string) => string> = {
       <CoreButton v-else @click="openRef(null)">+ Referral baru</CoreButton>
     </div>
 
+    <div v-if="!loading && !failed" class="pm-month">
+      <label class="flex items-center gap-2">
+        <span class="text-[13px] font-700 text-ink-2">Bulan</span>
+        <select v-model="month" class="field pm-select" aria-label="Bulan">
+          <option v-for="m in monthOptions" :key="m" :value="m">{{ monthLabel(m) }}</option>
+          <option value="">Semua waktu</option>
+        </select>
+      </label>
+      <span class="text-[12.5px] text-muted">Dihitung dari pembayaran yang lunas, menurut tanggal bayar (WIB).</span>
+    </div>
+    <p v-if="reportFailed && !loading && !failed" class="pm-warn">Angka per bulan belum bisa dimuat. Pastikan migrasi 0014 sudah dijalankan. <button type="button" class="underline" @click="loadReport">Coba lagi</button></p>
+    <dl v-if="report && !loading && !failed" class="pm-sum">
+      <div><dt>Pendapatan</dt><dd>{{ rp(report.summary.revenue) }}</dd><span>{{ report.summary.orders }} pembayaran · {{ report.summary.buyers }} pembeli</span></div>
+      <div><dt>Lewat kode</dt><dd>{{ rp(report.summary.codeRevenue) }}</dd><span>{{ report.summary.codeOrders }} pembayaran · diskon {{ rp(report.summary.discount) }}</span></div>
+      <div><dt>Komisi</dt><dd>{{ rp(report.summary.commission) }}</dd><span>sudah ditransfer {{ rp(report.summary.paidOut) }}</span></div>
+      <div><dt>Belum ditransfer</dt><dd :class="{ 'text-warn-fg': report.summary.commission - report.summary.paidOut > 0 }">{{ rp(Math.max(report.summary.commission - report.summary.paidOut, 0)) }}</dd><span>{{ periodLabel }}</span></div>
+      <div><dt>Datang lewat kode</dt><dd>{{ report.summary.signups }}</dd><span>{{ report.summary.newAccounts }} akun baru</span></div>
+    </dl>
+
     <SkeletonRows v-if="loading" :count="5" />
     <div v-else-if="failed" class="pm-empty">
       <i class="i-lucide-cloud-off text-[22px]" aria-hidden="true" />
@@ -175,7 +219,8 @@ const SOCIAL_URL: Record<string, (h: string) => string> = {
               <th scope="col" class="hide-sm">Referral</th>
               <th scope="col">Diskon</th>
               <th scope="col" class="hide-md">Berlaku</th>
-              <th scope="col" class="num">Terpakai</th>
+              <th scope="col" class="num" title="Semua waktu, untuk batas pemakaian">Terpakai</th>
+              <th scope="col" class="num hide-sm">Pendapatan</th>
               <th scope="col">Status</th>
               <th scope="col"><span class="sr-only">Aksi</span></th>
             </tr>
@@ -197,6 +242,10 @@ const SOCIAL_URL: Record<string, (h: string) => string> = {
               <td class="num money">
                 {{ c.stats.paidUses }}<template v-if="c.maxUses != null"> / {{ c.maxUses }}</template>
                 <span v-if="c.stats.holding" class="block text-[12px] text-muted">+{{ c.stats.holding }} terbuka</span>
+              </td>
+              <td class="num money hide-sm">
+                {{ rp(codeNums(c.id).revenue) }}
+                <span class="block text-[12px] text-muted">{{ codeNums(c.id).paidUses }}× dibayar</span>
               </td>
               <td><span class="pm-pill" :class="STATUS[status(c)][1]">{{ STATUS[status(c)][0] }}</span></td>
               <td class="whitespace-nowrap text-right" @click.stop>
@@ -227,7 +276,8 @@ const SOCIAL_URL: Record<string, (h: string) => string> = {
               <th scope="col" class="num">Pembeli</th>
               <th scope="col" class="num hide-sm">Pemakaian</th>
               <th scope="col" class="num hide-md">Pendapatan</th>
-              <th scope="col" class="num hide-md">Diskon</th>
+              <th scope="col" class="num">Komisi</th>
+              <th scope="col" class="num">Belum ditransfer</th>
             </tr>
           </thead>
           <tbody>
@@ -239,27 +289,34 @@ const SOCIAL_URL: Record<string, (h: string) => string> = {
                 </button>
               </td>
               <td class="num money hide-sm">{{ r.stats.codes }}</td>
-              <td class="num money">{{ r.stats.newAccounts }}</td>
-              <td class="num money">{{ r.stats.signups - r.stats.newAccounts }}</td>
-              <td class="num money">{{ r.stats.buyers }}</td>
-              <td class="num money hide-sm">{{ r.stats.paidUses }}</td>
-              <td class="num money hide-md">{{ rp(r.stats.revenue) }}</td>
-              <td class="num money hide-md">{{ rp(r.stats.discountGiven) }}</td>
+              <td class="num money">{{ refNums(r.id).newAccounts }}</td>
+              <td class="num money">{{ refNums(r.id).signups - refNums(r.id).newAccounts }}</td>
+              <td class="num money">{{ refNums(r.id).buyers }}</td>
+              <td class="num money hide-sm">{{ refNums(r.id).paidUses }}</td>
+              <td class="num money hide-md">{{ rp(refNums(r.id).revenue) }}</td>
+              <td class="num money">
+                {{ rp(refNums(r.id).commission) }}
+                <span class="block text-[12px] text-muted">{{ r.commissionPercent == null ? 'belum diatur' : `${r.commissionPercent}%` }}</span>
+              </td>
+              <td class="num money" :class="{ 'text-warn-fg font-700': owed(r.id) > 0 }">{{ owed(r.id) > 0 ? rp(owed(r.id)) : refNums(r.id).commission > 0 ? 'Lunas' : '–' }}</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="text-[12.5px] text-muted">Akun baru: dibuat paling lama 24 jam sebelum datang lewat kode. Komisi sebaiknya dihitung dari pemakaian (pembayaran), bukan pendaftaran.</p>
+      <p class="text-[12.5px] text-muted">Angka untuk {{ periodLabel }}. Akun baru: dibuat paling lama 24 jam sebelum datang lewat kode. Komisi dihitung dari yang dibayar pembeli dengan kode partner, dengan persen yang berlaku saat pembelian.</p>
     </template>
 
     <!-- code drawer -->
     <CoreDialog v-model:open="codeOpen" :title="editingCode ? editingCode.code : 'Kode baru'" :width="560">
-      <div v-if="editingCode" class="pm-stats">
-        <div><dt>Pemakaian</dt><dd>{{ editingCode.stats.paidUses }}</dd></div>
-        <div><dt>Pembeli</dt><dd>{{ editingCode.stats.buyers }}</dd></div>
-        <div><dt>Pendapatan</dt><dd>{{ rp(editingCode.stats.revenue) }}</dd></div>
-        <div><dt>Diskon</dt><dd>{{ rp(editingCode.stats.discountGiven) }}</dd></div>
-      </div>
+      <template v-if="editingCode">
+        <p class="pm-cap">{{ periodLabel }}</p>
+        <div class="pm-stats">
+          <div><dt>Pemakaian</dt><dd>{{ codeNums(editingCode.id).paidUses }}</dd></div>
+          <div><dt>Pembeli</dt><dd>{{ codeNums(editingCode.id).buyers }}</dd></div>
+          <div><dt>Pendapatan</dt><dd>{{ rp(codeNums(editingCode.id).revenue) }}</dd></div>
+          <div><dt>Diskon</dt><dd>{{ rp(codeNums(editingCode.id).discountGiven) }}</dd></div>
+        </div>
+      </template>
       <AdminPromoCodeForm :code="editingCode" :referrers="referrers" :preset-referrer="presetReferrer" @saved="codeSaved" @cancel="codeOpen = false" />
       <div v-if="editingCode" class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-sand-line">
         <CoreButton variant="ghost" @click="copyLink(editingCode)"><i class="i-lucide-link text-[14px]" aria-hidden="true" /> Salin link</CoreButton>
@@ -270,11 +327,12 @@ const SOCIAL_URL: Record<string, (h: string) => string> = {
     <!-- referrer drawer -->
     <CoreDialog v-model:open="refOpen" :title="editingRef ? editingRef.name : 'Referral baru'" :width="560">
       <template v-if="editingRef">
+        <p class="pm-cap">{{ periodLabel }}</p>
         <div class="pm-stats">
-          <div><dt>Akun baru</dt><dd>{{ editingRef.stats.newAccounts }}</dd></div>
-          <div><dt>Akun lama</dt><dd>{{ editingRef.stats.signups - editingRef.stats.newAccounts }}</dd></div>
-          <div><dt>Pembeli</dt><dd>{{ editingRef.stats.buyers }}</dd></div>
-          <div><dt>Pendapatan</dt><dd>{{ rp(editingRef.stats.revenue) }}</dd></div>
+          <div><dt>Akun baru</dt><dd>{{ refNums(editingRef.id).newAccounts }}</dd></div>
+          <div><dt>Akun lama</dt><dd>{{ refNums(editingRef.id).signups - refNums(editingRef.id).newAccounts }}</dd></div>
+          <div><dt>Pembeli</dt><dd>{{ refNums(editingRef.id).buyers }}</dd></div>
+          <div><dt>Pendapatan</dt><dd>{{ rp(refNums(editingRef.id).revenue) }}</dd></div>
         </div>
         <div v-if="Object.keys(editingRef.socials).length" class="flex flex-wrap gap-2 mb-4">
           <a v-for="(h, k) in editingRef.socials" :key="k" :href="SOCIAL_URL[k]?.(h!)" target="_blank" rel="noopener" class="pm-social">{{ k }}: {{ h }}</a>
@@ -293,6 +351,7 @@ const SOCIAL_URL: Record<string, (h: string) => string> = {
           </li>
         </ul>
         <p v-else class="text-[14px] text-muted mb-6">Belum ada kode.</p>
+        <AdminPromoLedger :referrer="editingRef" class="mb-6" @changed="ledgerChanged" />
         <h3 class="font-700 text-[15px] mb-3">Data referral</h3>
       </template>
       <AdminPromoReferrerForm :referrer="editingRef" @saved="refSaved" @cancel="refOpen = false" />
@@ -304,6 +363,15 @@ const SOCIAL_URL: Record<string, (h: string) => string> = {
 </template>
 
 <style scoped>
+.pm-month { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.pm-select { min-height: 40px; padding-right: 32px; min-width: 170px; }
+.pm-warn { font-size: 13.5px; color: var(--warn-fg); background: var(--warn-bg); border-radius: 10px; padding: 10px 12px; }
+.pm-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.pm-sum > div { background: #fff; border: 1px solid var(--sand-line-2); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pm-sum dt { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pm-sum dd { font-family: var(--font-display, inherit); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pm-sum span { font-size: 12.5px; color: var(--ink-2); }
+.pm-cap { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 .pm-seg { display: inline-flex; padding: 3px; background: #F1ECDF; border-radius: 999px; }
 .pm-seg button { min-height: 38px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
 .pm-seg button b { margin-left: 4px; font-weight: 800; color: var(--muted); }

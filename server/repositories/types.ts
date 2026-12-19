@@ -5,7 +5,7 @@
  * the natural realization of "JSONB whole-doc + patchTrip".
  */
 import type { BillingPeriod, PlanId, Subscription } from '../../shared/utils/plans'
-import type { PromoCode, PromoCodeInput, PromoCodeStats, PromoReason, Referrer, ReferrerInput, ReferrerStats } from '../../shared/utils/promo'
+import type { LedgerMonth, Payout, PayoutInput, PromoCode, PromoCodeInput, PromoCodeStats, PromoReason, PromoReport, Referrer, ReferrerInput, ReferrerStats } from '../../shared/utils/promo'
 
 export type TripData = Record<string, unknown> & { id: string }
 
@@ -234,6 +234,14 @@ export interface PromoRepository {
   createReferrer(input: ReferrerInput): Promise<Referrer>
   updateReferrer(id: string, input: ReferrerInput): Promise<Referrer>
   deleteReferrer(id: string): Promise<void>
+
+  /** Every count for a WIB month (YYYY-MM-01), or all time when null. */
+  report(month: string | null): Promise<PromoReport>
+  /** One partner month by month, newest first. */
+  ledger(referrerId: string): Promise<LedgerMonth[]>
+  listPayouts(referrerId: string): Promise<Payout[]>
+  createPayout(referrerId: string, input: PayoutInput, createdBy: string): Promise<Payout>
+  deletePayout(referrerId: string, id: string): Promise<void>
 }
 
 /** Admin write refused by a database rule. */

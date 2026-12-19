@@ -39,6 +39,8 @@ beforeAll(async () => {
   for (const f of ['0007_subscriptions.sql', '0008_subscription_details.sql', '0013_promo_codes.sql']) await db.exec(MIG(f))
   // safe to run again
   await db.exec(MIG('0013_promo_codes.sql'))
+  await db.exec(MIG('0014_promo_monthly.sql'))
+  await db.exec(MIG('0014_promo_monthly.sql'))
 }, 30_000)
 
 describe('price', () => {
@@ -169,5 +171,74 @@ describe('rules on the tables', () => {
     }
     const r = (await db.query<Record<string, unknown>>(`select * from public.promo_referrer_stats where referrer_id = $1`, [ref])).rows[0]!
     expect(r).toMatchObject({ codes: 2, paid_uses: 3, buyers: 2, revenue: 18000 * 2 + 15000, discount_given: 2000 * 2 + 5000, signups: 2, new_accounts: 1 })
+  })
+})
+
+describe('monthly report, commission and transfers (0014)', () => {
+  const report = async (month: string | null) => (await db.query<{ r: any }>(`select public.promo_report($1::date) r`, [month])).rows[0]!.r
+  const pay = (id: string, at: string) => exec(`update public.billing_orders set status = 'paid', paid_at = $2 where id = $1`, [id, at])
+
+  it('counts by WIB month, snapshots the commission percent, and nets transfers', async () => {
+    const ref = (await db.query<{ id: string }>(`insert into public.referrers (name, commission_percent) values ('Bayu', 20) returning id`)).rows[0]!.id
+    const codeId = await code({ code: 'BAYU10', name: 't', discount_type: 'percent', discount_value: 10, referrer_id: ref, max_uses_per_user: null })
+    const a = await user()
+    const b = await user()
+    // 31 May 17:30 UTC = 1 Jun 00:30 WIB: June
+    const o1 = await order('BAYU10', a, 'plus', '1m', 34000) as { order_id: string }
+    await pay(o1.order_id, '2025-05-31T17:30:00Z')
+    // the percent changes to 10: the first order keeps 20
+    await exec(`update public.referrers set commission_percent = 10 where id = $1`, [ref])
+    const o2 = await order('BAYU10', b, 'lite', '1m', 20000) as { order_id: string }
+    await pay(o2.order_id, '2025-05-15T03:00:00Z')
+    const o3 = await order('BAYU10', b, 'premium', '1m', 59000) as { order_id: string } // never paid
+    expect(o3.order_id).toBeTruthy()
+    // a payment without any code, in June
+    await exec(`insert into public.billing_orders (id, user_id, plan, period, amount, status, paid_at) values ('KLNDPLAIN', $1, 'lite', '1m', 20000, 'paid', '2025-06-05T03:00:00Z')`, [a])
+
+    const pct = (await db.query<{ commission_percent: string }>(`select commission_percent from public.billing_orders where id = $1`, [o1.order_id])).rows[0]!.commission_percent
+    expect(Number(pct)).toBe(20)
+
+    const jun = await report('2025-06-01')
+    // 34.000 − 10% = 30.600; commission 20% = 6.120
+    expect(jun.referrers[ref]).toMatchObject({ paidUses: 1, buyers: 1, revenue: 30600, discountGiven: 3400, commission: 6120, paidOut: 0 })
+    expect(jun.codes[codeId]).toMatchObject({ paidUses: 1, revenue: 30600, commission: 6120 })
+    expect(jun.summary).toMatchObject({ orders: 2, revenue: 50600, codeOrders: 1, codeRevenue: 30600, discount: 3400, commission: 6120 })
+
+    const may = await report('2025-05-01')
+    // 20.000 − 10% = 18.000; commission 10% = 1.800
+    expect(may.referrers[ref]).toMatchObject({ paidUses: 1, revenue: 18000, commission: 1800 })
+    expect(may.summary).toMatchObject({ orders: 1, revenue: 18000 })
+
+    // two sign-ups came through the code (both in the current month)
+    const now = await report(null)
+    expect(now.referrers[ref]).toMatchObject({ paidUses: 2, buyers: 2, revenue: 48600, commission: 7920, signups: 2 })
+    expect(now.months).toEqual(expect.arrayContaining(['2025-06-01', '2025-05-01']))
+
+    // transfers: part of June's commission
+    await exec(`insert into public.referral_payouts (referrer_id, month, amount, paid_on, method) values ($1, '2025-06-01', 5000, '2027-01-05', 'BCA')`, [ref])
+    expect((await report('2025-06-01')).referrers[ref]).toMatchObject({ commission: 6120, paidOut: 5000 })
+    expect((await report(null)).summary.paidOut).toBe(5000)
+    const ledger = (await db.query<{ r: any }>(`select public.referrer_ledger($1) r`, [ref])).rows[0]!.r
+    expect(ledger).toEqual([
+      { month: '2025-06-01', paidUses: 1, revenue: 30600, commission: 6120, paidOut: 5000 },
+      { month: '2025-05-01', paidUses: 1, revenue: 18000, commission: 1800, paidOut: 0 },
+    ])
+
+    // a transfer must be for a whole month and a positive amount; a partner with transfers can't be deleted
+    await expect(exec(`insert into public.referral_payouts (referrer_id, month, amount, paid_on) values ($1, '2026-12-05', 1, '2027-01-05')`, [ref])).rejects.toThrow()
+    await expect(exec(`insert into public.referral_payouts (referrer_id, month, amount, paid_on) values ($1, '2025-06-01', 0, '2027-01-05')`, [ref])).rejects.toThrow()
+    await exec(`delete from public.promo_codes where id = $1`, [codeId]).catch(() => {})
+    await expect(exec(`delete from public.referrers where id = $1`, [ref])).rejects.toThrow()
+  })
+
+  it('a partner without a percent earns nothing until one is set, then their earlier orders use it', async () => {
+    const ref = (await db.query<{ id: string }>(`insert into public.referrers (name) values ('Tanpa persen') returning id`)).rows[0]!.id
+    await code({ code: 'NOPCT', name: 't', discount_type: 'amount', discount_value: 1000, referrer_id: ref })
+    const u = await user()
+    const o = await order('NOPCT', u) as { order_id: string }
+    await pay(o.order_id, '2026-10-10T03:00:00Z')
+    expect((await report('2026-10-01')).referrers[ref]).toMatchObject({ revenue: 19000, commission: 0 })
+    await exec(`update public.referrers set commission_percent = 15 where id = $1`, [ref])
+    expect((await report('2026-10-01')).referrers[ref]).toMatchObject({ commission: 2850 })
   })
 })

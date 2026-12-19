@@ -16,6 +16,8 @@ export interface Referrer {
   phone: string | null
   socials: Partial<Record<Social, string>>
   note: string | null
+  /** share of what a buyer paid with this partner's codes, 0–100; null = not agreed yet */
+  commissionPercent: number | null
   createdAt: string
 }
 export interface ReferrerStats {
@@ -82,6 +84,64 @@ export interface ReferrerInput {
   phone: string | null
   socials: Partial<Record<Social, string>>
   note: string | null
+  commissionPercent: number | null
+}
+
+/* ---- monthly report (0014) ---- */
+
+/** Counts for one month or all time. Money is what buyers paid (after discount); paid orders only. */
+export interface ReportCounts {
+  paidUses: number
+  buyers: number
+  revenue: number
+  discountGiven: number
+  commission: number
+  signups: number
+  newAccounts: number
+}
+export interface PromoReport {
+  /** first days of WIB months that have anything, newest first (YYYY-MM-01) */
+  months: string[]
+  summary: { orders: number; buyers: number; revenue: number; codeOrders: number; codeRevenue: number; discount: number; commission: number; paidOut: number; signups: number; newAccounts: number }
+  codes: Record<string, ReportCounts>
+  referrers: Record<string, ReportCounts & { paidOut: number }>
+}
+/** One partner, one month. */
+export interface LedgerMonth { month: string; paidUses: number; revenue: number; commission: number; paidOut: number }
+/** A transfer of commission to a partner. */
+export interface Payout {
+  id: string
+  referrerId: string
+  /** the month it pays for, YYYY-MM-01 */
+  month: string
+  amount: number
+  /** when the money was sent, YYYY-MM-DD */
+  paidOn: string
+  method: string | null
+  reference: string | null
+  note: string | null
+  createdAt: string
+}
+export type PayoutInput = Omit<Payout, 'id' | 'referrerId' | 'createdAt'>
+
+export const isMonth = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])-01$/.test(s)
+/** The WIB month (YYYY-MM-01) a moment falls in. */
+export function wibMonth(at: Date | string = new Date()): string {
+  return new Date(new Date(at).getTime() + 7 * 3600_000).toISOString().slice(0, 7) + '-01'
+}
+/** "Desember 2026" */
+export const monthLabel = (month: string, locale = 'id-ID') =>
+  new Date(month + 'T00:00:00Z').toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+export function validatePayoutInput(i: PayoutInput): Record<string, string> {
+  const e: Record<string, string> = {}
+  if (!isMonth(i.month)) e.month = 'Pilih bulan'
+  if (!Number.isInteger(i.amount) || i.amount <= 0 || i.amount > 1_000_000_000) e.amount = 'Jumlah harus lebih dari 0'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(i.paidOn || '') || Number.isNaN(Date.parse(i.paidOn))) e.paidOn = 'Tanggal transfer wajib'
+  if (i.method && i.method.length > 60) e.method = 'Maksimal 60 karakter'
+  if (i.reference && i.reference.length > 120) e.reference = 'Maksimal 120 karakter'
+  if (i.note && i.note.length > 300) e.note = 'Maksimal 300 karakter'
+  return e
 }
 
 /** Why a code can't be used, as promo_check reports it. */
@@ -172,6 +232,7 @@ export function validateReferrerInput(i: ReferrerInput): Record<string, string> 
   if (i.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.email.trim())) e.email = 'Email tidak valid'
   if (i.phone && i.phone.trim().length > 30) e.phone = 'Maksimal 30 karakter'
   if (i.note && i.note.length > 500) e.note = 'Maksimal 500 karakter'
+  if (i.commissionPercent != null && (!Number.isFinite(i.commissionPercent) || i.commissionPercent < 0 || i.commissionPercent > 100 || Math.round(i.commissionPercent * 100) !== i.commissionPercent * 100)) e.commissionPercent = 'Antara 0 dan 100, maksimal 2 angka desimal'
   for (const [k, v] of Object.entries(i.socials || {})) {
     if (!(SOCIALS as readonly string[]).includes(k)) e.socials = 'Media sosial tidak dikenal'
     else if (v && (v.length > 60 || /\s/.test(v))) e.socials = 'Nama akun tanpa spasi, maksimal 60 karakter'
