@@ -1,0 +1,67 @@
+{
+  "order": {
+    "invoice_number": "INV-1781838439",
+    "amount": 102
+  },
+  "customer": {
+    "name": "REDACTED",
+    "email": "REDACTED"
+  },
+  "transaction": {
+    "type": "SALE",
+    "status": "SUCCESS",
+    "date": "2026-06-19T03:15:26Z",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "CREDIT_CARD"
+  },
+  "acquirer": {
+    "id": "BANK_CIMB"
+  },
+  "channel": {
+    "id": "CREDIT_CARD",
+    "name": "REDACTED"
+  },
+  "additional_info": {
+    "origin": {
+      "source": "direct",
+      "system": "mid-jokul-checkout-system",
+      "product": "CHECKOUT",
+      "apiFormat": "JOKUL"
+    },
+    "line_items": [
+      {
+        "name": "REDACTED",
+        "price": "102",
+        "quantity": 1
+      }
+    ]
+  },
+  "authorize_id": "16920747459243358",
+  "card_payment": {
+    "masked_card_number": "REDACTED",
+    "approval_code": "REDACTED",
+    "response_code": "00",
+    "response_message": "Approved",
+    "issuer": "PT BANK CENTRAL ASIA Tbk",
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "BANK_CIMB"
+      },
+      {
+        "name": "REDACTED",
+        "value": "CN910090481"
+      }
+    ],
+    "brand": "MASTER",
+    "authentication_id": "fce40e9221ed8c263f0922f9efaad7c1562f409cc260418235ac5cc0975451dd",
+    "three_d_secure_status": "TRUE",
+    "cardholder_name": "REDACTED"
+  },
+  "verification": {
+    "status": "APPROVE",
+    "reason": "Decision BIN Indonesia & 3D Secure"
+  }
+}

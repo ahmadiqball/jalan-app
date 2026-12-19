@@ -1,0 +1,42 @@
+{
+  "service": {
+    "id": "EMONEY"
+  },
+  "acquirer": {
+    "id": "SHOPEE_PAY"
+  },
+  "channel": {
+    "id": "EMONEY_SHOPEE_PAY"
+  },
+  "order": {
+    "invoice_number": "INV-20210124-0001",
+    "amount": 150000
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2021-07-09T02:06:14Z",
+    "original_request_id": "REDACTED"
+  },
+  "shopeepay_configuration": {
+    "merchant_ext_id": "REDACTED",
+    "store_ext_id": "99012984"
+  },
+  "shopeepay_payment": {
+    "transaction_status": "3",
+    "transaction_message": "SUCCESS",
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "INV-20210124-0001"
+      },
+      {
+        "name": "REDACTED",
+        "value": "5928618974087420594542231456745334310931540501886465026193020656"
+      },
+      {
+        "name": "REDACTED",
+        "value": "1933182965027045219980555801600298133716162755914500208775934992"
+      }
+    ]
+  }
+}

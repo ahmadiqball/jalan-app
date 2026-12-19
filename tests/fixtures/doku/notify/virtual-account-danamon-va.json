@@ -1,0 +1,56 @@
+{
+  "acquirer": {
+    "id": "BANK_DANAMON",
+    "name": "REDACTED"
+  },
+  "service": {
+    "id": "VIRTUAL_ACCOUNT",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_BANK_DANAMON",
+    "name": "REDACTED"
+  },
+  "order": {
+    "invoice_number": "INV-1635748123946513",
+    "amount": 20000
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "8922600000000063"
+  },
+  "virtual_account_payment": {
+    "reference_number": "REDACTED",
+    "date": "20211206152845",
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "AFNGf6wAWrFe2LSmpfXviRXYv7nPK1LOsao9TtLC"
+      },
+      {
+        "name": "REDACTED",
+        "value": "706913838473"
+      },
+      {
+        "name": "REDACTED",
+        "value": "Danamon"
+      },
+      {
+        "name": "REDACTED",
+        "value": "Payment Simulator for 8922600000000063"
+      },
+      {
+        "name": "REDACTED",
+        "value": "20000"
+      },
+      {
+        "name": "REDACTED",
+        "value": "20000"
+      }
+    ]
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "original_request_id": "REDACTED",
+    "date": "2021-12-06T08:28:45Z"
+  }
+}

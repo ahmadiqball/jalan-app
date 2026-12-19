@@ -42,7 +42,7 @@ export function dokuStatus(tx: DokuTransaction): PaymentStatus {
   const state = tx.transaction?.status === 'SUCCESS'
     ? 'paid'
     : tx.transaction?.status === 'EXPIRED' || tx.order?.status === 'ORDER_EXPIRED' ? 'failed' : 'pending'
-  return { orderId: tx.order?.invoice_number, amount: Number(tx.order?.amount), state, method: tx.channel?.id?.toLowerCase() }
+  return { orderId: tx.order?.invoice_number, amount: Number(tx.order?.amount), state, method: tx.channel?.id?.toLowerCase() || undefined }
 }
 
 /* ---- API ---- */

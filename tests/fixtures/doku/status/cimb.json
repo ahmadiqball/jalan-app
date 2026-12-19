@@ -1,0 +1,63 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQFBE21DD75287",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "type": "PAYMENT",
+    "date": "2026-12-15T13:23:00Z",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "VIRTUAL_ACCOUNT"
+  },
+  "acquirer": {
+    "id": "BANK_CIMB",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_BANK_CIMB"
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "1899000000160357",
+    "created_date": "20261215202350",
+    "expired_date": "20261215205346",
+    "reusable_status": false
+  },
+  "virtual_account_inquiry": {
+    "status": "USED",
+    "date": "20261215202346",
+    "channel_code": "ATM"
+  },
+  "virtual_account_payment": {
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "662cd83e-25c5-4f3a-9a7c-9dbd9a991e80"
+      },
+      {
+        "name": "REDACTED",
+        "value": "123.456.890.111"
+      }
+    ],
+    "date": "20261215202300",
+    "status": "SUCCESS"
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  }
+}

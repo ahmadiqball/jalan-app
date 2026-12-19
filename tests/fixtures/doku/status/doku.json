@@ -1,0 +1,73 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQEH2J05049124",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "type": "PAYMENT",
+    "date": "2026-12-15T13:23:10Z",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "VIRTUAL_ACCOUNT"
+  },
+  "acquirer": {
+    "id": "DOKU",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_DOKU"
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "8000000000026610",
+    "created_date": "20261215202250",
+    "expired_date": "20261215212306",
+    "reusable_status": false
+  },
+  "virtual_account_inquiry": {
+    "status": "USED",
+    "date": "20261215202306",
+    "systrace_number": "21509",
+    "reference_number": "REDACTED",
+    "channel_code": "",
+    "channel_name": "REDACTED"
+  },
+  "virtual_account_payment": {
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "32240"
+      },
+      {
+        "name": "REDACTED",
+        "value": "ef79959d7d9af47feb78f597925b788835262a97"
+      },
+      {
+        "name": "REDACTED",
+        "value": ""
+      }
+    ],
+    "channel_name": "REDACTED",
+    "reference_number": "REDACTED",
+    "systrace_number": "32240",
+    "date": "20261215202310",
+    "status": "SUCCESS"
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  }
+}

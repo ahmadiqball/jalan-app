@@ -1,0 +1,43 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQMT6D6DE3A812",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "PENDING",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "ONLINE_TO_OFFLINE"
+  },
+  "acquirer": {
+    "id": "ALFA",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "ONLINE_TO_OFFLINE_ALFA"
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  },
+  "online_to_offline_info": {
+    "created_date": "20261215202919",
+    "expired_date": "20261216202819",
+    "reusable_status": false,
+    "payment_code": "93",
+    "status": "ACTIVE"
+  }
+}

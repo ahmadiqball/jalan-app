@@ -1,0 +1,48 @@
+{
+  "service": {
+    "id": "ONLINE_TO_OFFLINE"
+  },
+  "acquirer": {
+    "id": "ALFA"
+  },
+  "channel": {
+    "id": "ONLINE_TO_OFFLINE_ALFA"
+  },
+  "order": {
+    "invoice_number": "INV-20210125-0001",
+    "amount": 150000
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2021-01-22T07:06:28Z",
+    "original_request_id": "REDACTED"
+  },
+  "online_to_offline_info": {
+    "payment_code": "8896512345678123"
+  },
+  "online_to_offline_payment": {
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "100001"
+      },
+      {
+        "name": "REDACTED",
+        "value": "10000232"
+      },
+      {
+        "name": "REDACTED",
+        "value": "c1aa04bf421e5b38c3d18933e9994d3f289def65"
+      }
+    ]
+  },
+  "additional_info": {
+    "insurance_info": {
+      "policy_type": "Dana Pendidikan",
+      "policy_number": "9090901234",
+      "policy_account_name": "REDACTED",
+      "policy_status": "aktif",
+      "bill_due_date": "21 May 2021"
+    }
+  }
+}

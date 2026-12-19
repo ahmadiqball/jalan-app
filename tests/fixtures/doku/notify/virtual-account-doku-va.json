@@ -1,0 +1,39 @@
+{
+  "service": {
+    "id": "VIRTUAL_ACCOUNT"
+  },
+  "acquirer": {
+    "id": "DOKU"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_DOKU"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2021-01-22T07:06:28Z",
+    "original_request_id": "REDACTED"
+  },
+  "order": {
+    "invoice_number": "INV-20210124-0001",
+    "amount": 150000
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "8000100000000323"
+  },
+  "virtual_account_payment": {
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "19832"
+      },
+      {
+        "name": "REDACTED",
+        "value": "d094700e379f0fb3b543e25c77f8e4b3e068f057"
+      },
+      {
+        "name": "REDACTED",
+        "value": ""
+      }
+    ]
+  }
+}

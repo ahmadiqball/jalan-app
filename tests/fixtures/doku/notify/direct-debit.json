@@ -1,0 +1,26 @@
+{
+  "order": {
+    "invoice_number": "INV-20210118-0001",
+    "amount": 90000
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2021-02-17T16:33:26.362464",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "DIRECT_DEBIT"
+  },
+  "acquirer": {
+    "id": "BRI"
+  },
+  "channel": {
+    "id": "DIRECT_DEBIT_BRI"
+  },
+  "card_payment": {
+    "masked_card_number": "REDACTED",
+    "response_code": "0000",
+    "response_message": "SUCCESS",
+    "payment_id": "510119432113"
+  }
+}

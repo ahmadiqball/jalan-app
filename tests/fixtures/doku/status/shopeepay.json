@@ -1,0 +1,56 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQTUH3A0F7CCF8",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2026-12-15T13:34:47Z",
+    "original_request_id": "REDACTED"
+  },
+  "acquirer": {
+    "id": "SHOPEE_PAY",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "EMONEY_SHOPEE_PAY"
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  },
+  "shopeepay_payment": {
+    "status": "SUCCESS",
+    "date": "20261215203447",
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "KLNDMXOQTUH3A0F7CCF8"
+      },
+      {
+        "name": "REDACTED",
+        "value": "7726425235433781100676755863928907278898147119778358800978008681"
+      },
+      {
+        "name": "REDACTED",
+        "value": "7728885441466792940209398966157378501575750303755235763581188146"
+      }
+    ]
+  },
+  "shopeepay_configuration": {
+    "store_ext_id": "BRN-REDACTED",
+    "merchant_ext_id": "REDACTED"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "service": {
+    "id": "VIRTUAL_ACCOUNT"
+  },
+  "acquirer": {
+    "id": "BNI"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_BNI"
+  },
+  "order": {
+    "invoice_number": "INV-1640337742",
+    "amount": 20000
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "8803300000000098",
+    "merchant_unique_reference": "REDACTED",
+    "billing_type": "FIXED",
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "3280300000000001234"
+      }
+    ]
+  },
+  "virtual_account_payment": {
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "11901640337564039UNIQUE_00003"
+      },
+      {
+        "name": "REDACTED",
+        "value": "228853"
+      }
+    ]
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2021-12-24T16:23:39Z",
+    "original_request_id": "REDACTED"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQNAXM43129CDF",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "PENDING",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "ONLINE_TO_OFFLINE"
+  },
+  "acquirer": {
+    "id": "INDOMARET",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "ONLINE_TO_OFFLINE_INDOMARET"
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  },
+  "online_to_offline_info": {
+    "created_date": "20261215202942",
+    "expired_date": "20261216202842",
+    "reusable_status": false,
+    "payment_code": "94786",
+    "status": "ACTIVE"
+  }
+}

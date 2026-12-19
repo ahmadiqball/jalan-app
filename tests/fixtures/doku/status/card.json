@@ -1,0 +1,69 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQS5L927C2CDBC",
+    "amount": 20000,
+    "status": "ORDER_GENERATED",
+    "currency": "IDR"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "type": "SALE",
+    "date": "2026-12-15T13:33:44Z",
+    "original_request_id": "REDACTED",
+    "state": "PAYMENT_DONE"
+  },
+  "service": {
+    "id": "CREDIT_CARD"
+  },
+  "acquirer": {
+    "id": "BANK_MANDIRI",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "CREDIT_CARD"
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  },
+  "card_payment": {
+    "card_masked": "REDACTED",
+    "approval_code": "REDACTED",
+    "response_code": "00",
+    "response_message": "PAYMENT APPROVED",
+    "type": "SALE",
+    "acquiring_off_us_status": "FALSE",
+    "request_id": "REDACTED",
+    "card_type": "Debit",
+    "three_dsecure_status": "TRUE",
+    "issuer": "PT BANK MANDIRI (PERSERO) Tbk",
+    "transaction_status": "SUCCESS",
+    "brand": "VISA",
+    "date": "2026-12-15T13:33:44Z",
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "527120875927313"
+      },
+      {
+        "name": "REDACTED",
+        "value": "BANK_MANDIRI"
+      },
+      {
+        "name": "REDACTED",
+        "value": "90648407"
+      }
+    ]
+  }
+}

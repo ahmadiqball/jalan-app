@@ -1,0 +1,40 @@
+{
+  "service": {
+    "id": "PEER_TO_PEER"
+  },
+  "acquirer": {
+    "id": "AKULAKU"
+  },
+  "channel": {
+    "id": "PEER_TO_PEER_AKULAKU"
+  },
+  "order": {
+    "invoice_number": "INV-20210707-0001",
+    "amount": 90000
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2021-07-07T08:48:42Z",
+    "original_request_id": "REDACTED"
+  },
+  "peer_to_peer_info": {
+    "virtual_account_number": "2900800000000003",
+    "created_date": "20200313095850",
+    "expired_date": "20200313155850",
+    "status": "SUCCESS",
+    "merchant_unique_reference": "REDACTED",
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "BRN-0288-1654748429432TEST-ABC-768"
+      },
+      {
+        "name": "REDACTED",
+        "value": "BRN-0288-1654748429432TEST-ABC-768"
+      }
+    ]
+  },
+  "payment": {
+    "merchant_unique_reference": "REDACTED"
+  }
+}

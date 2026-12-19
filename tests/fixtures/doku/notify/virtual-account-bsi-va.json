@@ -1,0 +1,39 @@
+{
+  "service": {
+    "id": "VIRTUAL_ACCOUNT"
+  },
+  "acquirer": {
+    "id": "BANK_SYARIAH_MANDIRI"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_BANK_SYARIAH_MANDIRI"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2021-01-27T06:00:20Z",
+    "original_request_id": "REDACTED"
+  },
+  "order": {
+    "invoice_number": "INV-20210124-0001",
+    "amount": 150000
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "6059000000000205"
+  },
+  "virtual_account_payment": {
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": ""
+      },
+      {
+        "name": "REDACTED",
+        "value": "1232990188"
+      },
+      {
+        "name": "REDACTED",
+        "value": "6019"
+      }
+    ]
+  }
+}

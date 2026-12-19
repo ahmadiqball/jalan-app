@@ -1,0 +1,69 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQGZQ2F1AFBCE6",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "type": "PAYMENT",
+    "date": "2026-12-15T13:25:08Z",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "VIRTUAL_ACCOUNT"
+  },
+  "acquirer": {
+    "id": "BANK_SYARIAH_MANDIRI",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_BANK_SYARIAH_MANDIRI"
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "6059000000520439",
+    "created_date": "20261215202448",
+    "expired_date": "20261215212504",
+    "reusable_status": false
+  },
+  "virtual_account_inquiry": {
+    "status": "SUCCESS",
+    "date": "20261215202504",
+    "systrace_number": "15531"
+  },
+  "virtual_account_payment": {
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": ""
+      },
+      {
+        "name": "REDACTED",
+        "value": "60939872"
+      },
+      {
+        "name": "REDACTED",
+        "value": "6019"
+      }
+    ],
+    "reference_number": "REDACTED",
+    "systrace_number": "13957",
+    "date": "20261215202508",
+    "status": "SUCCESS"
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  }
+}

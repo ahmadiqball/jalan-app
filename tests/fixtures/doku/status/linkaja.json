@@ -1,0 +1,24 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQRCCOD902C7F0",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "PENDING",
+    "date": "2026-12-15T13:32:41Z",
+    "original_request_id": "REDACTED",
+    "amount_details": {
+      "currency": "IDR"
+    }
+  },
+  "service": {
+    "id": ""
+  },
+  "acquirer": {
+    "id": ""
+  },
+  "channel": {
+    "id": ""
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "service": {
+    "id": "VIRTUAL_ACCOUNT"
+  },
+  "acquirer": {
+    "id": "CIMB"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_BANK_CIMB"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2020-08-11T09:06:18Z",
+    "original_request_id": "REDACTED"
+  },
+  "order": {
+    "invoice_number": "INV-20210124-0001",
+    "amount": 150000
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "1236260000000004"
+  },
+  "virtual_account_payment": {
+    "identifier": [
+      {
+        "name": "REDACTED",
+        "value": "127503812"
+      },
+      {
+        "name": "REDACTED",
+        "value": "1"
+      }
+    ]
+  }
+}

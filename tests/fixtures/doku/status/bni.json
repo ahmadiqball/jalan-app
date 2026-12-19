@@ -1,0 +1,42 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQHU8H010BD3BD",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "PENDING",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "VIRTUAL_ACCOUNT"
+  },
+  "acquirer": {
+    "id": "BNI",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "VIRTUAL_ACCOUNT_BNI"
+  },
+  "virtual_account_info": {
+    "virtual_account_number": "8803300000125971",
+    "created_date": "20261215202527",
+    "expired_date": "20261216202427",
+    "reusable_status": false
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  }
+}

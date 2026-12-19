@@ -1,0 +1,61 @@
+{
+  "order": {
+    "invoice_number": "KLNDMXOQNYJXC5B0D6B4",
+    "amount": 20000,
+    "status": "ORDER_GENERATED"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2026-12-15T13:30:18Z",
+    "original_request_id": "REDACTED"
+  },
+  "service": {
+    "id": "EMONEY"
+  },
+  "acquirer": {
+    "id": "OVO",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "EMONEY_OVO"
+  },
+  "additional_info": {
+    "origin": {
+      "product": "CHECKOUT",
+      "system": "mid-jokul-checkout-system",
+      "api_format": "JOKUL",
+      "source": "direct"
+    },
+    "line_items": [
+      {
+        "quantity": 1,
+        "price": "20000",
+        "name": "REDACTED"
+      }
+    ]
+  },
+  "ovo_payment": {
+    "status": "SUCCESS",
+    "date": "20261215203018",
+    "batch_number": 3701,
+    "trace_number": 4051054,
+    "reference_number": "REDACTED",
+    "approval_code": "REDACTED",
+    "response_code": "00",
+    "cash_used": 20000,
+    "cash_balance": 9980000,
+    "ovo_points_used": 0,
+    "ovo_points_balance": 10000000,
+    "ovo_points_earned": 0
+  },
+  "ovo_configuration": {
+    "store_code": "DOKUOVO8223",
+    "mid": "035690792971275",
+    "merchant_id": "REDACTED",
+    "tid": "64009834"
+  },
+  "ovo_info": {
+    "ovo_account_name": "REDACTED",
+    "ovo_id": "REDACTED"
+  }
+}

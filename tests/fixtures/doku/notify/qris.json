@@ -1,0 +1,54 @@
+{
+  "service": {
+    "id": "QRIS",
+    "name": "REDACTED"
+  },
+  "acquirer": {
+    "id": "DOKU",
+    "name": "REDACTED"
+  },
+  "channel": {
+    "id": "QRIS_DOKU",
+    "name": "REDACTED"
+  },
+  "customer": {
+    "doku_id": "REDACTED",
+    "name": "REDACTED",
+    "email": "REDACTED",
+    "phone": "REDACTED"
+  },
+  "order": {
+    "invoice_number": "5ffa5675bb114404a4e426241cf05be0",
+    "amount": 20000
+  },
+  "emoney_payment": {
+    "account_id": "REDACTED",
+    "approval_code": "REDACTED"
+  },
+  "transaction": {
+    "status": "SUCCESS",
+    "date": "2025-06-20T04:26:26Z"
+  },
+  "additional_info": {
+    "postalCode": "13120",
+    "feeType": "1",
+    "settlement": [
+      {
+        "bank_account_settlement_id": "SBA-0001-123123123",
+        "value": 10,
+        "type": "PERCENTAGE"
+      },
+      {
+        "bank_account_settlement_id": "SBS-0002-321321321",
+        "value": 90,
+        "type": "PERCENTAGE"
+      }
+    ],
+    "origin": {
+      "product": "QRIS",
+      "system": "snap-adapter",
+      "apiFormat": "SNAP",
+      "source": "DIRECT"
+    }
+  }
+}
