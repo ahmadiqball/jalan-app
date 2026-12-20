@@ -73,7 +73,7 @@ async function del() {
           <span v-for="c in rideChips" :key="c.id" class="inline-flex items-center gap-[5px] rounded-pill bg-sand-100 px-[9px] py-[2px] text-[12px] font-600 text-ink-2">
             <i :class="c.icon" class="text-[13px] text-teal-700" aria-hidden="true" />{{ c.label }}
           </span>
-          <span v-if="missing" class="inline-flex items-center rounded-pill bg-warn-bg px-[9px] py-[2px] text-[12px] font-700 text-warn-fg">{{ missing }} belum dapat kendaraan</span>
+          <span v-if="missing" class="inline-flex items-center gap-1 text-[12px] font-700 text-warn-fg"><i class="i-lucide-user-x text-[13px]" aria-hidden="true" />{{ missing }} belum dapat kendaraan</span>
         </div>
         <div v-if="missingWhy || missingCredit" class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-[12px] font-600 text-warn-fg">
           <span v-if="missingWhy" class="inline-flex items-center gap-1"><i class="i-lucide-alert-circle text-[14px]" aria-hidden="true" /> "Kenapa ke sini" belum diisi</span>

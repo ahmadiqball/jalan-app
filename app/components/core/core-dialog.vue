@@ -35,6 +35,8 @@ const widthVar = computed(() => ({ '--dlg-w': props.width + 'px' }))
         <div class="mx-auto mt-[8px] mb-[2px] h-1 w-10 rounded-full bg-sand-line2 md:hidden" />
         <div class="flex items-center justify-between p-[14px_18px] md:p-[20px_24px] border-b border-sand-line shrink-0">
           <DialogTitle class="font-display text-[20px] md:text-[20px] font-600">{{ title }}</DialogTitle>
+          <!-- header actions sit beside the close button -->
+          <div v-if="$slots.actions" class="ml-auto mr-2 flex items-center gap-2"><slot name="actions" /></div>
           <DialogClose :aria-label="$t('confirm.close')" class="relative w-[32px] h-[32px] rounded-full bg-white border border-sand-line flex items-center justify-center text-ink-2 hover:border-teal-600 active:bg-sand-100 after:content-[''] after:absolute after:-inset-[6px]">
             <i class="i-lucide-x text-[16px]" />
           </DialogClose>
@@ -59,6 +61,8 @@ const widthVar = computed(() => ({ '--dlg-w': props.width + 'px' }))
           <div class="mx-auto mt-[8px] mb-[2px] h-1 w-10 rounded-full bg-sand-line2 sm:hidden" />
           <div class="flex items-center justify-between p-[14px_18px] sm:p-[20px_24px] border-b border-sand-line shrink-0">
             <DialogTitle class="font-display text-[20px] sm:text-[20px] font-600">{{ title }}</DialogTitle>
+            <!-- header actions sit beside the close button -->
+            <div v-if="$slots.actions" class="ml-auto mr-2 flex items-center gap-2"><slot name="actions" /></div>
             <DialogClose :aria-label="$t('confirm.close')" class="relative w-[32px] h-[32px] rounded-full bg-white border border-sand-line flex items-center justify-center text-ink-2 hover:border-teal-600 active:bg-sand-100 after:content-[''] after:absolute after:-inset-[6px]">
               <i class="i-lucide-x text-[16px]" />
             </DialogClose>

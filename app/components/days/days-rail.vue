@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Day } from '~/types/domain'
 import { shortRp } from '~/utils/format'
-import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from 'reka-ui'
 
 const props = withDefaults(defineProps<{ days: Day[]; selected: number; stickyTop?: number; counts?: string[] }>(), { stickyTop: 0 })
 /** move: the plan of day `from` goes to date `to` (the dates themselves stay put) */
@@ -58,102 +57,183 @@ function onDragEnd() { dragFrom.value = -1; dropAt.value = -1 }
 // a line only where the day would actually move to (not right around itself)
 const lineAt = computed(() => (dropAt.value < 0 || dropAt.value === dragFrom.value || dropAt.value === dragFrom.value + 1 ? -1 : dropAt.value))
 
-// phone: reordering lives in a bottom sheet opened from the day picker
+/* phone: the day button opens a bottom sheet to pick a day; "Ubah urutan" in its
+ * header turns the same sheet into the reorder list (drag by the grip, or chevrons) */
+const sheet = ref(false)
 const sorting = ref(false)
+watch(sheet, (v) => { if (!v) { sorting.value = false; endTouchDrag() } })
+function pick(i: number) { emit('select', i); sheet.value = false }
+function addDay() { emit('add'); sheet.value = false }
+
+/* touch drag by the grip (pointer events: browser drag-and-drop doesn't do touch).
+ * The grip has touch-action:none, so only it drags; the rest of the list scrolls. */
+const list = ref<HTMLElement>()
+const tFrom = ref(-1)
+const tTo = ref(-1)
+const tDy = ref(0)
+let startY = 0
+let scrollStart = 0
+// the sheet's body is what scrolls (CoreDialog), not the list itself
+const scroller = () => list.value?.closest<HTMLElement>('.overflow-y-auto') ?? null
+function onGripDown(e: PointerEvent, i: number) {
+  if (e.button !== 0 && e.pointerType === 'mouse') return
+  e.preventDefault()
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  tFrom.value = i
+  tTo.value = i
+  tDy.value = 0
+  startY = e.clientY
+  scrollStart = scroller()?.scrollTop ?? 0
+}
+function onGripMove(e: PointerEvent) {
+  const sc = scroller()
+  if (tFrom.value < 0 || !list.value || !sc) return
+  // nudge the sheet when the finger reaches its top or bottom edge
+  const box = sc.getBoundingClientRect()
+  if (e.clientY < box.top + 40) sc.scrollTop -= 8
+  else if (e.clientY > box.bottom - 40) sc.scrollTop += 8
+  tDy.value = e.clientY - startY + (sc.scrollTop - scrollStart)
+  // landing index = how many other rows have their middle above the finger
+  let n = 0
+  list.value.querySelectorAll<HTMLElement>('[data-sort-row]').forEach((el) => {
+    if (Number(el.dataset.sortRow) === tFrom.value) return
+    const r = el.getBoundingClientRect()
+    if (r.top + r.height / 2 < e.clientY) n++
+  })
+  tTo.value = n
+}
+function onGripUp() {
+  const from = tFrom.value
+  const to = tTo.value
+  endTouchDrag()
+  if (from >= 0 && to >= 0 && to !== from) move(from, to, 'sheet')
+}
+function endTouchDrag() { tFrom.value = -1; tTo.value = -1; tDy.value = 0 }
+// where the landing line shows, in rows as they are now: before row k, or after the last
+const tLine = computed(() => {
+  if (tFrom.value < 0 || tTo.value === tFrom.value) return { before: -1, after: false }
+  const others = props.days.map((_, i) => i).filter((i) => i !== tFrom.value)
+  return tTo.value < others.length ? { before: others[tTo.value]!, after: false } : { before: -1, after: true }
+})
 </script>
 
 <template>
-  <!-- mobile: compact day dropdown -->
-  <div class="w-full md:hidden">
-    <DropdownMenuRoot>
-      <DropdownMenuTrigger class="w-full flex items-center justify-between gap-2 bg-white border border-sand-line2 rounded-field px-[14px] py-[10px] outline-none data-[state=open]:border-teal-600">
-        <span class="flex items-center gap-[10px] min-w-0 text-left">
-          <i class="i-lucide-calendar-days text-[16px] text-teal-700 shrink-0" />
-          <span class="min-w-0">
-            <span class="block money text-[12px] text-muted leading-none">{{ currentDay?.date }}</span>
-            <span class="block text-[14px] font-700 truncate leading-tight">{{ dayName(currentDay, selected) }}</span>
-          </span>
+  <!-- mobile: the day button opens a bottom sheet (a dropdown sank below the fold
+       on long trips); reordering happens in the same sheet -->
+  <div
+    class="day-pin md:hidden sticky z-20 w-[calc(100%+16px)] -mx-2 px-2 py-[6px] -my-[6px] bg-white"
+    :style="{ top: props.stickyTop + 'px' }"
+  >
+    <button
+      type="button"
+      class="w-full flex items-center justify-between gap-2 bg-white border border-sand-line2 rounded-field px-[14px] py-[10px] outline-none focus-visible:border-teal-600"
+      :aria-label="`Pilih hari: ${currentDay?.date}, ${dayName(currentDay, selected)}`"
+      aria-haspopup="dialog"
+      @click="sheet = true"
+    >
+      <span class="flex items-center gap-[10px] min-w-0 text-left">
+        <i class="i-lucide-calendar-days text-[16px] text-teal-700 shrink-0" aria-hidden="true" />
+        <span class="min-w-0">
+          <span class="block money text-[12px] text-muted leading-none">{{ currentDay?.date }}</span>
+          <span class="block text-[14px] font-700 truncate leading-tight">{{ dayName(currentDay, selected) }}</span>
         </span>
-        <i class="i-lucide-chevron-down text-[20px] text-muted transition-transform data-[state=open]:rotate-180" />
-      </DropdownMenuTrigger>
-      <DropdownMenuPortal>
-        <DropdownMenuContent
-          align="start"
-          :side-offset="6"
-          class="z-[80] bg-white border border-sand-line2 rounded-card shadow-drop p-[6px] max-h-[62dvh] overflow-y-auto"
-          :style="{ width: 'var(--reka-dropdown-menu-trigger-width)' }"
-        >
-          <DropdownMenuItem
-            v-for="(d, i) in days"
-            :key="i"
-            class="flex items-center gap-2 rounded-field px-[14px] py-[11px] cursor-pointer outline-none transition-colors data-[highlighted]:bg-sand-100"
-            :class="i === selected ? 'bg-teal-100' : ''"
-            @select="emit('select', i)"
+      </span>
+      <i class="i-lucide-chevron-down text-[20px] text-muted" aria-hidden="true" />
+    </button>
+
+    <CoreDialog v-model:open="sheet" :title="sorting ? 'Ubah urutan hari' : 'Pilih hari'">
+      <template #actions>
+        <button v-if="canMove && !sorting" type="button" class="sheet-pill" @click="sorting = true">
+          <i class="i-lucide-arrow-up-down text-[15px]" aria-hidden="true" /> Ubah urutan
+        </button>
+        <button v-else-if="sorting" type="button" class="sheet-pill" @click="sorting = false">
+          <i class="i-lucide-check text-[15px]" aria-hidden="true" /> Selesai
+        </button>
+      </template>
+
+      <!-- pick a day -->
+      <ol v-if="!sorting" class="flex flex-col gap-1 -mx-1">
+        <li v-for="(d, i) in days" :key="i">
+          <button
+            type="button"
+            class="w-full flex items-center gap-3 rounded-field px-[12px] py-[10px] text-left transition-colors"
+            :class="i === selected ? 'bg-teal-100' : 'active:bg-sand-100'"
+            :aria-current="i === selected ? 'true' : undefined"
+            @click="pick(i)"
           >
+            <span class="w-5 shrink-0 text-[12px] font-800 text-teal-700">{{ i + 1 }}</span>
             <span class="flex-1 min-w-0">
               <span class="block money text-[12px]" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ d.date }}</span>
-              <span class="block text-[14px] truncate" :class="i === selected ? 'text-teal-700 font-700' : 'text-ink font-500'">{{ dayName(d, i) }}</span>
+              <span class="block text-[15px] truncate" :class="i === selected ? 'text-teal-700 font-700' : 'text-ink font-600'">{{ dayName(d, i) }}</span>
               <span v-if="counts?.[i]" class="block text-[12px] text-muted">{{ counts[i] }}</span>
             </span>
             <span v-if="total(d)" class="money text-[12px] shrink-0" :class="i === selected ? 'text-teal-700' : 'text-muted'">{{ shortRp(total(d)) }}</span>
-            <i v-if="i === selected" class="i-lucide-check text-[16px] text-teal-700 shrink-0" />
-          </DropdownMenuItem>
-          <DropdownMenuSeparator class="h-px bg-sand-line my-[5px]" />
-          <DropdownMenuItem
-            class="flex items-center gap-2 rounded-field px-[14px] py-[11px] text-[14px] font-600 text-teal-700 cursor-pointer outline-none data-[highlighted]:bg-sand-100"
-            @select="emit('add')"
-          >
-            <i class="i-lucide-plus text-[16px]" /> Tambah hari
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            v-if="canMove"
-            class="flex items-center gap-2 rounded-field px-[14px] py-[11px] text-[14px] font-600 text-teal-700 cursor-pointer outline-none data-[highlighted]:bg-sand-100"
-            @select="sorting = true"
-          >
-            <i class="i-lucide-arrow-up-down text-[16px]" /> Ubah urutan hari
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenuPortal>
-    </DropdownMenuRoot>
-
-    <CoreDialog v-model:open="sorting" title="Ubah urutan hari">
-      <p class="text-[14px] leading-[1.5] text-ink-2 mb-3">
-        Geser rencana sebuah hari ke atas atau ke bawah. Aktivitas, nama hari, dan outfitnya ikut pindah; tanggalnya tetap.
-      </p>
-      <ol class="flex flex-col gap-2">
-        <li
-          v-for="(d, i) in days"
-          :key="i"
-          class="flex items-center gap-3 rounded-field border bg-white pl-[14px] pr-[6px] py-[6px] transition-colors duration-500"
-          :class="moved === i ? 'border-teal-600 bg-teal-100' : 'border-sand-line2'"
-        >
-          <span class="flex-1 min-w-0">
-            <span class="block money text-[12px] text-muted">{{ d.date }}</span>
-            <span class="block text-[15px] font-700 text-ink truncate">{{ dayName(d, i) }}</span>
-          </span>
-          <button
-            type="button"
-            class="sort-btn"
-            :data-move="`sheet-up-${i}`"
-            :disabled="i === 0"
-            :aria-label="`Geser ${dayName(d, i)} ke hari sebelumnya`"
-            @click="move(i, i - 1, 'sheet')"
-          >
-            <i class="i-lucide-arrow-up text-[18px]" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="sort-btn"
-            :data-move="`sheet-down-${i}`"
-            :disabled="i === days.length - 1"
-            :aria-label="`Geser ${dayName(d, i)} ke hari berikutnya`"
-            @click="move(i, i + 1, 'sheet')"
-          >
-            <i class="i-lucide-arrow-down text-[18px]" aria-hidden="true" />
           </button>
         </li>
       </ol>
-      <CoreButton variant="primary" class="w-full mt-4" @click="sorting = false">Selesai</CoreButton>
+
+      <!-- reorder: drag by the grip, or one step with the chevrons -->
+      <template v-else>
+        <p class="text-[13.5px] leading-[1.5] text-ink-2 mb-3">
+          Seret <i class="i-lucide-grip-vertical align-[-2px]" aria-label="pegangan" /> atau pakai panah. Aktivitas, nama hari, dan outfit ikut pindah; tanggalnya tetap.
+        </p>
+        <ol ref="list" class="flex flex-col gap-2 relative">
+          <li
+            v-for="(d, i) in days"
+            :key="i"
+            :data-sort-row="i"
+            class="sort-row relative flex items-center gap-1 rounded-field border bg-white pl-[2px] pr-[2px] py-[2px]"
+            :class="[
+              moved === i ? 'is-moved' : 'border-sand-line2',
+              tFrom === i ? 'is-lifted' : '',
+              tLine.before === i ? 'drop-before' : '',
+              tLine.after && i === days.length - 1 ? 'drop-after' : '',
+            ]"
+            :style="tFrom === i ? { transform: `translateY(${tDy}px)` } : {}"
+          >
+            <span
+              class="sort-grip"
+              :aria-label="`Seret ${dayName(d, i)}`"
+              @pointerdown="onGripDown($event, i)"
+              @pointermove="onGripMove"
+              @pointerup="onGripUp"
+              @pointercancel="endTouchDrag"
+            >
+              <i class="i-lucide-grip-vertical text-[18px]" aria-hidden="true" />
+            </span>
+            <span class="flex-1 min-w-0 py-[6px]">
+              <span class="block money text-[12px] text-muted">{{ d.date }}</span>
+              <span class="block text-[15px] font-700 text-ink truncate">{{ dayName(d, i) }}</span>
+            </span>
+            <button
+              type="button"
+              class="sort-chev"
+              :data-move="`sheet-up-${i}`"
+              :disabled="i === 0"
+              :aria-label="`Geser ${dayName(d, i)} ke hari sebelumnya`"
+              @click="move(i, i - 1, 'sheet')"
+            >
+              <i class="i-lucide-chevron-up text-[20px]" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="sort-chev"
+              :data-move="`sheet-down-${i}`"
+              :disabled="i === days.length - 1"
+              :aria-label="`Geser ${dayName(d, i)} ke hari berikutnya`"
+              @click="move(i, i + 1, 'sheet')"
+            >
+              <i class="i-lucide-chevron-down text-[20px]" aria-hidden="true" />
+            </button>
+          </li>
+        </ol>
+      </template>
+
+      <template v-if="!sorting" #footer>
+        <button type="button" class="w-full h-11 rounded-field border border-dashed border-sand-line3 text-[14px] font-700 text-teal-700 flex items-center justify-center gap-2 active:bg-sand-100" @click="addDay">
+          <i class="i-lucide-plus text-[16px]" aria-hidden="true" /> Tambah hari
+        </button>
+      </template>
     </CoreDialog>
   </div>
 
@@ -248,9 +328,21 @@ const sorting = ref(false)
 .rail-btn { width: 22px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 5px; color: #6B7B7E; transition: color .15s; }
 .rail-btn:hover:not(:disabled) { color: #0E6E76; }
 .rail-btn:disabled { color: #D3CCBC; cursor: default; }
-.rail-btn:focus-visible, .sort-btn:focus-visible { outline: 2px solid #0E6E76; outline-offset: 1px; }
-.sort-btn { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; color: #10262B; border: 1px solid #E4DDCC; background: #FBFAF5; }
-.sort-btn:active:not(:disabled) { background: #DEEEEC; }
-.sort-btn:disabled { color: #C9C2B2; }
+.rail-btn:focus-visible { outline: 2px solid #0E6E76; outline-offset: 1px; }
+.day-pin { box-shadow: 0 10px 12px -12px rgba(16,38,43,.35); }
+.sheet-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #E4DDCC; background: #fff; font-size: 13px; font-weight: 700; color: #0E6E76; }
+.sheet-pill:active { background: #F2EEE4; }
+.sort-grip { width: 34px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #A9B3B0; touch-action: none; cursor: grab; border-radius: 10px; }
+.sort-row.is-lifted .sort-grip { color: #0E6E76; cursor: grabbing; }
+.sort-chev { width: 38px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #33474C; border-radius: 10px; }
+.sort-chev:active:not(:disabled) { color: #0E6E76; background: #F2EEE4; }
+.sort-chev:disabled { color: #D3CCBC; }
+.sort-chev:focus-visible { outline: 2px solid #0E6E76; outline-offset: -2px; }
+.sort-row { transition: border-color .5s, background .5s; }
+.sort-row.is-moved { border-color: #0E6E76; background: #DEEEEC; }
+.sort-row.is-lifted { z-index: 2; border-color: #0E6E76; box-shadow: 0 14px 26px -12px rgba(16,38,43,.5); transition: none; }
+.sort-row.drop-before::before, .sort-row.drop-after::after { content: ''; position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 3px; background: #0E6E76; pointer-events: none; }
+.sort-row.drop-before::before { top: -6px; }
+.sort-row.drop-after::after { bottom: -6px; }
 @media (hover: none) { .rail-arrows { opacity: 1 !important; } }
 </style>

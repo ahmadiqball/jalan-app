@@ -2,7 +2,7 @@ import { runCase, Backend, ME, trip } from './harness.mjs'
 
 const dlg = (t) => t.page.getByRole('dialog')
 // three days: Aldo only joins on day 2; two trips, one with Ahmad's car
-const road = (rsvp = { u1: 'y', u2: 'y', u3: 'y' }) => answered(trip({
+export const road = (rsvp = { u1: 'y', u2: 'y', u3: 'y' }) => answered(trip({
   vehicles: [{ id: 'v1', kind: 'mobil', name: 'Mobil Ahmad', seats: 4 }],
   days: [
     { date: 'Kam, 24 Des', long: 'Kamis, 24 Desember', title: 'Berangkat', outfit: '', going: ['u1', 'u2'], acts: [

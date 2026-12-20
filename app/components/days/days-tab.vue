@@ -165,7 +165,8 @@ async function removeCurrentDay() {
     <DaysRail :days="trip.days" :selected="dayIdx" :counts="railCounts" :sticky-top="stickyTop" @select="selectDay" @add="addDay" @move="moveDay" />
 
     <div class="flex-1 min-w-0 flex flex-col gap-3">
-      <div class="sticky z-20 bg-[var(--sheet,#FBFAF5)] -mx-1 px-1 pt-1 pb-[10px] flex items-center justify-between gap-3 flex-wrap border-b border-transparent" :style="{ top: stickyTop + 'px' }">
+      <!-- pinned on laptops; on phones only the slim day button stays pinned (DaysRail) -->
+      <div class="md:sticky z-20 bg-[var(--sheet,#FBFAF5)] -mx-1 px-1 pt-1 pb-[10px] flex items-center justify-between gap-3 flex-wrap border-b border-transparent" :style="{ top: stickyTop + 'px' }">
         <div class="min-w-0">
           <div class="font-display text-[24px] font-600">{{ day?.long }}</div>
           <input
@@ -198,17 +199,6 @@ async function removeCurrentDay() {
           >
             <i class="i-lucide-trash-2 text-[16px]" />
           </button>
-          <template v-if="template">
-            <CoreButton variant="ghost" class="!min-h-11 !px-4 !py-2 !text-[14px] shrink-0" @click="addAndOpen(nextStart)">
-              <i class="i-lucide-pencil-line" aria-hidden="true" /> Manual
-            </CoreButton>
-            <CoreButton variant="primary" class="!min-h-11 !px-4 sm:!px-5 !py-2 !text-[14px] shrink-0" @click="kurasiOpen = true">
-              <i class="i-lucide-library" aria-hidden="true" /> Dari Kurasi
-            </CoreButton>
-          </template>
-          <CoreButton v-else variant="primary" class="!px-[13px] sm:!px-[18px] !py-[10px] !text-[14px] shrink-0" @click="addAndOpen(nextStart)">
-            <i class="i-lucide-plus" /> <span class="hidden sm:inline">Tambah aktivitas</span>
-          </CoreButton>
         </div>
       </div>
 
@@ -254,6 +244,21 @@ async function removeCurrentDay() {
               </span>
             </button>
           </template>
+          <!-- add right where the day's plan ends -->
+          <div class="ml-[26px] h-[10px] w-0 border-l-2 border-dashed border-sand-line3" aria-hidden="true" />
+          <div class="flex gap-2 flex-wrap">
+            <button type="button" class="add-act flex-1" @click="addAndOpen(nextStart)">
+              <span class="add-act-ico"><i class="i-lucide-plus text-[18px]" aria-hidden="true" /></span>
+              <span class="text-left">
+                <span class="block text-[14px] font-700">{{ template ? 'Tambah manual' : 'Tambah aktivitas' }}</span>
+                <span v-if="nextStart" class="block money text-[12px] text-muted font-500">mulai {{ nextStart }}</span>
+              </span>
+            </button>
+            <button v-if="template" type="button" class="add-act flex-1" @click="kurasiOpen = true">
+              <span class="add-act-ico"><i class="i-lucide-library text-[17px]" aria-hidden="true" /></span>
+              <span class="text-[14px] font-700">Dari Kurasi</span>
+            </button>
+          </div>
         </div>
       </template>
       <DaysEmpty v-else :kurasi="template" @add="addAndOpen(nextStart)" @kurasi="kurasiOpen = true" />
@@ -341,3 +346,9 @@ async function removeCurrentDay() {
   </div>
 </template>
 
+<style scoped>
+.add-act { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 14px; border-radius: 16px; border: 1.5px dashed #D9D1BE; color: #0E6E76; background: transparent; transition: border-color .15s, background .15s; }
+.add-act:hover { border-color: #0E6E76; background: #F4FAF9; }
+.add-act:focus-visible { outline: 2px solid #0E6E76; outline-offset: 2px; }
+.add-act-ico { width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: #DEEEEC; }
+</style>
