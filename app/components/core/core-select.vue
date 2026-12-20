@@ -12,6 +12,8 @@ const props = withDefaults(
     options: (string | Opt)[]
     placeholder?: string
     small?: boolean
+    /** title of the phone sheet; defaults to the field's label */
+    title?: string
   }>(),
   { placeholder: 'Pilih', small: false },
 )
@@ -21,10 +23,53 @@ const opts = computed<Opt[]>(() =>
   props.options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o)),
 )
 const selected = computed(() => opts.value.find((o) => o.value === props.modelValue))
+
+/* phones: the same-looking field opens a bottom sheet with big rows instead of a
+ * popup list. Its title is the field's label (the <label> it sits in), so call
+ * sites don't have to repeat it. */
+const phone = usePhone()
+const open = ref(false)
+const trigger = ref<HTMLButtonElement>()
+const list = ref<HTMLElement>()
+const sheetTitle = ref('')
+function labelText(): string {
+  const label = trigger.value?.closest('label')
+  const first = label?.firstElementChild
+  if (first && !first.contains(trigger.value!)) return first.textContent?.trim() || ''
+  return ''
+}
+async function openSheet() {
+  sheetTitle.value = props.title || labelText() || props.placeholder
+  open.value = true
+  await nextTick()
+  list.value?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' })
+}
+function choose(v: string) {
+  emit('update:modelValue', v)
+  open.value = false
+}
 </script>
 
 <template>
-  <SelectRoot :model-value="modelValue" @update:model-value="emit('update:modelValue', $event as string)">
+  <template v-if="phone">
+    <button
+      ref="trigger"
+      type="button"
+      class="inline-flex items-center justify-between gap-2 max-w-full min-w-0 bg-white border border-sand-line2 rounded-[11px] text-ink outline-none focus-visible:border-teal-600"
+      :class="[small ? 'px-[11px] py-[8px] text-[14px]' : 'px-[13px] py-[11px] text-[14px] w-full', open ? 'border-teal-600' : '']"
+      aria-haspopup="dialog"
+      @click="openSheet"
+    >
+      <span class="min-w-0 truncate text-left" :class="selected ? '' : 'text-muted'">{{ selected ? (selected.selectedLabel || selected.label) : placeholder }}</span>
+      <i class="i-lucide-chevron-down text-[16px] text-muted shrink-0" aria-hidden="true" />
+    </button>
+    <CoreDialog v-model:open="open" side="center" top :title="sheetTitle">
+      <div ref="list" role="listbox" :aria-label="sheetTitle" class="flex flex-col gap-[2px] -mx-2">
+        <CoreSheetItem v-for="o in opts" :key="o.value" role="option" :active="o.value === modelValue" @click="choose(o.value)">{{ o.label }}</CoreSheetItem>
+      </div>
+    </CoreDialog>
+  </template>
+  <SelectRoot v-else :model-value="modelValue" @update:model-value="emit('update:modelValue', $event as string)">
     <SelectTrigger
       class="inline-flex items-center justify-between gap-2 max-w-full min-w-0 bg-white border border-sand-line2 rounded-[11px] text-ink outline-none data-[state=open]:border-teal-600"
       :class="small ? 'px-[11px] py-[8px] text-[14px]' : 'px-[13px] py-[11px] text-[14px] w-full'"

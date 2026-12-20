@@ -3,24 +3,16 @@ import type { Trip } from '~/types/domain'
 import { rp } from '~/utils/format'
 import { tripCover } from '~/utils/categories'
 import { tripTiming } from '~/utils/derive'
-import { DropdownMenuRoot, DropdownMenuTrigger, DropdownMenuPortal, DropdownMenuContent, DropdownMenuItem } from 'reka-ui'
 
 /**
  * A trip on the home page, as a taped polaroid: the photo on top, name, dates
  * and budget written underneath, and when it starts as a stamp. Tilted a
- * little (from its id, so it stays put) and straightens on hover. Owners get a
- * "…" menu on the photo.
- *
- * The whole card is one link (the title link stretches over it, so there is a
- * single accessible link and no button nested inside an anchor); the menu
- * button sits above that link.
+ * little (from its id, so it stays put) and straightens on hover. The whole
+ * card is one link (the title link stretches over it). Deleting a trip lives in
+ * the trip's "Ubah detail" dialog.
  */
 const props = defineProps<{ trip: Trip }>()
 const { t } = useI18n()
-const trips = useTripsStore()
-const { flash } = useToast()
-const { confirm } = useConfirm()
-const { isOwner } = useTripAccess()
 
 const cover = computed(() => tripCover(props.trip))
 const to = computed(() => `/trip/${props.trip.id}/overview`)
@@ -46,18 +38,6 @@ const when = computed(() => {
   if (daysUntil === 1) return t('app.card.startsTomorrow')
   return t('app.card.startsIn', { n: daysUntil }, daysUntil)
 })
-
-async function del() {
-  const ok = await confirm({
-    title: t('confirm.delTripTitle'),
-    message: t('confirm.delTripMsg', { name: props.trip.name }),
-    confirmLabel: t('confirm.delTripCta'),
-    danger: true,
-  })
-  if (!ok) return
-  trips.deleteTrip(props.trip.id) // the sync plugin issues the server DELETE
-  flash('Trip dihapus')
-}
 </script>
 
 <template>
@@ -91,27 +71,6 @@ async function del() {
       </div>
     </div>
 
-    <!-- "…" menu for owners, above the stretched link; opening the trip is the card itself -->
-    <DropdownMenuRoot v-if="isOwner(trip)">
-      <DropdownMenuTrigger
-        class="absolute top-3 right-3 z-[4] w-11 h-11 flex items-center justify-center outline-none group/menu"
-        :aria-label="`${$t('app.card.menu')}: ${trip.name}`"
-      >
-        <span class="w-8 h-8 rounded-full bg-ink/35 backdrop-blur-sm text-white flex items-center justify-center transition-colors duration-200 group-hover/menu:bg-ink/60 group-focus-visible/menu:ring-2 group-focus-visible/menu:ring-white group-data-[state=open]/menu:bg-ink/70">
-          <i class="i-lucide-ellipsis text-[20px]" aria-hidden="true" />
-        </span>
-      </DropdownMenuTrigger>
-      <DropdownMenuPortal>
-        <DropdownMenuContent align="end" :side-offset="4" class="z-[80] min-w-[180px] bg-white border border-sand-line2 rounded-card shadow-drop p-1">
-          <DropdownMenuItem
-            class="flex items-center gap-2 px-3 py-2 min-h-10 rounded-[8px] text-[14px] text-warn-fg cursor-pointer outline-none data-[highlighted]:bg-warn-bg"
-            @select="del"
-          >
-            <i class="i-lucide-trash-2 text-[16px]" aria-hidden="true" /> {{ $t('confirm.delTripCta') }}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenuPortal>
-    </DropdownMenuRoot>
   </article>
 </template>
 

@@ -166,8 +166,8 @@ export function trip(extra = {}) {
     activeBudget: 'b1',
     days: [
       { date: 'Hari 1', long: 'Hari 1', title: 'Pantai Walakiri', outfit: '', acts: [
-        { id: 'a1', time: '09:00', title: 'Sewa motor', cat: 'Transport', loc: '', cost: 300000, note: '', paid: true, payers: [{ id: 'u1', amount: 300000 }] },
-        { id: 'a2', time: '16:00', title: 'Sunset Walakiri', cat: 'Tiket & atraksi', loc: '', cost: 60000, note: '', paid: false },
+        { id: 'a1', time: '09:00', title: 'Sewa motor', cat: 'Transport', place: '', cost: 300000, note: '', paid: true, payers: [{ id: 'u1', amount: 300000 }] },
+        { id: 'a2', time: '16:00', title: 'Sunset Walakiri', cat: 'Tiket & atraksi', place: '', cost: 60000, note: '', paid: false },
       ] },
       { date: 'Hari 2', long: 'Hari 2', title: 'Air terjun', outfit: '', acts: [] },
     ],

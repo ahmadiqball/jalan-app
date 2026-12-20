@@ -4,9 +4,9 @@ import { runCase, Backend, ME, trip } from './harness.mjs'
 const threeDays = () => {
   const t = trip({ startIso: '2026-12-24' })
   t.days = [
-    { date: 'Kam, 24 Des', long: 'Kamis, 24 Desember', title: 'Pantai', outfit: '', acts: [{ id: 'a1', time: '09:00', title: 'Sewa motor', cat: 'Transport', loc: '', cost: 300000, note: '' }] },
-    { date: 'Jum, 25 Des', long: 'Jumat, 25 Desember', title: 'Air terjun', outfit: '', acts: [{ id: 'a2', time: '08:00', title: 'Air terjun Tanggedu', cat: 'Tiket & atraksi', loc: '', cost: 50000, note: '' }], going: ['u2'] },
-    { date: 'Sab, 26 Des', long: 'Sabtu, 26 Desember', title: 'Bukit', outfit: '', acts: [{ id: 'a3', time: '16:00', title: 'Bukit Wairinding', cat: 'Tiket & atraksi', loc: '', cost: 20000, note: '' }] },
+    { date: 'Kam, 24 Des', long: 'Kamis, 24 Desember', title: 'Pantai', outfit: '', acts: [{ id: 'a1', time: '09:00', title: 'Sewa motor', cat: 'Transport', place: '', cost: 300000, note: '' }] },
+    { date: 'Jum, 25 Des', long: 'Jumat, 25 Desember', title: 'Air terjun', outfit: '', acts: [{ id: 'a2', time: '08:00', title: 'Air terjun Tanggedu', cat: 'Tiket & atraksi', place: '', cost: 50000, note: '' }], going: ['u2'] },
+    { date: 'Sab, 26 Des', long: 'Sabtu, 26 Desember', title: 'Bukit', outfit: '', acts: [{ id: 'a3', time: '16:00', title: 'Bukit Wairinding', cat: 'Tiket & atraksi', place: '', cost: 20000, note: '' }] },
   ]
   t.outfitSets = [{ id: 'o1', scope: 'day:1', top: 'Kaos renang', bottom: '', shoes: '', other: '' }]
   return t

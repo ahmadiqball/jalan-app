@@ -26,7 +26,7 @@ export async function guideCases() {
     { user: ME, backend: new Backend([trip()]) }, async (t) => {
       await t.go('/beranda')
       await t.page.getByRole('button', { name: /^A/ }).first().click()
-      await t.page.getByRole('menuitem', { name: 'Panduan' }).click()
+      await t.page.getByRole('dialog').last().getByRole('button', { name: 'Panduan' }).click()
       await t.page.getByRole('heading', { name: 'Panduan Kelana', level: 1 }).waitFor()
       await t.pause(700)
       await t.shot('panduan hp')
@@ -50,7 +50,7 @@ export async function guideCases() {
       await t.page.getByRole('link', { name: 'Mulai ke Beranda' }).click()
       await t.page.waitForURL(/\/beranda$/)
       await t.page.getByRole('button', { name: /^A/ }).first().click()
-      t.check(await t.page.getByRole('menuitem', { name: 'Panduan' }).locator('.i-lucide-signpost').count() === 1, 'ikon papan petunjuk di menu')
+      t.check(await t.page.getByRole('dialog').last().getByRole('button', { name: 'Panduan' }).locator('.i-lucide-signpost').count() === 1, 'ikon papan petunjuk di lembar profil')
       await t.shot('menu akun')
       await t.go('/panduan')
       await t.pause(500)

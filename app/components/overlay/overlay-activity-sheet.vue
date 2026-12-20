@@ -208,7 +208,7 @@ async function del() {
         <div class="flex items-center justify-between">
           <span class="eyebrow">{{ leg ? 'Ke' : 'Tempat' }}</span>
           <a
-            v-if="found.act.place.trim()"
+            v-if="found.act.place?.trim()"
             :href="searchUrl({ name: found.act.place, placeId: found.act.placeId }, trip.place)"
             target="_blank"
             rel="noopener"

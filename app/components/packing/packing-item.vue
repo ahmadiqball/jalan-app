@@ -20,6 +20,11 @@ const bringerText = computed(() => {
   return props.item.bringer ? `Dibawa ${firstName(props.item.bringer)}` : 'Belum ada yang bawa'
 })
 const uid = useId()
+
+// phones: the ⋯ opens a bottom sheet with the same choices
+const phone = usePhone()
+const sheet = ref(false)
+function act(fn: () => void) { sheet.value = false; fn() }
 </script>
 
 <template>
@@ -42,7 +47,37 @@ const uid = useId()
       </span>
     </label>
 
-    <DropdownMenuRoot v-if="canEdit">
+    <template v-if="canEdit && phone">
+      <button
+        type="button"
+        class="w-11 h-11 -my-2 rounded-full text-muted flex items-center justify-center shrink-0 outline-none transition-colors active:bg-sand-100 focus-visible:ring-2 focus-visible:ring-teal-600"
+        :aria-label="`Pilihan untuk ${item.label}`"
+        aria-haspopup="dialog"
+        @click="sheet = true"
+      >
+        <i class="i-lucide-ellipsis text-[20px]" aria-hidden="true" />
+      </button>
+      <CoreDialog v-model:open="sheet" side="center" top :title="item.label">
+        <div class="flex flex-col gap-[2px] -mx-2">
+          <CoreSheetItem icon="i-lucide-shopping-bag" @click="act(() => emit('buy'))">{{ buying ? 'Sudah punya, batal perlu beli' : 'Tandai perlu beli' }}</CoreSheetItem>
+          <template v-if="item.shared && isGroup">
+            <div class="px-3 pt-3 pb-1 text-[12px] font-700 uppercase tracking-[.06em] text-muted">Siapa yang bawa?</div>
+            <CoreSheetItem
+              v-for="m in members"
+              :key="m.id"
+              icon="i-lucide-user-round"
+              :active="item.bringer === m.id"
+              @click="act(() => emit('bringer', item.bringer === m.id ? undefined : m.id))"
+            >
+              {{ m.id === me ? 'Aku yang bawa' : m.name.split(' ')[0] }}
+            </CoreSheetItem>
+          </template>
+          <div class="h-px bg-sand-line my-2 mx-3" />
+          <CoreSheetItem icon="i-lucide-trash-2" danger @click="act(() => emit('remove'))">Hapus dari daftar</CoreSheetItem>
+        </div>
+      </CoreDialog>
+    </template>
+    <DropdownMenuRoot v-else-if="canEdit">
       <DropdownMenuTrigger
         class="w-11 h-11 -my-2 rounded-full text-muted flex items-center justify-center shrink-0 outline-none transition-colors hover:text-ink hover:bg-sand-100 focus-visible:ring-2 focus-visible:ring-teal-600 data-[state=open]:bg-sand-100"
         :aria-label="`Pilihan untuk ${item.label}`"
