@@ -4,6 +4,7 @@
  * document (`data`) keyed by its client-generated id and scoped to an owner —
  * the natural realization of "JSONB whole-doc + patchTrip".
  */
+import type { ConsentSource, EmailPrefs } from '../../shared/utils/legal'
 import type { BillingPeriod, PlanId, Subscription } from '../../shared/utils/plans'
 import type { LedgerMonth, Payout, PayoutInput, PromoCode, PromoCodeInput, PromoCodeStats, PromoReason, PromoReport, Referrer, ReferrerInput, ReferrerStats } from '../../shared/utils/promo'
 
@@ -197,6 +198,13 @@ export interface BillingRepository {
   reopenOrder(id: string): Promise<void>
 }
 
+export interface EmailPrefsRepository {
+  /** Both off when the person never changed them. */
+  get(userId: string): Promise<EmailPrefs>
+  /** Saves and logs the change in one step (0015 set_email_prefs). */
+  set(userId: string, patch: Partial<EmailPrefs>, source: ConsentSource, policyVersion: string): Promise<EmailPrefs>
+}
+
 export interface Repositories {
   trips: TripRepository
   content: ContentRepository
@@ -206,6 +214,7 @@ export interface Repositories {
   saved: SavedRepository
   billing: BillingRepository
   promo: PromoRepository
+  emailPrefs: EmailPrefsRepository
 }
 
 /** promo_check's answer (docs/promo-referral.md §5). */

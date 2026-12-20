@@ -52,7 +52,9 @@ async function emailSignIn() {
   <div class="min-h-[100svh] flex flex-wrap paper-map">
     <!-- left panel -->
     <div class="login-sky flex-1 basis-[480px] relative overflow-hidden flex flex-col gap-6 p-[32px_24px_0] md:p-[44px_48px_0]">
-      <CoreLogo :size="34" :text-size="23" class="self-start" />
+      <NuxtLink :to="localePath('/')" class="self-start rounded-md focus-visible:outline-2 focus-visible:outline-teal-700" :aria-label="$t('visitorNav.home')">
+        <CoreLogo :size="34" :text-size="23" />
+      </NuxtLink>
       <div class="max-w-[440px] flex flex-col gap-4 mt-4 md:mt-8">
         <div class="font-display text-[clamp(32px,3.8vw,46px)] leading-[1.08] font-700 tracking-[-.02em] text-ink [text-wrap:pretty]">
           {{ $t('login.headline') }}
@@ -108,6 +110,10 @@ async function emailSignIn() {
           {{ $t('login.noAccount') }}
           <button type="button" class="font-700 text-teal-700 hover:underline" @click="google">{{ $t('login.signUpGoogle') }}</button>
         </div>
+        <i18n-t keypath="legal.agreeSignin" tag="p" class="text-[12.5px] text-muted leading-[1.5] -mt-2" scope="global">
+          <template #terms><NuxtLink :to="localePath('/syarat')" class="underline font-600 text-ink-2">{{ $t('legal.terms') }}</NuxtLink></template>
+          <template #privacy><NuxtLink :to="localePath('/privasi')" class="underline font-600 text-ink-2">{{ $t('legal.privacy') }}</NuxtLink></template>
+        </i18n-t>
       </div>
     </div>
   </div>

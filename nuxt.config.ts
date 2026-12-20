@@ -119,6 +119,8 @@ export default defineNuxtConfig({
     midtransServerKey: '', // NUXT_MIDTRANS_SERVER_KEY (secret, never client)
     midtransProduction: false, // NUXT_MIDTRANS_PRODUCTION — true for live payments
     public: {
+      // development | staging | production (unset = production). Gates dev-only tools such as deleting an account.
+      env: 'production', // NUXT_PUBLIC_ENV
       // client auth. Required, in dev too.
       supabaseUrl: '', // NUXT_PUBLIC_SUPABASE_URL
       supabaseAnonKey: '', // NUXT_PUBLIC_SUPABASE_ANON_KEY

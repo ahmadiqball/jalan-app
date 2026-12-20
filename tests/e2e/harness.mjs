@@ -36,6 +36,8 @@ export class Backend {
     this.rows = new Map(trips.map((t) => [t.id, { data: structuredClone(t), version: 1 }]))
     this.puts = []
     this.contentPuts = []
+    this.emailPrefs = { newsletter: false, promos: false }
+    this.emailPuts = []
   }
   list() { return [...this.rows.values()].map((r) => ({ ...structuredClone(r.data), _v: r.version, _role: 'owner' })) }
   get(id) { return this.rows.get(id)?.data }
@@ -76,6 +78,10 @@ export async function runCase(meta, opts, fn) {
   await ctx.route(/supabase\.co\/auth/, (r) => r.abort())
   await ctx.route('**/api/me', (r) => r.fulfill({ json: user ? { authed: true, email: user.email, isAdmin: !!opts.admin, subscription: opts.plan || PREMIUM, lockedTripIds: [] } : { authed: false, isAdmin: false, email: '', subscription: { status: 'none' }, lockedTripIds: [] } }))
   await ctx.route('**/api/billing/orders', (r) => r.fulfill({ json: [] }))
+  await ctx.route('**/api/email-prefs', (r) => {
+    if (r.request().method() === 'PUT') { const b = r.request().postDataJSON(); backend.emailPuts.push(b); Object.assign(backend.emailPrefs, b) }
+    r.fulfill({ json: backend.emailPrefs })
+  })
   await ctx.route('**/api/saved', (r) => r.fulfill({ json: { guideIds: [], placeIds: [], guides: [], places: [] } }))
   await ctx.route('**/api/trips', (r) => r.fulfill({ json: backend.list() }))
   await ctx.route(/\/api\/trips\/[^/]+$/, async (r) => {

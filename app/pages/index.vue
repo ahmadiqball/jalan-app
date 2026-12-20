@@ -14,13 +14,6 @@ const { review } = useCheckout()
 const { data: guidesData } = await useFetch('/api/guides', { key: 'landing-guides' })
 const guides = computed(() => (guidesData.value || []).slice(0, 4))
 
-const anchors = [
-  { href: '#rute', label: 'landing.nav.routes' },
-  { href: '#fitur', label: 'landing.nav.features' },
-  { href: '#dalam', label: 'landing.nav.inside' },
-  { href: '#cerita', label: 'landing.nav.stories' },
-  { href: '#harga', label: 'landing.nav.pricing' },
-]
 // published Rute Kelana routes, so admins control what's pinned on the map
 const { templates } = useTemplatesList()
 const routes = computed(() => templates.value.slice(0, 12))
@@ -82,9 +75,6 @@ const stories = [
 
 const period = ref<BillingPeriod>('1m')
 
-// mobile menu
-const menuOpen = ref(false)
-function onKey(e: KeyboardEvent) { if (e.key === 'Escape') menuOpen.value = false }
 
 // "Intip dulu isinya": screens, photos and notes pinned on a map, in four columns
 interface WallItem { r: number; pin: string; screen?: string; w?: number; h?: number; cap?: string; photo?: string; note?: string; label?: string; body?: string; money?: string }
@@ -157,7 +147,6 @@ const TAGS = [
 let wallIo: IntersectionObserver | undefined
 let wallRo: ResizeObserver | undefined
 onMounted(() => {
-  window.addEventListener('keydown', onKey)
   window.addEventListener('scroll', onHeroScroll, { passive: true })
   window.addEventListener('resize', onHeroScroll)
   onHeroScroll()
@@ -171,7 +160,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   wallIo?.disconnect()
   wallRo?.disconnect()
-  window.removeEventListener('keydown', onKey)
   window.removeEventListener('scroll', onHeroScroll)
   window.removeEventListener('resize', onHeroScroll)
 })
@@ -179,41 +167,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="min-h-[100svh] overflow-x-clip">
-    <!-- header -->
-    <!-- floats as a pill over the page, so the hero sky runs to the top edge -->
-    <header class="sticky top-0 z-[60] pt-[calc(var(--safe-t)+8px)] px-3 md:px-6 h-[calc(64px+var(--safe-t))] pointer-events-none">
-      <div class="nav-pill pointer-events-auto max-w-[1200px] mx-auto pl-3.5 pr-1.5 md:pl-5 md:pr-2 h-12 flex gap-2 md:gap-5 items-center">
-        <CoreLogo :size="28" :text-size="19" variant="ink" :weight="800" class="shrink-0" />
-        <nav :aria-label="$t('landing.nav.menu')" class="flex-1 hidden lg:flex gap-5 xl:gap-6 whitespace-nowrap items-center justify-center text-[14px] font-500">
-          <a v-for="a in anchors" :key="a.href" :href="a.href" class="text-ink-2 hover:text-ink transition-colors">{{ $t(a.label) }}</a>
-          <NuxtLink :to="localePath('/kurasi')" class="text-ink-2 hover:text-ink transition-colors">{{ $t('landing.nav.guides') }}</NuxtLink>
-        </nav>
-        <div class="ml-auto lg:ml-0 flex gap-1.5 sm:gap-3 items-center shrink-0">
-          <LayoutLangSwitch />
-          <NuxtLink :to="appHref" class="text-[14px] font-600 text-ink hover:text-teal-700 px-1 hidden sm:block transition-colors">{{ $t('landing.nav.signin') }}</NuxtLink>
-          <NuxtLink :to="appHref" class="bg-primary hover:bg-primary-hover text-white hover:text-white rounded-btn h-9 sm:h-10 px-3.5 sm:px-5 inline-flex items-center text-[13px] sm:text-[14px] font-600 whitespace-nowrap transition-colors">{{ $t('landing.nav.tryFree') }}</NuxtLink>
-          <button
-            type="button"
-            class="lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-sand-100 transition-colors"
-            :aria-label="$t('landing.nav.menu')"
-            :aria-expanded="menuOpen"
-            aria-controls="landing-menu"
-            @click="menuOpen = !menuOpen"
-          >
-            <i :class="menuOpen ? 'i-lucide-x' : 'i-lucide-menu'" class="text-[20px]" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-      <nav v-show="menuOpen" id="landing-menu" :aria-label="$t('landing.nav.menu')" class="nav-menu pointer-events-auto lg:hidden mt-2 px-4 py-2">
-        <ul class="flex flex-col">
-          <li v-for="a in anchors" :key="a.href">
-            <a :href="a.href" class="flex items-center h-12 text-[16px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t(a.label) }}</a>
-          </li>
-          <li><NuxtLink :to="localePath('/kurasi')" class="flex items-center h-12 text-[16px] font-500 text-ink hover:text-teal-700" @click="menuOpen = false">{{ $t('landing.nav.guides') }}</NuxtLink></li>
-          <li class="border-t border-sand-line mt-2 pt-2"><NuxtLink :to="appHref" class="flex items-center h-12 text-[16px] font-600 text-ink hover:text-teal-700">{{ $t('landing.nav.signin') }}</NuxtLink></li>
-        </ul>
-      </nav>
-    </header>
+    <LayoutVisitorBar />
 
     <main>
       <!-- hero: scroll flies the globe to Indonesia and draws the sample trip -->
@@ -547,17 +501,7 @@ onBeforeUnmount(() => {
     </main>
 
     <!-- footer -->
-    <footer class="bg-ink text-teal-deep px-6 py-8">
-      <div class="max-w-[1200px] mx-auto flex flex-wrap gap-5 justify-between items-center">
-        <CoreLogo :size="26" :text-size="16" variant="light" :weight="800" />
-        <nav :aria-label="$t('landing.nav.menu')" class="flex gap-x-5 gap-y-2 flex-wrap text-[14px]">
-          <a v-for="a in anchors" :key="a.href" :href="a.href" class="text-teal-deep hover:text-white transition-colors">{{ $t(a.label) }}</a>
-          <NuxtLink :to="localePath('/kurasi')" class="text-teal-deep hover:text-white transition-colors">{{ $t('landing.nav.guides') }}</NuxtLink>
-          <NuxtLink :to="appHref" class="text-teal-deep hover:text-white transition-colors">{{ $t('landing.footer.openApp') }}</NuxtLink>
-        </nav>
-        <p class="text-[14px] text-teal-soft2">{{ $t('landing.footer.madeIn') }}</p>
-      </div>
-    </footer>
+    <LayoutSiteFooter />
   </div>
 </template>
 

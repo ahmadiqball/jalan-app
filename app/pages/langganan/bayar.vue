@@ -118,6 +118,9 @@ function submit() {
             {{ busy ? $t('billing.opening') : total ? $t('billing.checkout.pay', { amount: rp(total) }) : $t('billing.checkout.payFree') }}
           </button>
           <p class="text-[12.5px] text-muted mt-2">{{ $t('billing.checkout.noRenew') }}</p>
+          <i18n-t keypath="legal.agreePay" tag="p" class="text-[12.5px] text-muted mt-1 leading-[1.5]" scope="global">
+            <template #terms><NuxtLink :to="localePath('/syarat') + '#refund'" class="underline font-600 text-ink-2">{{ $t('legal.termsRefund') }}</NuxtLink></template>
+          </i18n-t>
         </div>
       </article>
 

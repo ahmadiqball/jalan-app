@@ -106,6 +106,12 @@ async function logout() {
           <i class="i-lucide-user-round text-[16px] text-teal-600" /> {{ $t('menu.account') }}
         </DropdownMenuItem>
         <DropdownMenuItem
+          class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[14px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
+          @select="navigateTo(localePath('/panduan'))"
+        >
+          <i class="i-lucide-signpost text-[16px] text-teal-600" /> {{ $t('guide.help') }}
+        </DropdownMenuItem>
+        <DropdownMenuItem
           v-if="showAdmin"
           class="flex items-center gap-2 px-[10px] py-[9px] rounded-[9px] text-[14px] text-ink cursor-pointer outline-none data-[highlighted]:bg-sand-100"
           @select="navigateTo(localePath('/admin'))"

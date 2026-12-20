@@ -1,6 +1,7 @@
 import type { Trip } from '~/types/domain'
 import { NO_PLAN } from '#shared/utils/plans'
 import { merge3 } from '#shared/utils/merge'
+import { welcomeOnce } from '~/utils/welcome'
 import type { MeResponse } from '~/composables/use-subscription'
 
 const ACCOUNT_LOAD_LIMIT_MS = 10000
@@ -366,14 +367,18 @@ export default defineNuxtPlugin(() => {
       const pending = sessionStorage.getItem('post-login-next')
       const fresh = arrivedSigningIn
       arrivedSigningIn = false
+      // A brand-new account lands on the Panduan once (with a welcome note), not Beranda.
+      // Only when nothing else was asked for: an invite link or ?next wins.
+      const home = () => (welcomeOnce(s.user.id, s.user.created_at, localStorage) ? '/panduan?welcome=1' : '/beranda')
       if (pending) {
         sessionStorage.removeItem('post-login-next')
-        forward(pending)
+        // Google always returns to /beranda; '/beranda' is just the default, not a request
+        forward(pending.replace(/^\/en(?=\/|$)/, '') === '/beranda' ? home() : pending)
       } else if (here === '/masuk') {
         const q = typeof cur.query.next === 'string' ? cur.query.next.replace(/^\/en(?=\/|$)/, '') : ''
-        forward(q.startsWith('/') ? q : '/beranda')
-      } else if (fresh && here === '/') {
-        forward('/beranda')
+        forward(q.startsWith('/') && q !== '/beranda' ? q : home())
+      } else if (fresh && (here === '/' || here === '/beranda')) {
+        forward(home())
       }
     } else if (eventName === 'SIGNED_OUT' || eventName === 'INITIAL_SESSION') {
       // INITIAL_SESSION without a user: a stale persisted `authed` has no real session
