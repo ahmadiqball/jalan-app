@@ -129,6 +129,16 @@ function addAndOpen(time = '') {
   })
   ui.selectActivity(id)
 }
+/** move a day's plan to another date (the days between shift by one); the open
+ *  day stays open, wherever its plan lands */
+function moveDay(from: number, to: number) {
+  if (to < 0 || to >= props.trip.days.length || to === from) return
+  const open = dayIdx.value
+  trips.moveDay(props.trip.id, from, to)
+  if (open === from) ui.dayIdx = to
+  else if (from < open && to >= open) ui.dayIdx = open - 1
+  else if (from > open && to <= open) ui.dayIdx = open + 1
+}
 /** delete the current day — confirm only when it already has activities */
 async function removeCurrentDay() {
   if (props.trip.days.length <= 1) return
@@ -152,7 +162,7 @@ async function removeCurrentDay() {
 
 <template>
   <div class="flex flex-wrap gap-5">
-    <DaysRail :days="trip.days" :selected="dayIdx" :counts="railCounts" :sticky-top="stickyTop" @select="selectDay" @add="addDay" />
+    <DaysRail :days="trip.days" :selected="dayIdx" :counts="railCounts" :sticky-top="stickyTop" @select="selectDay" @add="addDay" @move="moveDay" />
 
     <div class="flex-1 min-w-0 flex flex-col gap-3">
       <div class="sticky z-20 bg-[var(--sheet,#FBFAF5)] -mx-1 px-1 pt-1 pb-[10px] flex items-center justify-between gap-3 flex-wrap border-b border-transparent" :style="{ top: stickyTop + 'px' }">
@@ -331,9 +341,3 @@ async function removeCurrentDay() {
   </div>
 </template>
 
-<style scoped>
-/* tablets: the day keeps the full width, the summary, map and outfit sit two-up underneath */
-@media (min-width: 768px) and (max-width: 1023px) {
-  .days-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-}
-</style>

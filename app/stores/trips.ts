@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { Activity, Budget, ManualExpense, Member, PackItem, Ride, Settlement, Trip, Vehicle } from '~/types/domain'
+import { moveDayIn, removeDayIn } from '~/utils/day-order'
 import { applyAnswer, pinOnPaid, type Answer, type AnswerEffect } from '#shared/utils/presence'
 import { CATEGORIES } from '~/types/domain'
 import { buildDays } from '~/utils/derive'
@@ -104,12 +105,19 @@ export const useTripsStore = defineStore(
       })
       return idx
     }
-    /** Remove a day (and its activities), keeping at least one. Re-derives the
-     *  remaining days' date labels so they stay in order. */
+    /** Remove a day (and its activities), keeping at least one; outfit sets and
+     *  manual expenses that point at later days follow them (utils/day-order). */
     function removeDay(tripId: string, dayIdx: number) {
       patchTrip(tripId, (t) => {
-        if (t.days.length <= 1) return t
-        t.days.splice(dayIdx, 1)
+        removeDayIn(t, dayIdx)
+        relabelDays(t)
+        return t
+      })
+    }
+    /** Move a day's plan to another date; the days in between shift by one. */
+    function moveDay(tripId: string, from: number, to: number) {
+      patchTrip(tripId, (t) => {
+        moveDayIn(t, from, to)
         relabelDays(t)
         return t
       })
@@ -546,7 +554,7 @@ export const useTripsStore = defineStore(
 
     return {
       trips, seq, byId, liveTrip, userTrips, templateTrips, patchTrip, nextId,
-      setActivityField, addActivity, deleteActivity, setDayTitle, setDayStory, addDay, removeDay,
+      setActivityField, addActivity, deleteActivity, setDayTitle, setDayStory, addDay, removeDay, moveDay,
       setActiveBudget, setAlloc, addCategory, deleteCategory, setCatIcon, addBudgetVersion,
       addManual, deleteManual, updateManual, addSettlement, deleteSettlement,
       togglePackItem, addPackItem, toggleBuyItem, setPackBringer, removePackItem, addPackFromRecs,
