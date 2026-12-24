@@ -33,7 +33,6 @@ const missing = computed(() => (transport.value && props.trip ? legMissing(props
 // Rute Kelana: what still needs the curator before the route goes live. Only stops taken
 // from Kurasi need a "Kenapa ke sini"; a flight or a check-in added by hand does not.
 const missingWhy = computed(() => !!props.template && !!props.act.guidePlaceId && !props.act.why?.trim())
-const missingCredit = computed(() => !!props.template && !!props.act.photo && !props.act.photoCredit?.trim())
 
 async function del() {
   const ok = await confirm({
@@ -75,9 +74,8 @@ async function del() {
           </span>
           <span v-if="missing" class="inline-flex items-center gap-1 text-[12px] font-700 text-warn-fg"><i class="i-lucide-user-x text-[13px]" aria-hidden="true" />{{ missing }} belum dapat kendaraan</span>
         </div>
-        <div v-if="missingWhy || missingCredit" class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-[12px] font-600 text-warn-fg">
+        <div v-if="missingWhy" class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-[12px] font-600 text-warn-fg">
           <span v-if="missingWhy" class="inline-flex items-center gap-1"><i class="i-lucide-alert-circle text-[14px]" aria-hidden="true" /> "Kenapa ke sini" belum diisi</span>
-          <span v-if="missingCredit" class="inline-flex items-center gap-1"><i class="i-lucide-image-off text-[14px]" aria-hidden="true" /> Kredit foto belum diisi</span>
         </div>
       </div>
       <div class="text-right shrink-0">

@@ -35,8 +35,9 @@ function measureSticky() {
   // under the app bar. desktop: the trip header is sticky, so pin below it.
   if (!window.matchMedia('(min-width: 768px)').matches) { stickyTop.value = topbar; return }
   const el = document.querySelector('[data-trip-header]') as HTMLElement | null
-  // it reaches up under the top bar, so its height already includes the bar
-  stickyTop.value = el?.offsetHeight ?? topbar + 168
+  // it reaches up under the top bar, so its height already includes the bar.
+  // No trip header (the Rute Kelana editor in admin): pin right under the bar.
+  stickyTop.value = el?.offsetHeight ?? topbar
 }
 onMounted(() => {
   measureSticky()
@@ -165,8 +166,9 @@ async function removeCurrentDay() {
     <DaysRail :days="trip.days" :selected="dayIdx" :counts="railCounts" :sticky-top="stickyTop" @select="selectDay" @add="addDay" @move="moveDay" />
 
     <div class="flex-1 min-w-0 flex flex-col gap-3">
-      <!-- pinned on laptops; on phones only the slim day button stays pinned (DaysRail) -->
-      <div class="md:sticky z-20 bg-[var(--sheet,#FBFAF5)] -mx-1 px-1 pt-1 pb-[10px] flex items-center justify-between gap-3 flex-wrap border-b border-transparent" :style="{ top: stickyTop + 'px' }">
+      <!-- pinned on laptops in a trip; on phones only the slim day button stays pinned (DaysRail);
+           not pinned in the Rute Kelana editor, which has no trip header to sit under -->
+      <div :class="template ? '' : 'md:sticky'" class="z-20 bg-[var(--sheet,#FBFAF5)] -mx-1 px-1 pt-1 pb-[10px] flex items-center justify-between gap-3 flex-wrap border-b border-transparent" :style="{ top: stickyTop + 'px' }">
         <div class="min-w-0">
           <div class="font-display text-[24px] font-600">{{ day?.long }}</div>
           <input

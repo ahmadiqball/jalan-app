@@ -50,7 +50,6 @@ const routeIssues = computed(() => {
   const acts = trip.value?.days.flatMap((d) => d.acts) || []
   return {
     why: acts.filter((a) => a.guidePlaceId && !a.why?.trim()).length,
-    credit: acts.filter((a) => a.photo && !a.photoCredit?.trim()).length,
   }
 })
 
@@ -144,12 +143,11 @@ async function unpublish() {
           <p class="text-[12px] text-muted -mt-2 md:text-right" role="status">
             {{ isPublished ? 'Rute ini terlihat oleh pengguna. Perubahan yang disimpan langsung tayang.' : 'Draf hanya terlihat di admin. Tayangkan kalau rute sudah siap.' }}
           </p>
-          <p v-if="routeIssues.why || routeIssues.credit || enTodo" class="text-[14px] font-600 text-warn-fg -mt-3 md:text-right flex items-center gap-1 md:justify-end" role="note">
+          <p v-if="routeIssues.why || enTodo" class="text-[14px] font-600 text-warn-fg -mt-3 md:text-right flex items-center gap-1 md:justify-end" role="note">
             <i class="i-lucide-alert-circle text-[14px] shrink-0" aria-hidden="true" />
             <span>
               Belum lengkap:
-              <template v-if="routeIssues.why">{{ routeIssues.why }} tempat tanpa "Kenapa ke sini"</template><template v-if="routeIssues.why && routeIssues.credit">, </template>
-              <template v-if="routeIssues.credit">{{ routeIssues.credit }} foto tanpa kredit</template><template v-if="(routeIssues.why || routeIssues.credit) && enTodo">, </template>
+              <template v-if="routeIssues.why">{{ routeIssues.why }} tempat tanpa "Kenapa ke sini"</template><template v-if="routeIssues.why && enTodo">, </template>
               <template v-if="enTodo">{{ enTodo }} teks English</template>
             </span>
           </p>

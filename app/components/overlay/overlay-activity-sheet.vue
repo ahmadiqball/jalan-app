@@ -258,7 +258,7 @@ async function del() {
           <CoreButton variant="teal" class="!px-[14px] !py-[9px] !text-[12px]" @click="addPerson">Tambah</CoreButton>
           <button class="text-[12px] font-600 text-muted px-1 hover:text-ink" @click="addingPerson = false">Batal</button>
         </div>
-        <div v-if="addingPerson" class="text-[12px] text-muted mt-2">Cukup nama buat bagi biaya. Undang lewat link di tab Anggota.</div>
+        <div v-if="addingPerson" class="text-[12px] text-muted mt-2">Cukup nama buat bagi biaya. Tambahkan emailnya di tab Anggota supaya dia bisa membuka trip.</div>
       </div>
 
       <div v-if="leg" class="flex flex-col gap-2 border-t border-sand-line pt-4">
@@ -287,18 +287,11 @@ async function del() {
           <input
             :value="found.act.photoCredit || ''"
             class="field !py-[8px] !text-[12px] bg-white"
-            :class="!found.act.photoCredit?.trim() && '!border-warn-fg'"
             placeholder="Kredit foto, mis. Nama, CC BY-SA 4.0"
             aria-label="Kredit foto"
-            :aria-invalid="!found.act.photoCredit?.trim() || undefined"
-            aria-describedby="act-credit-hint"
             @input="set('photoCredit', ($event.target as HTMLInputElement).value)"
           >
           <input :value="found.act.photoSource || ''" class="field !py-[8px] !text-[12px] bg-white money" placeholder="Link sumber foto (opsional)" aria-label="Link sumber foto" @input="set('photoSource', ($event.target as HTMLInputElement).value)">
-          <p v-if="!found.act.photoCredit?.trim()" id="act-credit-hint" class="sm:col-span-2 text-[12px] font-600 text-warn-fg flex items-start gap-1">
-            <i class="i-lucide-image-off text-[14px] mt-[1px] shrink-0" aria-hidden="true" />
-            <span>Kredit foto belum diisi. Tanpa kredit, foto tetap tampil di halaman rute tapi tanpa atribusi.</span>
-          </p>
         </div>
         <label class="flex flex-col gap-[6px]">
           <span class="eyebrow">Ada apa di sana</span>

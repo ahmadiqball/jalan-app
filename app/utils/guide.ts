@@ -58,8 +58,8 @@ export function parsePriceText(text?: string): number {
  * `route: true` also fills the Rute Kelana story fields that Kurasi already
  * has: "Ada apa di sana" from the short description, the first tip and the
  * first photo. "Kenapa ke sini" stays empty on purpose; the curator writes it.
- * Kurasi photos carry no credit, so the photo arrives without one and the
- * editor flags it.
+ * Kurasi photos carry no credit, so the photo arrives without one (the credit
+ * field in the activity editor is optional).
  */
 export function placeToActivity(p: Place, o: { time?: string; route?: boolean } = {}): Omit<Activity, 'id'> {
   const act: Omit<Activity, 'id'> = {
