@@ -831,7 +831,7 @@
     "cancel": "Batal",
     "ok": "Lanjut",
     "revokeTitle": "Keluarkan anggota?",
-    "revokeMsg": "{name} akan kehilangan akses ke trip ini. Kamu bisa mengundang mereka lagi lewat link kapan saja.",
+    "revokeMsg": "{name} akan kehilangan akses ke trip ini. Kamu bisa menambahkannya lagi kapan saja di tab Anggota.",
     "revokeCta": "Keluarkan",
     "delActTitle": "Hapus aktivitas?",
     "delActMsg": "\"{title}\" beserta biaya dan catatannya akan dihapus dari hari ini.",
@@ -1078,7 +1078,10 @@
     "working": "Menyiapkan undangan…",
     "failTitle": "Gagal gabung",
     "fail": "Link undangan tidak berlaku atau sudah dicabut.",
-    "home": "Ke beranda"
+    "home": "Ke beranda",
+    "notInvitedTitle": "Kamu belum diundang",
+    "notInvited": "Trip ini hanya bisa dibuka oleh orang yang emailnya sudah ditambahkan pemilik trip. Kamu masuk sebagai {email}. Minta mereka menambahkan email ini di tab Anggota, lalu buka link ini lagi.",
+    "otherAccount": "Masuk dengan email lain"
   },
   "guide": {
     "title": "Panduan Kelana",
@@ -1116,7 +1119,7 @@
       "expenses": "Yang benar-benar dibayar. Setiap pengeluaran mencatat siapa yang bayar dan dibagi ke siapa. Lihat per hari, per kategori, atau per orang.",
       "packing": "Daftar bawaan bersama. Tandai barang yang wajib, centang yang sudah masuk tas, dan tulis siapa yang membawa barang bersama.",
       "outfit": "Atasan, bawahan, dan alas kaki untuk tiap hari, atau untuk aktivitas tertentu seperti mendaki.",
-      "members": "Siapa saja di trip ini dan perannya, link undangan, dan biaya per orang."
+      "members": "Siapa saja di trip ini dan perannya, link trip, dan biaya per orang."
     },
     "together": {
       "rolesT": "Peran anggota",
@@ -1131,9 +1134,9 @@
       "viewerB": "Membaca rencana dan menjawab ikut atau tidak.",
       "inviteT": "Mengundang teman",
       "invite1": "Buka trip, lalu tab Anggota.",
-      "invite2": "Pilih peran untuk yang gabung lewat link: Bisa ubah atau Hanya lihat.",
-      "invite3": "Kirim link undangan lewat WhatsApp atau salin.",
-      "invite4": "Teman membuka link dan masuk dengan akun Google. Trip muncul di Beranda mereka.",
+      "invite2": "Ketuk Tambah orang. Isi nama, email, dan perannya: Bisa ubah atau Hanya lihat. Email bisa diisi nanti lewat Undang di barisnya.",
+      "invite3": "Kirim link trip lewat WhatsApp atau salin. Link hanya bisa dibuka oleh orang yang emailnya ada di daftar.",
+      "invite4": "Teman masuk dengan email itu. Trip muncul di Beranda mereka.",
       "inviteNote": "Teman tidak perlu punya paket. Jumlah anggota dibatasi oleh paket pemilik trip.",
       "shareT": "Membagikan tautan",
       "shareB": "Untuk orang di luar rombongan, misalnya keluarga di rumah. Di atas trip, ketuk Bagikan tautan. Siapa pun yang membuka tautan itu bisa membaca rencana harian tanpa daftar, tapi tidak bisa mengubah apa pun. Tautannya bisa dimatikan kapan saja.",
@@ -1177,7 +1180,7 @@
     },
     "faq": {
       "q1": "Apakah teman yang saya undang harus bayar?",
-      "a1": "Tidak. Mereka cukup masuk dengan akun Google lewat link undangan. Batas jumlah anggota mengikuti paket pemilik trip.",
+      "a1": "Tidak. Mereka cukup masuk ke Kelana dengan email yang kamu tambahkan di tab Anggota. Batas jumlah anggota mengikuti paket pemilik trip.",
       "q2": "Bisa dipakai tanpa sinyal?",
       "a2": "Bisa. Trip yang sudah pernah dibuka tetap tampil saat offline, dan pengeluaran yang dicatat tersimpan begitu online lagi. Pasang Kelana di layar utama HP lewat menu browser supaya lebih mudah dibuka.",
       "q3": "Apa bedanya Anggaran dan Pengeluaran?",

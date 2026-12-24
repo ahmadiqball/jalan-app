@@ -25,12 +25,12 @@ export default defineEventHandler(async (event) => {
     if (!canWrite(role)) {
       throw createError({ statusCode: 403, statusMessage: 'Kamu hanya bisa melihat trip ini' })
     }
-    // removing a member or changing a role is owner-only
+    // removing a member, changing a role or changing a set email is owner-only
     if (role !== 'owner') {
       const prev = (existing.data.members as { id?: string; email?: string; role?: string }[]) || []
       const next = (trip.members as { id?: string; email?: string; role?: string }[]) || []
       if (revokesOrRerolesMembers(prev, next)) {
-        throw createError({ statusCode: 403, statusMessage: 'Hanya pemilik yang bisa mengeluarkan anggota atau mengubah peran' })
+        throw createError({ statusCode: 403, statusMessage: 'Hanya pemilik yang bisa mengeluarkan anggota, mengubah peran, atau mengganti email anggota' })
       }
     }
     const { ent, rows, locked } = await ownerUsage(event, existing.ownerId, actor)

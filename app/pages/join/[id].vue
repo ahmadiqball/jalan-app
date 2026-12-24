@@ -8,7 +8,12 @@ const session = useSessionStore()
 const { apiFetch } = useApi()
 const shareId = computed(() => String(route.params.id || ''))
 
-const state = ref<'working' | 'error'>('working')
+const state = ref<'working' | 'error' | 'not-invited'>('working')
+const { signOut } = useAuth()
+async function otherAccount() {
+  await signOut()
+  await navigateTo(`/masuk?next=${encodeURIComponent('/join/' + shareId.value)}`)
+}
 const message = ref('')
 
 onMounted(async () => {
@@ -20,7 +25,8 @@ onMounted(async () => {
     const { id } = await apiFetch<{ id: string }>(`/api/share/${shareId.value}/join`, { method: 'POST' })
     await navigateTo(`/trip/${id}`)
   } catch (e) {
-    const err = e as { statusCode?: number; data?: { message?: string } }
+    const err = e as { statusCode?: number; data?: { message?: string; data?: { reason?: string } } }
+    if (err.statusCode === 403) { state.value = 'not-invited'; return }
     state.value = 'error'
     message.value = (err.statusCode === 402 && err.data?.message) || t('joinPage.fail')
   }
@@ -34,6 +40,15 @@ onMounted(async () => {
       <template v-if="state === 'working'">
         <i class="i-lucide-loader-circle animate-spin motion-reduce:animate-none text-[24px] text-teal-600 mt-2" aria-hidden="true" />
         <p class="text-[15px] text-ink-2" role="status">{{ message || $t('joinPage.working') }}</p>
+      </template>
+      <template v-else-if="state === 'not-invited'">
+        <i class="i-lucide-user-x text-[26px] text-warn-fg mt-2" aria-hidden="true" />
+        <h1 class="font-display text-[22px] font-700">{{ $t('joinPage.notInvitedTitle') }}</h1>
+        <p class="text-[14.5px] text-ink-2 leading-[1.5]" role="alert">{{ $t('joinPage.notInvited', { email: session.email }) }}</p>
+        <div class="flex flex-col gap-2 w-full mt-2">
+          <CoreButton variant="ghost" block @click="otherAccount">{{ $t('joinPage.otherAccount') }}</CoreButton>
+          <NuxtLink to="/beranda"><CoreButton variant="ghost" block>{{ $t('joinPage.home') }}</CoreButton></NuxtLink>
+        </div>
       </template>
       <template v-else>
         <i class="i-lucide-link-2-off text-[26px] text-warn-fg mt-2" aria-hidden="true" />

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import type { MemberRole, Trip } from '~/types/domain'
+import type { Trip } from '~/types/domain'
 
 const props = defineProps<{ trip: Trip }>()
 const ui = useUiStore()
-const trips = useTripsStore()
 const { flash } = useToast()
 const { busy, ensureLink, joinUrl, waUrl } = useInvite()
 
@@ -11,12 +10,6 @@ const open = computed({ get: () => ui.shareOpen, set: (v: boolean) => (ui.shareO
 
 const link = ref('')
 const copied = ref(false)
-
-// the role the link grants (owner-controlled, stored on the trip)
-const inviteRole = computed<string>({
-  get: () => props.trip.inviteRole || 'Bisa ubah',
-  set: (v) => trips.setInviteRole(props.trip.id, v as MemberRole),
-})
 
 async function makeLink() {
   if (link.value) return
@@ -29,7 +22,7 @@ async function makeLink() {
 // provision the link as soon as the sheet opens
 watch(open, (o) => { if (o) makeLink() }, { immediate: true })
 
-const shareText = computed(() => `Yuk ikut rencana trip "${props.trip.name}" di Kelana`)
+const shareText = computed(() => `Yuk buka rencana trip "${props.trip.name}" di Kelana`)
 const waHref = computed(() => (link.value ? waUrl(link.value, props.trip.name) : '#'))
 const tgHref = computed(() =>
   link.value ? `https://t.me/share/url?url=${encodeURIComponent(link.value)}&text=${encodeURIComponent(shareText.value)}` : '#',
@@ -67,13 +60,8 @@ async function nativeShare() {
   <CoreDialog v-model:open="open" :width="440" title="Bagikan trip">
     <div class="flex flex-col gap-4">
       <p class="text-[14px] text-ink-2 -mt-1">
-        Bagikan satu link undangan — siapa pun yang membukanya dan masuk langsung gabung ke trip ini.
+        Link ini hanya bisa dibuka oleh orang yang emailnya ada di tab Anggota. Orang lain akan ditolak, jadi tambahkan dulu emailnya di sana.
       </p>
-
-        <label class="flex flex-col gap-[7px]">
-          <span class="text-[12px] font-600 text-ink-2">Peran untuk yang gabung</span>
-          <CoreSelect v-model="inviteRole" :options="['Bisa ubah', 'Hanya lihat']" />
-        </label>
 
         <!-- the link -->
         <div class="flex items-center gap-2 bg-paper border border-sand-line2 rounded-field px-[12px] py-[11px]">
@@ -113,9 +101,7 @@ async function nativeShare() {
           </div>
         </div>
 
-        <div class="text-[12px] text-muted">
-          Link memberi peran <span class="font-600">{{ inviteRole }}</span>. Ganti di atas sebelum membagikan kalau perlu.
-        </div>
+        <NuxtLink :to="`/trip/${trip.id}/members`" class="text-[13px] font-600 text-teal-600 hover:text-teal-700 underline" @click="open = false">Atur anggota</NuxtLink>
     </div>
 
     <template #footer>

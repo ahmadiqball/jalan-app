@@ -831,7 +831,7 @@
     "cancel": "Cancel",
     "ok": "Continue",
     "revokeTitle": "Remove member?",
-    "revokeMsg": "{name} will lose access to this trip. You can invite them again with a link anytime.",
+    "revokeMsg": "{name} will lose access to this trip. You can add them again anytime on the Members tab.",
     "revokeCta": "Remove",
     "delActTitle": "Delete activity?",
     "delActMsg": "\"{title}\" and its cost and notes will be removed from this day.",
@@ -1078,7 +1078,10 @@
     "working": "Getting your invite ready…",
     "failTitle": "Couldn't join",
     "fail": "This invite link is no longer valid or was revoked.",
-    "home": "Go home"
+    "home": "Go home",
+    "notInvitedTitle": "You haven't been invited",
+    "notInvited": "Only people whose email the trip owner has added can open this trip. You're signed in as {email}. Ask them to add this email on the Members tab, then open this link again.",
+    "otherAccount": "Sign in with another email"
   },
   "guide": {
     "title": "Kelana guide",
@@ -1116,7 +1119,7 @@
       "expenses": "What was actually paid. Each expense records who paid and who shares it. View it by day, by category or by person.",
       "packing": "A shared packing list. Mark must-haves, tick what is in the bag, and note who brings shared items.",
       "outfit": "Top, bottom and shoes for each day, or for a particular activity like a hike.",
-      "members": "Who's on the trip and their role, the invite link, and the cost per person."
+      "members": "Who's on the trip and their role, the trip link, and the cost per person."
     },
     "together": {
       "rolesT": "Member roles",
@@ -1131,9 +1134,9 @@
       "viewerB": "Reads the plan and answers whether they're coming.",
       "inviteT": "Inviting friends",
       "invite1": "Open the trip, then the Members tab.",
-      "invite2": "Choose the role for people joining through the link: Can edit or View only.",
-      "invite3": "Send the invite link over WhatsApp, or copy it.",
-      "invite4": "Your friend opens the link and signs in with Google. The trip appears on their Home.",
+      "invite2": "Tap Add person. Fill in their name, email and role: Can edit or View only. You can add the email later with Invite on their row.",
+      "invite3": "Send the trip link over WhatsApp, or copy it. Only people whose email is on the list can open it.",
+      "invite4": "Your friend signs in with that email. The trip appears on their Home.",
       "inviteNote": "Friends don't need a plan. The number of members is limited by the trip owner's plan.",
       "shareT": "Sharing a link",
       "shareB": "For people outside the group, like family at home. Above the trip, tap Share link. Anyone with the link can read the day plan without signing up, but cannot change anything. You can turn the link off at any time.",
@@ -1177,7 +1180,7 @@
     },
     "faq": {
       "q1": "Do friends I invite have to pay?",
-      "a1": "No. They only sign in with Google through the invite link. The member limit follows the trip owner's plan.",
+      "a1": "No. They only sign in to Kelana with the email you added on the Members tab. The member limit follows the trip owner's plan.",
       "q2": "Does it work without signal?",
       "a2": "Yes. Trips you've opened before still show offline, and expenses you log are saved once you're back online. Add Kelana to your phone's home screen from the browser menu to open it quickly.",
       "q3": "What's the difference between Budget and Expenses?",

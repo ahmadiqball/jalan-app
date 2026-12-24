@@ -1,9 +1,9 @@
-import type { MemberRole, Trip } from '~/types/domain'
-
 /**
- * POST /api/share/:id/join — accept an invite link. Adds the signed-in actor
- * to the trip's members with the role the owner set on the trip (defaults to
- * "Bisa ubah"). Idempotent: owners and existing members just pass through.
+ * POST /api/share/:id/join — open a trip from its invite link. The link only
+ * lets in people the trip already lists: the owner, or a member whose email
+ * the owner or an editor has added on the Anggota tab. Anyone else gets a 403
+ * ("belum diundang"); the link never adds people by itself.
+ * Someone invited by email ("menunggu") counts as joined once they open it.
  * Returns the trip id so the client can redirect into it.
  */
 interface Member { id?: string; name?: string; email?: string; role?: string; status?: string }
@@ -17,30 +17,15 @@ export default defineEventHandler(async (event) => {
   for (let attempt = 0; attempt < 3; attempt++) {
     const row = await repo.getByShare(shareId)
     if (!row) throw createError({ statusCode: 404, statusMessage: 'Link undangan tidak berlaku' })
+    if (row.ownerId === actor.id) return { id: row.id }
 
     const email = actor.email.toLowerCase()
-    const data = row.data as typeof row.data & { members?: Member[]; inviteRole?: MemberRole; people?: number }
-    const members = (data.members ||= [])
+    const data = row.data as typeof row.data & { members?: Member[] }
+    const mine = (data.members || []).find((m) => (m.email || '').trim().toLowerCase() === email)
+    if (!mine) throw createError({ statusCode: 403, statusMessage: 'Belum diundang', data: { reason: 'not-invited' } })
 
-    // owner or already a member → nothing to do
-    const already = row.ownerId === actor.id || members.some((m) => (m.email || '').toLowerCase() === email)
-    if (already) return { id: row.id }
-
-    const { ent, locked } = await ownerUsage(event, row.ownerId)
-    if (locked.includes(row.id)) throw planError('Paket pemilik trip ini sudah berakhir')
-    if (ent.maxMembers != null && members.length >= ent.maxMembers) throw planError(`Trip ini sudah penuh (maksimal ${ent.maxMembers} anggota)`)
-    const role: MemberRole = data.inviteRole === 'Hanya lihat' ? 'Hanya lihat' : 'Bisa ubah'
-    const id = 'u' + Math.random().toString(36).slice(2, 8)
-    members.push({
-      id,
-      name: email.split('@')[0] || 'Anggota',
-      email,
-      role,
-      status: 'aktif',
-    })
-    data.people = Math.max(1, members.length)
-    // expenses from before they joined aren't split with them until the group decides
-    freezeForJoin(data as unknown as Trip, [id])
+    if (mine.status !== 'menunggu') return { id: row.id }
+    mine.status = 'aktif'
     if (await repo.replace(row.id, data, row.version)) return { id: row.id }
   }
   throw createError({ statusCode: 409, statusMessage: 'Trip sedang diubah, coba lagi' })

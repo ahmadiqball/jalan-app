@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { MemberRole, Trip } from '~/types/domain'
+import { emailProblem } from '~/utils/members'
 import { rp } from '~/utils/format'
 import { budgetSummary } from '~/utils/derive'
 
 const props = defineProps<{ trip: Trip }>()
 const trips = useTripsStore()
 const { flash } = useToast()
-const { busy, ensureLink, joinUrl, waUrl } = useInvite()
+const { ensureLink, joinUrl, waUrl } = useInvite()
 const { isOwner, canEdit } = useTripAccess()
 
 // only the owner may revoke access or change roles
@@ -14,29 +15,29 @@ const canManage = computed(() => isOwner(props.trip))
 // viewers can't invite anyone
 const canInvite = computed(() => canEdit(props.trip))
 
-const activeCount = computed(() => props.trip.members.filter((m) => m.status === 'aktif').length)
-const pendingCount = computed(() => props.trip.members.filter((m) => m.status === 'menunggu').length)
+// aktif = has an email and has opened the trip; menunggu = email added, not opened yet
+const activeCount = computed(() => props.trip.members.filter((m) => m.email?.trim() && m.status === 'aktif').length)
+const pendingCount = computed(() => props.trip.members.filter((m) => m.email?.trim() && m.status === 'menunggu').length)
 const perPerson = computed(() => budgetSummary(props.trip).perPerson)
 
-// role the invite link grants (owner-controlled, stored on the trip)
-const inviteRole = computed<string>({
-  get: () => props.trip.inviteRole || 'Bisa ubah',
-  set: (v) => trips.setInviteRole(props.trip.id, v as MemberRole),
-})
+const noEmailCount = computed(() => props.trip.members.filter((m) => !m.email?.trim()).length)
 
-const addOpen = ref(false)
+// The trip link only opens the trip for people already on this list (by email);
+// it never adds anyone. Members can share it with the people they've added.
 const link = ref('')
 const copied = ref(false)
-async function makeLink() {
+async function makeLink(quiet = false) {
   try {
     const shareId = await ensureLink(props.trip.id)
     link.value = joinUrl(shareId)
   } catch {
-    flash('Gagal membuat link. Coba lagi.')
+    if (!quiet) flash('Gagal membuat link. Coba lagi.')
   }
 }
 async function copyLink() {
-  if (!link.value || !import.meta.client) return
+  if (!import.meta.client) return
+  if (!link.value) await makeLink()
+  if (!link.value) return
   try {
     await navigator.clipboard.writeText(link.value)
     copied.value = true
@@ -47,16 +48,24 @@ async function copyLink() {
 }
 const whatsapp = computed(() => (link.value ? waUrl(link.value, props.trip.name) : '#'))
 
-// manual add
-const manualEmail = ref('')
-function addManual() {
-  const email = manualEmail.value.trim()
-  if (!email || !email.includes('@')) return
-  const name = email.split('@')[0]!.replace(/\W/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-  trips.addMember(props.trip.id, { name, email, role: inviteRole.value as MemberRole, status: 'menunggu' })
-  manualEmail.value = ''
+// add a person: a name, optionally an email (the email is what gives access)
+const addOpen = ref(false)
+const newName = ref('')
+const newEmail = ref('')
+const newRole = ref<MemberRole>('Bisa ubah')
+const addError = ref('')
+function addPerson() {
+  const name = newName.value.trim()
+  const email = newEmail.value.trim().toLowerCase()
+  addError.value = ''
+  if (!name) { addError.value = 'Isi namanya dulu.'; return }
+  const problem = emailProblem(props.trip, email)
+  if (problem) { addError.value = problem; return }
+  trips.addMember(props.trip.id, { name, email, role: newRole.value, status: email ? 'menunggu' : 'aktif' })
+  flash(email ? `${name} ditambahkan. Dia bisa membuka trip ini setelah masuk dengan email itu.` : `${name} ditambahkan`)
+  newName.value = ''
+  newEmail.value = ''
   addOpen.value = false
-  flash('Ditambahkan ke anggota')
 }
 
 const { canAddMember } = useSubscription()
@@ -66,8 +75,8 @@ function openInvite() {
   addOpen.value = true
 }
 
-// make the link as soon as the popup opens
-watch(addOpen, (o) => { if (o && !link.value) makeLink() })
+watch(addOpen, (o) => { if (o) { addError.value = ''; newRole.value = 'Bisa ubah' } })
+onMounted(() => { if (canInvite.value) makeLink(true) })
 </script>
 
 <template>
@@ -77,19 +86,34 @@ watch(addOpen, (o) => { if (o && !link.value) makeLink() })
         <div>
           <div class="font-display text-[24px] font-600">Anggota trip</div>
           <div class="text-[14px] text-muted mt-[3px]">
-            {{ activeCount }} aktif<span v-if="pendingCount"> · {{ pendingCount }} menunggu jawaban</span>
+            {{ activeCount }} aktif<span v-if="pendingCount"> · {{ pendingCount }} menunggu</span><span v-if="noEmailCount"> · {{ noEmailCount }} belum diundang</span>
           </div>
         </div>
         <CoreButton v-if="canInvite" variant="primary" class="!px-[16px] !py-[10px] !text-[14px] shrink-0" @click="openInvite">
-          <i class="i-lucide-user-plus" /> <span class="hidden sm:inline">Undang</span>
+          <i class="i-lucide-user-plus" aria-hidden="true" /> Tambah orang
         </CoreButton>
       </div>
       <div class="flat">
-        <MembersRow v-for="m in trip.members" :key="m.id" :member="m" :trip-id="trip.id" :can-manage="canManage" />
+        <MembersRow v-for="m in trip.members" :key="m.id" :member="m" :trip-id="trip.id" :can-manage="canManage" :can-invite="canInvite" />
       </div>
     </div>
 
     <div class="w-full lg:w-[340px] lg:shrink-0 flex flex-col gap-4">
+      <div v-if="canInvite" class="flat text-[14px] text-ink-2 leading-[1.5] flex flex-col gap-3">
+        <div>
+          <div class="font-600 text-ink mb-1">Link trip</div>
+          <p>Kirim ke orang yang emailnya sudah ada di daftar. Hanya mereka yang bisa membuka trip ini lewat link; orang lain akan ditolak.</p>
+        </div>
+        <div class="flex gap-2">
+          <CoreButton variant="ghost" class="flex-1 !py-[10px] !text-[14px]" @click="copyLink">
+            <i class="text-[16px]" :class="copied ? 'i-lucide-check text-teal-600' : 'i-lucide-copy'" aria-hidden="true" />
+            {{ copied ? 'Tersalin' : 'Salin link' }}
+          </CoreButton>
+          <a :href="whatsapp" target="_blank" rel="noopener" class="flex-1" :class="!link && 'pointer-events-none opacity-50'">
+            <CoreButton variant="teal" block class="!py-[10px] !text-[14px]"><i class="i-lucide-send text-[16px]" aria-hidden="true" /> WhatsApp</CoreButton>
+          </a>
+        </div>
+      </div>
       <div class="flat text-[14px] text-ink-2 leading-[1.5]">
         <div class="font-600 text-ink mb-1">Biaya per orang</div>
         <p>Rata-rata <span class="money font-600">{{ rp(perPerson) }}</span> per orang dari total terpakai, untuk {{ trip.people }} orang. Bagian tiap orang sesuai peserta aktivitasnya ada di Pengeluaran, tampilan Orang.</p>
@@ -97,46 +121,25 @@ watch(addOpen, (o) => { if (o && !link.value) makeLink() })
       </div>
     </div>
 
-    <!-- invite / add member popup -->
-    <CoreDialog v-if="canInvite" v-model:open="addOpen" side="center" :width="440" title="Undang anggota">
-      <div class="flex flex-col gap-4">
+    <!-- add a person -->
+    <CoreDialog v-if="canInvite" v-model:open="addOpen" side="center" :width="440" title="Tambah orang">
+      <form class="flex flex-col gap-4" novalidate @submit.prevent="addPerson">
         <label class="flex flex-col gap-[7px]">
-          <span class="text-[12px] font-600 text-ink-2">Peran untuk yang gabung</span>
-          <CoreSelect v-model="inviteRole" :options="['Bisa ubah', 'Hanya lihat']" />
+          <span class="text-[12px] font-600 text-ink-2">Nama</span>
+          <CoreInput v-model="newName" placeholder="mis. Budi" />
         </label>
-
-        <!-- invite link -->
-          <div>
-            <div class="text-[12px] font-600 text-ink-2 mb-[7px]">Link undangan</div>
-            <CoreButton v-if="!link" variant="primary" block :disabled="busy" @click="makeLink">
-              {{ busy ? 'Menyiapkan…' : 'Buat link undangan' }}
-            </CoreButton>
-            <div v-else class="flex flex-col gap-2">
-              <div class="flex items-center gap-2 bg-paper border border-sand-line2 rounded-field px-[12px] py-[10px]">
-                <i class="i-lucide-link text-[16px] text-teal-600 shrink-0" />
-                <span class="text-[12px] text-ink-2 truncate flex-1">{{ link }}</span>
-              </div>
-              <div class="flex gap-2">
-                <CoreButton variant="ghost" class="flex-1 !py-[10px] !text-[14px]" @click="copyLink">
-                  <i class="text-[16px]" :class="copied ? 'i-lucide-check text-teal-600' : 'i-lucide-copy'" />
-                  {{ copied ? 'Tersalin' : 'Salin' }}
-                </CoreButton>
-                <a :href="whatsapp" target="_blank" rel="noopener" class="flex-1">
-                  <CoreButton variant="teal" block class="!py-[10px] !text-[14px]"><i class="i-lucide-send text-[16px]" /> WhatsApp</CoreButton>
-                </a>
-              </div>
-              <div class="text-[12px] text-muted">Yang gabung lewat link ini jadi <span class="font-600">{{ inviteRole }}</span></div>
-            </div>
-          </div>
-
-        <div class="border-t border-sand-line pt-4">
-          <div class="text-[12px] font-600 text-ink-2 mb-[7px]">Atau tambah manual</div>
-          <div class="flex flex-col gap-2">
-            <CoreInput v-model="manualEmail" type="email" placeholder="email@contoh.com" @keydown.enter="addManual" />
-            <CoreButton variant="ghost" block @click="addManual">Tambah anggota</CoreButton>
-          </div>
-        </div>
-      </div>
+        <label class="flex flex-col gap-[7px]">
+          <span class="text-[12px] font-600 text-ink-2">Email (opsional)</span>
+          <CoreInput v-model="newEmail" type="email" placeholder="email@contoh.com" />
+          <span class="text-[12px] text-muted">Dengan email, dia bisa membuka trip ini setelah masuk ke Kelana. Tanpa email, dia tetap bisa diatur di hari, kendaraan, dan pengeluaran; emailnya bisa ditambah nanti.</span>
+        </label>
+        <label class="flex flex-col gap-[7px]">
+          <span class="text-[12px] font-600 text-ink-2">Peran</span>
+          <CoreSelect v-model="newRole" :options="['Bisa ubah', 'Hanya lihat']" />
+        </label>
+        <p v-if="addError" class="text-[13px] font-600 text-warn-fg" role="alert">{{ addError }}</p>
+        <CoreButton type="submit" variant="primary" block>Tambah</CoreButton>
+      </form>
     </CoreDialog>
   </div>
 </template>

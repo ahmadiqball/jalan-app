@@ -343,6 +343,16 @@ export const useTripsStore = defineStore(
       })
     }
 
+    /** invite someone added by name: their email gives them access; they show
+     *  as "menunggu" until they first open the trip */
+    function setMemberEmail(tripId: string, id: string, email: string) {
+      patchTrip(tripId, (t) => {
+        const m = t.members.find((x) => x.id === id)
+        if (m) { m.email = email.trim().toLowerCase(); m.status = 'menunggu' }
+        return t
+      })
+    }
+
     function setMemberNote(tripId: string, id: string, note: string) {
       patchTrip(tripId, (t) => {
         const m = t.members.find((x) => x.id === id)
@@ -559,7 +569,7 @@ export const useTripsStore = defineStore(
       addManual, deleteManual, updateManual, addSettlement, deleteSettlement,
       togglePackItem, addPackItem, toggleBuyItem, setPackBringer, removePackItem, addPackFromRecs,
       setOutfitSlot, setOutfitScope, addOutfitSet, removeOutfitScope, removeOutfit, setOutfitPerson,
-      addMember, removeMember, setMemberRole, setInviteRole, answerJoinReview, setMemberNote,
+      addMember, removeMember, setMemberRole, setMemberEmail, setInviteRole, answerJoinReview, setMemberNote,
       setAnswer, addVehicle, updateVehicle, removeVehicle, addRide, seatInRide, unseat, updateRide, removeRide, copyRides,
       createTrip, updateTrip, deleteTrip, replaceAll,
       addTemplate, deleteTemplate, loadTemplates, cloneTrip,
