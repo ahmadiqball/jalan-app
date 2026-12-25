@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Destination, GuideDetail, Place } from '~/types/guide'
+import type { Provider } from '#shared/utils/providers'
 import { destUnits, enProgress, placeUnits } from '~/utils/guide-i18n'
 
 useHead({ title: 'Atur destinasi · Kelana' })
@@ -28,6 +29,8 @@ const rid = () => Math.random().toString(36).slice(2, 8)
 const loading = ref(true)
 const dest = reactive<Record<string, any>>({})
 const places = ref<Place[]>([])
+// null = the table isn't in the database yet
+const providers = ref<Provider[] | null>(null)
 // array fields edited as text
 const goodForStr = ref('')
 const tripTypesStr = ref('')
@@ -39,6 +42,7 @@ onMounted(async () => {
     const d = (await getDestination(id)) as GuideDetail
     Object.assign(dest, d)
     places.value = d.places || []
+    providers.value = d.providers ?? null
     goodForStr.value = csv(d.goodFor)
     tripTypesStr.value = csv(d.tripTypes)
     aliasesStr.value = csv(d.aliases)
@@ -74,15 +78,16 @@ async function saveDest() {
   }
 }
 
-/* ---- Destinasi | Tempat | English ---- */
+/* ---- Tempat | Rental & open trip | Destinasi | English ---- */
 // the open tab lives in the URL (?tab=…) so a refresh keeps it; Tempat is the default
-const view = useQueryTab(['tempat', 'destinasi', 'english'] as const, 'tempat')
+const view = useQueryTab(['tempat', 'rental', 'destinasi', 'english'] as const, 'tempat')
 const enTodo = computed(() => {
   const pr = enProgress([...destUnits(dest as Destination), ...places.value.flatMap(placeUnits)])
   return pr.missing + pr.stale
 })
 const TABS = computed(() => [
   ['tempat', `Tempat`, places.value.length],
+  ['rental', 'Rental & open trip', providers.value?.length ?? 0],
   ['destinasi', 'Destinasi', 0],
   ['english', 'English', enTodo.value],
 ] as const)
@@ -244,7 +249,7 @@ async function onRemovePlace(p: Place) {
           @click="view = k"
         >
           {{ label }}
-          <span v-if="k === 'tempat'" class="text-muted font-600">{{ n }}</span>
+          <span v-if="k === 'tempat' || (k === 'rental' && n)" class="text-muted font-600">{{ n }}</span>
           <span v-else-if="k === 'english' && n" class="min-w-5 h-5 px-[6px] inline-flex items-center justify-center rounded-full bg-warn-bg text-ink text-[12px] font-700" :aria-label="`${n} teks English perlu dikerjakan`">{{ n }}</span>
         </button>
       </div>
@@ -267,6 +272,9 @@ async function onRemovePlace(p: Place) {
           <i class="i-lucide-plus text-[24px]" aria-hidden="true" /> <span class="text-[14px] font-600">Tambah tempat pertama</span>
         </button>
       </div>
+
+      <!-- Rental & open trip: providers with their pricelists and posters -->
+      <AdminProviders v-if="view === 'rental'" v-model="providers" :destination-id="id" :dest-name="dest.name || 'ini'" :dest-published="!!dest.published" />
 
       <!-- Destinasi: the destination's own fields (v-show keeps nothing extra: the fields live on `dest`) -->
       <div v-show="view === 'destinasi'" class="flex flex-col gap-4">

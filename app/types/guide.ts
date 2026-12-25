@@ -1,5 +1,6 @@
 /** Client-side shapes for the Guides module (mirror the server domain). */
 import type { Tx } from '~/types/domain'
+import type { Provider } from '#shared/utils/providers'
 
 /** English copy of a destination, written by the team (see utils/guide-i18n). */
 export interface DestinationEn {
@@ -81,6 +82,6 @@ export interface Place {
 }
 
 /** destination with its places (GET /api/guides/:slug) */
-export type GuideDetail = Destination & { places: Place[] }
+export type GuideDetail = Destination & { places: Place[]; providers?: Provider[] | null }
 /** place with parent context (GET /api/places/:id) */
 export type PlaceDetail = Place & { destination: { slug: string; name: string } }

@@ -6,6 +6,7 @@
  */
 import type { ConsentSource, EmailPrefs } from '../../shared/utils/legal'
 import type { BillingPeriod, PlanId, Subscription } from '../../shared/utils/plans'
+import type { Provider } from '../../shared/utils/providers'
 import type { LedgerMonth, Payout, PayoutInput, PromoCode, PromoCodeInput, PromoCodeStats, PromoReason, PromoReport, Referrer, ReferrerInput, ReferrerStats } from '../../shared/utils/promo'
 
 export type TripData = Record<string, unknown> & { id: string }
@@ -149,6 +150,15 @@ export interface PlaceRepository {
   remove(id: string): Promise<boolean>
 }
 
+/** Rental and open trip providers of a destination (migration 0016). */
+export interface ProviderRepository {
+  /** newest pictures first; null when the table isn't in the database yet */
+  listByDestination(destinationId: string): Promise<Provider[] | null>
+  getById(id: string): Promise<Provider | null>
+  upsert(provider: Provider): Promise<Provider>
+  remove(id: string): Promise<boolean>
+}
+
 export interface SavedItem {
   kind: string
   refId: string
@@ -211,6 +221,7 @@ export interface Repositories {
   templates: TemplateRepository
   destinations: DestinationRepository
   places: PlaceRepository
+  providers: ProviderRepository
   saved: SavedRepository
   billing: BillingRepository
   promo: PromoRepository

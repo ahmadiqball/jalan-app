@@ -5,6 +5,7 @@ import { SupabaseContentRepository } from '../repositories/supabase/contentRepos
 import { SupabaseTemplateRepository } from '../repositories/supabase/templateRepository'
 import { SupabaseDestinationRepository } from '../repositories/supabase/destinationRepository'
 import { SupabasePlaceRepository } from '../repositories/supabase/placeRepository'
+import { SupabaseProviderRepository } from '../repositories/supabase/providerRepository'
 import { SupabaseSavedRepository } from '../repositories/supabase/savedRepository'
 import { SupabaseBillingRepository } from '../repositories/supabase/billingRepository'
 import { SupabasePromoRepository } from '../repositories/supabase/promoRepository'
@@ -20,6 +21,7 @@ export function useRepositories(event: H3Event): Repositories {
     templates: new SupabaseTemplateRepository(sb),
     destinations: new SupabaseDestinationRepository(sb),
     places: new SupabasePlaceRepository(sb),
+    providers: new SupabaseProviderRepository(sb),
     saved: new SupabaseSavedRepository(sb),
     billing: new SupabaseBillingRepository(sb),
     promo: new SupabasePromoRepository(sb),

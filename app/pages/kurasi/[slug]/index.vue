@@ -50,20 +50,22 @@ function onSaveGuide() {
 
 // tab + type filter live in the query string so Back from a place, refresh and shared links keep them
 const router = useRouter()
-// two tabs: the finder (where the map already shows every place, so no
-// separate Lokasi list) and the overview with the destination's tips
-const TABS = [
+// the finder (where the map already shows every place, so no separate Lokasi
+// list), who rents vehicles and runs open trips (only when there are any), and
+// the overview with the destination's tips
+type TabKey = 'tempat' | 'rental' | 'ringkasan'
+const providers = computed(() => guide.value?.providers ?? [])
+const TABS = computed(() => ([
   ['tempat', 'app.kurasi.tabPlaces'],
+  ['rental', 'app.kurasi.sewa.tab'],
   ['ringkasan', 'app.kurasi.tabSummaryTips'],
-] as const
-type TabKey = (typeof TABS)[number][0]
-const TAB_KEYS = TABS.map((t) => t[0]) as readonly TabKey[]
+] as [TabKey, string][]).filter(([k]) => k !== 'rental' || providers.value.length))
 function setQuery(key: string, value: string | undefined) {
   router.replace({ query: { ...route.query, [key]: value } })
 }
 const tab = computed<TabKey>({
   // older links: ?tab=tips opens the overview (tips live there now), ?tab=lokasi the finder
-  get: () => (route.query.tab === 'tips' ? 'ringkasan' : TAB_KEYS.includes(route.query.tab as TabKey) ? (route.query.tab as TabKey) : 'tempat'),
+  get: () => (route.query.tab === 'tips' ? 'ringkasan' : (TABS.value.find(([k]) => k === route.query.tab)?.[0] ?? 'tempat')),
   set: (v) => setQuery('tab', v === 'tempat' ? undefined : v),
 })
 const typeFilter = computed<string>({
@@ -73,16 +75,30 @@ const typeFilter = computed<string>({
 
 // roving arrow-key navigation between tabs (WAI-ARIA tabs pattern)
 function onTabKey(e: KeyboardEvent, i: number) {
-  const n = TABS.length
+  const n = TABS.value.length
   const next = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1
   if (next < 0) return
   e.preventDefault()
-  const k = TABS[next]![0]
+  const k = TABS.value[next]![0]
   tab.value = k
   document.getElementById(`tab-${k}`)?.focus()
 }
 
 const places = computed(() => guide.value?.places ?? [])
+
+// the strip in the place list that points to the rental tab
+const stripText = computed(() => {
+  const kinds = new Set(providers.value.map((p) => p.kind))
+  const key = kinds.size > 1 ? 'stripBoth' : kinds.has('rental') ? 'stripRental' : 'stripTrip'
+  return t(`app.kurasi.sewa.${key}`, { name: guide.value?.name ?? '' })
+})
+async function openRental() {
+  tab.value = 'rental'
+  await nextTick()
+  // the strip sits below the map: start the new tab from its top
+  tabSentinel.value?.scrollIntoView({ block: 'start' })
+  document.getElementById('tab-rental')?.focus({ preventScroll: true })
+}
 
 // the destination as a stamp: one photo, its number in the collection, the other destinations beside it
 const { data: listRaw } = useGuideResource<Destination[]>(() => '/api/guides', () => '/api/member/guides', 'guides-list')
@@ -185,7 +201,7 @@ const facts = computed(() => {
       </div>
 
       <!-- tabs -->
-      <div ref="tabSentinel" aria-hidden="true" />
+      <div ref="tabSentinel" class="ktabs-top" aria-hidden="true" />
       <div class="ktabs border-b border-sand-line sticky top-[var(--topbar-h)] bg-paper z-20" :class="{ stuck }">
         <div class="max-w-[1000px] mx-auto px-[20px] md:px-[32px] flex gap-[2px] overflow-x-auto" role="tablist" :aria-label="$t('app.kurasi.sections')">
           <button
@@ -201,11 +217,11 @@ const facts = computed(() => {
             :class="tab === k ? 'border-teal-600 text-ink font-700' : 'border-transparent text-muted font-500 hover:text-ink-2'"
             @click="tab = k"
             @keydown="onTabKey($event, i)"
-          >{{ $t(label) }}</button>
+          ><template v-if="k === 'tempat' && providers.length"><span class="sm:hidden">{{ $t('app.kurasi.sewa.tabPlacesShort') }}</span><span class="hidden sm:inline">{{ $t(label) }}</span></template><template v-else>{{ $t(label) }}</template></button>
         </div>
       </div>
 
-      <div id="kurasi-panel" role="tabpanel" :aria-labelledby="`tab-${tab}`" class="mx-auto p-[26px_20px_64px] md:p-[30px_32px_72px]" :class="tab === 'tempat' ? 'max-w-[1320px]' : 'max-w-[1000px]'">
+      <div id="kurasi-panel" role="tabpanel" :aria-labelledby="`tab-${tab}`" class="mx-auto p-[26px_20px_64px] md:p-[30px_32px_72px]" :class="tab === 'tempat' ? 'max-w-[1320px]' : tab === 'rental' ? 'max-w-[1160px]' : 'max-w-[1000px]'">
         <!-- Ringkasan & tips: what it's like, when to go, and what we learned -->
         <div v-if="tab === 'ringkasan'" class="grid gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start anim-rise-fast">
           <div class="flex flex-col gap-6">
@@ -244,9 +260,20 @@ const facts = computed(() => {
           </aside>
         </div>
 
+        <!-- Rental & open trip: who to chat with, with their own pricelist or poster -->
+        <GuideProviders v-else-if="tab === 'rental'" :providers="providers" :destination="guide.name" class="anim-rise-fast" />
+
         <!-- Rekomendasi Tempat: the finder, list and map in step -->
         <div v-else class="anim-rise-fast">
-          <GuideFinder v-model:type="typeFilter" :places="places" :slug="guide.slug" />
+          <GuideFinder v-model:type="typeFilter" :places="places" :slug="guide.slug">
+            <template v-if="providers.length" #lead>
+              <button type="button" class="kstrip" @click="openRental">
+                <i class="i-lucide-motorbike text-[22px] shrink-0" aria-hidden="true" />
+                <span class="flex-1 text-[15px] leading-[1.35]">{{ stripText }}</span>
+                <span class="kstrip-go">{{ $t('app.kurasi.sewa.stripGo') }}</span>
+              </button>
+            </template>
+          </GuideFinder>
         </div>
 
       </div>
@@ -281,6 +308,12 @@ const facts = computed(() => {
   .dhero-pm { right: -30px; top: 8px; width: 116px; height: 82px; }
   .dhero-t > a { margin-bottom: 0; }
 }
+/* where "start from the top of the tab" lands: right under the floating top bar */
+.ktabs-top { scroll-margin-top: var(--topbar-h); }
+.kstrip { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin-bottom: 14px; padding: 10px 16px; border-radius: 14px; background: #DEEEEC; color: #0A4F55; font-weight: 700; text-align: left; transition: background .15s; }
+.kstrip:hover { background: #CFE3E1; }
+.kstrip:focus-visible { outline: 3px solid #0E6E76; outline-offset: 2px; }
+.kstrip-go { font-size: 14px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .ktabs::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--topbar-h); background: inherit; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .ktabs.stuck::before { opacity: 1; }
 .ktabs.stuck { box-shadow: 0 10px 18px -16px rgba(16, 38, 43, .5); }

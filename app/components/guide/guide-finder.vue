@@ -98,6 +98,7 @@ const to = (p: Place) => localePath(`/kurasi/${props.slug}/${p.id}`)
     <div class="finder-grid">
       <!-- the list -->
       <div class="min-w-0">
+        <slot name="lead" />
         <p class="text-[13px] text-muted mb-3" aria-live="polite">
           {{ $t('app.kurasi.shownCount', { n: shown.length }, shown.length) }}<template v-if="unplaced > 0"> · {{ $t('app.kurasi.notOnMap', { n: unplaced }, unplaced) }}</template>
         </p>

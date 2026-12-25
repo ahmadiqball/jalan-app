@@ -111,6 +111,7 @@ export async function runCase(meta, opts, fn) {
     return r.fulfill({ response: await r.fetch({ url: BASE + '/api/guides/' + slug }) })
   })
   await ctx.route(/\/api\/admin\/places\/[^/]+$/, (r) => { backend.contentPuts.push({ url: r.request().url(), body: r.request().postDataJSON() }); r.fulfill({ json: r.request().postDataJSON() }) })
+  await ctx.route(/\/api\/admin\/providers\/[^/]+$/, (r) => { backend.contentPuts.push({ url: r.request().url(), body: r.request().postDataJSON() }); r.fulfill({ json: r.request().method() === 'DELETE' ? { ok: true } : { ...r.request().postDataJSON(), uploadedAt: new Date().toISOString() } }) })
   await ctx.route('**/api/admin/clicks', (r) => r.fulfill({ json: { available: true, days: 30, counts: { 'r-powerbank': 12 } } }))
   await ctx.route('**/api/content', async (r) => {
     if (r.request().method() === 'PUT') { backend.contentPuts.push({ url: '/api/content', body: r.request().postDataJSON() }); return r.fulfill({ json: r.request().postDataJSON() }) }
