@@ -14,7 +14,8 @@ const busy = ref(false)
 // where to land after sign-in (locale prefix stripped so we can re-localize it)
 const next = computed(() => {
   const n = String(route.query.next || '').replace(/^\/en(?=\/|$)/, '')
-  return n.startsWith('/') ? n : '/beranda'
+  // same-site paths only ("//host" would leave the site)
+  return n.startsWith('/') && !n.startsWith('//') ? n : '/beranda'
 })
 
 // forward onward the moment we're authed — covers the OAuth redirect, whose

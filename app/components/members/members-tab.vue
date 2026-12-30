@@ -30,8 +30,10 @@ async function makeLink(quiet = false) {
   try {
     const shareId = await ensureLink(props.trip.id)
     link.value = joinUrl(shareId)
-  } catch {
-    if (!quiet) flash('Gagal membuat link. Coba lagi.')
+  } catch (e) {
+    if (quiet) return
+    const err = e as { statusCode?: number; data?: { statusMessage?: string; message?: string } }
+    flash(err.statusCode === 403 ? 'Link trip belum dibuat. Minta pemilik trip membuka tab Anggota.' : 'Gagal membuat link. Coba lagi.')
   }
 }
 async function copyLink() {

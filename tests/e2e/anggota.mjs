@@ -51,4 +51,15 @@ export async function anggotaCases() {
       await t.pause(500)
       await t.shot('daftar anggota di HP')
     })
+
+  await runCase({ id: 'AG3', area: 'Anggota', title: 'Link "Buka trip" dari email undangan membuka tripnya, juga kalau sudah masuk', story: 'Ahmad sudah masuk lalu membuka link dari email undangan (/masuk?next=/trip/t1): ia langsung sampai di trip, bukan di Beranda. Link yang mengarah ke situs lain diabaikan.' },
+    { user: ME, backend: new Backend([trip()]), desktop: true }, async (t) => {
+      await t.go('/masuk?next=%2Ftrip%2Ft1')
+      await t.page.waitForURL(/\/trip\/t1/, { timeout: 8000 }).catch(() => {})
+      t.check(/\/trip\/t1/.test(t.page.url()), 'sampai di trip')
+      await t.shot('langsung ke trip')
+      await t.go('/masuk?next=%2F%2Fexample.com')
+      await t.page.waitForURL(/\/beranda/, { timeout: 8000 }).catch(() => {})
+      t.check(/localhost:3000\/beranda/.test(t.page.url()), 'link ke situs lain jatuh ke Beranda')
+    })
 }

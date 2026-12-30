@@ -49,7 +49,9 @@ const { ensureLink, joinUrl } = useInvite()
 async function sendLink() {
   if (!import.meta.client) return
   let url = ''
-  try { url = joinUrl(await ensureLink(props.tripId)) } catch { return flash('Gagal membuat link. Coba lagi.') }
+  try { url = joinUrl(await ensureLink(props.tripId)) } catch (e) {
+    return flash((e as { statusCode?: number }).statusCode === 403 ? 'Link trip belum dibuat. Minta pemilik trip membuka tab Anggota.' : 'Gagal membuat link. Coba lagi.')
+  }
   const trip = trips.byId(props.tripId)
   if (navigator.share) {
     try { await navigator.share({ title: trip?.name, text: `Yuk buka rencana trip "${trip?.name}" di Kelana`, url }) } catch { /* dismissed */ }
