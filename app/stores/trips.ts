@@ -5,6 +5,7 @@ import { applyAnswer, pinOnPaid, type Answer, type AnswerEffect } from '#shared/
 import { CATEGORIES } from '~/types/domain'
 import { buildDays } from '~/utils/derive'
 import { addDays, shortDate, longDate, rangeLabel } from '~/utils/format'
+import { clonePlain } from '~/utils/clone-plain'
 import { clientPersist } from '~/utils/persist'
 import { freezeForJoin, pruneJoinReview, resolveJoinReview } from '#shared/utils/split'
 import { groupRecs, toggleBuy, togglePacked } from '~/utils/packing'
@@ -39,10 +40,11 @@ export const useTripsStore = defineStore(
       return prefix + Array.from(bytes, (b) => (b % 36).toString(36)).join('') + seq.value.toString(36).slice(-2)
     }
 
-    /** immutable single-trip mutation */
+    /** immutable single-trip mutation. The result is unwrapped too, so an edit
+     *  built from store objects can't leave a proxy that breaks the next clone. */
     function patchTrip(id: string, fn: (t: Trip) => Trip): void {
       trips.value = trips.value.map((t) =>
-        t.id === id ? fn(structuredClone(toRaw(t))) : t,
+        t.id === id ? clonePlain(fn(clonePlain(t))) : t,
       )
     }
 
