@@ -203,6 +203,8 @@ export interface EmailPrefsRepository {
   get(userId: string): Promise<EmailPrefs>
   /** Saves and logs the change in one step (0015 set_email_prefs). */
   set(userId: string, patch: Partial<EmailPrefs>, source: ConsentSource, policyVersion: string): Promise<EmailPrefs>
+  /** The account that owns this email, for Brevo's unsubscribe hook (0016). */
+  userIdByEmail(email: string): Promise<string | null>
 }
 
 export interface Repositories {

@@ -4,6 +4,7 @@ import { NO_PLAN } from '../../shared/utils/plans'
 export default defineEventHandler(async (event) => {
   const actor = await getActor(event)
   if (!actor) return { authed: false, isAdmin: false, email: '', subscription: NO_PLAN, lockedTripIds: [] }
+  await welcomeIfNew(event, actor)
   return {
     authed: true,
     email: actor.email,

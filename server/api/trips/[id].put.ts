@@ -55,5 +55,7 @@ export default defineEventHandler(async (event) => {
     }
   }
   if (!row) throw createError({ statusCode: 404, statusMessage: 'Trip tidak ditemukan' })
+  // tell people whose email was just added (off unless NUXT_INVITE_EMAILS=on)
+  await notifyNewMembers(event, actor, id, ((existing?.data.members as { email?: string }[]) || []), trip as { name?: string; place?: string; dates?: string; members?: { email?: string }[] })
   return { ...row.data, _v: row.version, _shareId: row.shareId, _role: roleFor(row, actor) }
 })

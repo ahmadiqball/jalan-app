@@ -13,8 +13,9 @@ export type EmailPrefs = Record<EmailTopic, boolean>
 
 export const NO_EMAIL: EmailPrefs = { newsletter: false, promos: false }
 
-/** Where a change came from, kept in the consent log. */
-export const CONSENT_SOURCES = ['akun'] as const
+/** Where a change came from, kept in the consent log: the Akun page, or an
+ *  unsubscribe link in an email (reported by Brevo). */
+export const CONSENT_SOURCES = ['akun', 'brevo'] as const
 export type ConsentSource = (typeof CONSENT_SOURCES)[number]
 
 /** A partial update from the client: only known topics, only booleans. Null when invalid or empty. */

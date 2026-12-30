@@ -118,6 +118,14 @@ export default defineNuxtConfig({
     dokuProduction: false, // NUXT_DOKU_PRODUCTION — true for live payments
     midtransServerKey: '', // NUXT_MIDTRANS_SERVER_KEY (secret, never client)
     midtransProduction: false, // NUXT_MIDTRANS_PRODUCTION — true for live payments
+    // email (docs/email-setup.md). Empty key => nothing is sent to Brevo.
+    brevoApiKey: '', // NUXT_BREVO_API_KEY (secret, never client)
+    brevoListNewsletter: '', // NUXT_BREVO_LIST_NEWSLETTER — Brevo list id for "Kabar Kelana"
+    brevoListPromos: '', // NUXT_BREVO_LIST_PROMOS — Brevo list id for "Promo"
+    brevoWebhookSecret: '', // NUXT_BREVO_WEBHOOK_SECRET (secret) — sent by Brevo in X-Kelana-Webhook
+    mailFrom: 'halo@bersamakelana.com', // NUXT_MAIL_FROM — sender address (verified in Brevo)
+    inviteEmails: '', // NUXT_INVITE_EMAILS=on — email people added on the Anggota tab
+    welcomeEmails: '', // NUXT_WELCOME_EMAILS=on — one welcome email right after sign-up (needs migration 0016)
     public: {
       // development | staging | production (unset = production). Gates dev-only tools such as deleting an account.
       env: 'production', // NUXT_PUBLIC_ENV

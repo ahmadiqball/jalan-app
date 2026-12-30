@@ -1,5 +1,7 @@
 # Deploying Kelana
 
+> **Going live?** Use [production-launch.md](./production-launch.md), the up-to-date launch checklist (payments, email, sign-in, legal). This page covers the generic hosting setup.
+
 Kelana is a Nuxt 4 (SSR) app with a Nitro server. It runs in **local mode** with
 zero credentials, and flips to **cloud mode** when Supabase env is present (see
 [backend.md](./backend.md)). For a real deployment you almost always want cloud
@@ -15,7 +17,7 @@ pnpm build                 # outputs .output/ (Nitro node-server by default)
 node .output/server/index.mjs   # serves on PORT (default 3000)
 ```
 
-Set the env vars from the tables below on your host, run the two SQL migrations
+Set the env vars from the tables below on your host, run the SQL migrations
 in Supabase, point your Maps + OAuth keys at your production domain, and you're
 live.
 
@@ -63,9 +65,7 @@ URL+anon key). Set only some and auth/data won't line up.
 ## 3. Supabase setup (cloud mode)
 
 1. Create a project (or reuse the pete-pete one — tables don't collide).
-2. **SQL Editor** → run, in order:
-   - [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql) — `trips` table, RLS deny-all, JSONB GIN index.
-   - [`supabase/migrations/0002_content.sql`](../supabase/migrations/0002_content.sql) — `app_content` (templates + packing recs).
+2. **SQL Editor** → run every file in [`supabase/migrations/`](../supabase/migrations/) in order (`0001` → `0016`).
 3. **Settings → API** → copy Project URL + both keys into the env vars above.
 4. **Auth → Providers** → enable **Email**; enable **Google** if you want
    Google sign-in.
@@ -76,8 +76,9 @@ URL+anon key). Set only some and auth/data won't line up.
    briefly and forwards to `/beranda` automatically.
 
 Emails: Supabase's built-in SMTP is test-grade. For real signup/confirmation
-email at volume, configure a custom SMTP under **Auth → Emails**. (Kelana sends
-no email itself — invitations are share links; see the Anggota tab.)
+email at volume, configure a custom SMTP under **Auth → Emails** (Kelana uses
+Brevo; see [email-setup.md](./email-setup.md), which also covers the welcome and
+invite emails).
 
 ---
 
@@ -144,7 +145,7 @@ they are read at runtime.
 
 ## 6. Post-deploy checklist
 
-- [ ] Both migrations ran; `trips` and `app_content` exist.
+- [ ] All migrations ran (`0001` → `0016`).
 - [ ] All four Supabase env vars set → app is in cloud mode (sign-in creates a
       real session, not the local stub).
 - [ ] Your email is in `NUXT_ADMIN_EMAILS` → `/admin` loads for you, 403/redirect
@@ -155,8 +156,8 @@ they are read at runtime.
       renders and the destination field autocompletes.
 - [ ] Create a trip, sign out, sign back in → the trip is still there (server
       persistence working).
-- [ ] Invite link (Anggota tab) → open it in another account → that account gains
-      access with the chosen role.
+- [ ] Add a friend's email on the Anggota tab → the trip link opens for that
+      account; any other account sees "Belum diundang".
 - [ ] `/template` → "Pakai template" clones a starter trip.
 
 ---

@@ -24,4 +24,10 @@ export class SupabaseEmailPrefsRepository implements EmailPrefsRepository {
     const r = data as { newsletter: boolean; promos: boolean }
     return { newsletter: !!r.newsletter, promos: !!r.promos }
   }
+
+  async userIdByEmail(email: string): Promise<string | null> {
+    const { data, error } = await this.sb.rpc('user_id_by_email', { p_email: email })
+    if (error) throw error
+    return (data as string | null) || null
+  }
 }
